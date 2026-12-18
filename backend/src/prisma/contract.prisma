@@ -1,0 +1,99 @@
+// use prisma-8
+
+enum Role {
+  ADMIN
+  PENYEWA
+}
+
+enum StatusKamar {
+  KOSONG
+  TERISI
+}
+
+enum StatusSewa {
+  AKTIF
+  SELESAI
+}
+
+enum StatusTagihan {
+  BELUM_LUNAS
+  LUNAS
+}
+
+enum StatusPembayaran {
+  PENDING
+  SUKSES
+  GAGAL
+}
+
+enum MetodePembayaran {
+  TRANSFER_BANK
+  E_WALLET
+  QRIS
+  TUNAI
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nama      String
+  email     String   @unique
+  password  String
+  noHp      String?
+  noKtp     String?
+  alamat    String?
+  pekerjaan String?
+  role      Role     @default(PENYEWA)
+  createdAt DateTime @default(now())
+
+  sewa      Sewa[]
+}
+
+model Kamar {
+  id         Int         @id @default(autoincrement())
+  nomor      String      @unique
+  harga      Int
+  fasilitas  String?
+  status     StatusKamar @default(KOSONG)
+  createdAt  DateTime    @default(now())
+
+  sewa       Sewa[]
+}
+
+model Sewa {
+  id             Int        @id @default(autoincrement())
+  userId         Int
+  kamarId        Int
+  tanggalMulai   DateTime
+  tanggalSelesai DateTime
+  status         StatusSewa @default(AKTIF)
+  createdAt      DateTime   @default(now())
+
+  user           User       @relation(fields: [userId], references: [id])
+  kamar          Kamar      @relation(fields: [kamarId], references: [id])
+  tagihan        Tagihan[]
+}
+
+model Tagihan {
+  id         Int           @id @default(autoincrement())
+  sewaId     Int
+  jenis      String        @default("Sewa bulanan")
+  jumlah     Int
+  jatuhTempo DateTime
+  status     StatusTagihan @default(BELUM_LUNAS)
+  createdAt  DateTime      @default(now())
+
+  sewa       Sewa          @relation(fields: [sewaId], references: [id])
+  pembayaran Pembayaran[]
+}
+
+model Pembayaran {
+  id           Int              @id @default(autoincrement())
+  tagihanId    Int
+  jumlah       Int
+  metode       MetodePembayaran
+  status       StatusPembayaran @default(PENDING)
+  tanggalBayar DateTime?
+  createdAt    DateTime         @default(now())
+
+  tagihan      Tagihan          @relation(fields: [tagihanId], references: [id])
+}

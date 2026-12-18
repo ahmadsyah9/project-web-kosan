@@ -1,47 +1,61 @@
-import React from "react";
+import { NavLink } from "react-router-dom";
+import { DoorOpen } from "lucide-react";
 
-const navLinks = [
-  { label: "Profil Saya", href: "#profile" },
-  { label: "Kamar Saya", href: "kamae"},
-  { label: "Tagihan", href: "tagihan" },
-  { label: "Riwayat Pembayaran", href: "pembayaran" },
+const adminLinks = [
+  ["Ringkasan", "/admin"],
+  ["Data Penyewa", "/admin/penyewa"],
+  ["Data Kamar", "/admin/kamar"],
+  ["Pembayaran", "/admin/pembayaran"],
+  ["Laporan", "/admin/laporan"],
 ];
-
-export default function Navbar() {
+export default function Navbar({ mode = "tenant", onLogout, hasLease }) {
+  const tenantLinks = [
+    ["Selamat datang", "/"],
+    ["Profil Saya", "/profile"],
+    ["Kamar Saya", "/kamar-saya"],
+    ["Tagihan", "/tagihan"],
+    ["Riwayat Pembayaran", "/riwayat"],
+    ...(hasLease ? [] : [["Pesan Kamar", "/pesan-kamar"]]),
+  ];
+  const links = mode === "admin" ? adminLinks : tenantLinks;
   return (
-    <nav className="flex items-center justify-between bg-white px-8 py-4 shadow-sm">
-      {/* Logo */}
-      <div className="flex items-center gap-1.5">
-        <span className="text-xl font-extrabold text-rose-600">Kosan</span>
-        <span className="text-xl font-extrabold text-gray-800">H. Dadang</span>
-      </div>
-
-      {/* Menu & Logout */}
-      <div className="flex items-center gap-8">
-        <ul className="flex items-center gap-8">
-          {navLinks.map((link) => (
-            <li key={link.label}>
-              <a
-                href={link.href}
-                className={
-                  link.active
-                    ? "border-b-2 border-rose-500 pb-1 text-sm font-medium text-rose-600"
-                    : "text-sm font-medium text-gray-700 transition-colors hover:text-rose-600"
-                }
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-
+    <header className="site-header">
+      <NavLink
+        to={mode === "admin" ? "/admin" : "/"}
+        className="brand"
+        aria-label="Kosan H. Dadang beranda"
+      >
+        <span>Kosan</span> H. Dadang
+      </NavLink>
+      <nav
+        className="main-nav"
+        aria-label={mode === "admin" ? "Navigasi admin" : "Navigasi penyewa"}
+      >
+        {links.map(([label, href]) => (
+          <NavLink
+            key={href}
+            to={href}
+            end={href === "/" || href === "/admin"}
+            className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
+          >
+            {label}
+          </NavLink>
+        ))}
         <button
+          className="logout-button"
           type="button"
-          className="rounded-full border border-rose-300 px-5 py-1.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50"
+          onClick={() => onLogout?.()}
         >
-          Logout
+          <DoorOpen size={15} strokeWidth={1.8} /> Keluar
         </button>
-      </div>
-    </nav>
+      </nav>
+      <span className="nav-role">
+        {mode === "admin"
+          ? "Panel pemilik"
+          : hasLease
+            ? "Area penyewa"
+            : "Belum punya kamar"}
+      </span>
+    </header>
   );
 }
