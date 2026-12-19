@@ -1,26 +1,34 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, KeyRound, UserRound } from "lucide-react";
 import { useState } from "react";
-import { authenticate, readStore } from "../lib/kosanStore";
+import { authServices } from "../services/authServices";
+import type { AppUser } from "../types/auth";
 
-export default function Login({ onLogin }) {
+interface LoginProps {
+  onLogin: (user: AppUser) => void;
+}
+
+export default function Login({ onLogin }: LoginProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  function submit(event) {
+  const [loading, setLoading] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const account = authenticate(username, password);
-    if (!account) return setError("Username atau password belum sesuai.");
-    setError("");
-    onLogin(account);
+    setLoading(true);
+    try {
+      const response = await authServices.login(username, password);
+      setError("");
+      onLogin(response.user);
+    } catch (err: any) {
+      setError(err.message || "Login gagal. Coba lagi.");
+    } finally {
+      setLoading(false);
+    }
   }
-  function enterAdminDemo() {
-    const admin = readStore().accounts.find(
-      (account) => account.role === "admin",
-    );
-    if (admin) onLogin(admin);
-  }
+
   return (
     <main className="login-page">
       <div className="login-orbit orbit-one" />
@@ -86,28 +94,21 @@ export default function Login({ onLogin }) {
               {error}
             </p>
           )}
-          <button className="login-submit" type="submit">
-            Masuk <ArrowRight size={17} />
-          </button>
           <button
-            className="login-admin-demo"
-            type="button"
-            onClick={enterAdminDemo}
+            className="login-submit"
+            type="submit"
+            disabled={loading}
           >
-            Masuk sebagai admin demo
+            {loading ? "Memproses..." : "Masuk"} <ArrowRight size={17} />
           </button>
-          {/* <p className="login-helper">
-            Akun penyewa demo: gunakan username yang tampil di dashboard dan
-            password <strong>demo1234</strong> jika dikosongkan saat daftar.
-          </p> */}
         </form>
         <p className="login-footer">
           <Link className="text-link" to="/">
             Kembali ke profil kos
           </Link>
           <span className="login-footer-divider">·</span>Belum punya akun?{" "}
-          <Link className="text-link" to="/pesan-kamar">
-             Pesan kamar
+          <Link className="text-link" to="/register">
+            Daftar di sini
           </Link>
         </p>
       </section>

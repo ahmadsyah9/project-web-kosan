@@ -1,17 +1,24 @@
 import { NavLink } from "react-router-dom";
 import { DoorOpen } from "lucide-react";
 
-const adminLinks = [
+const adminLinks: [string, string][] = [
   ["Ringkasan", "/admin"],
   ["Data Penyewa", "/admin/penyewa"],
   ["Data Kamar", "/admin/kamar"],
   ["Pembayaran", "/admin/pembayaran"],
   ["Laporan", "/admin/laporan"],
 ];
-export default function Navbar({ mode = "tenant", onLogout, hasLease }) {
-  const tenantLinks = [
+
+interface NavbarProps {
+  mode?: "admin" | "tenant";
+  onLogout?: () => void;
+  hasLease?: boolean;
+}
+
+export default function Navbar({ mode = "tenant", onLogout, hasLease }: NavbarProps) {
+  const tenantLinks: [string, string][] = [
     ["Selamat datang", "/"],
-    ["Profil Saya", "/profile"],
+    ["Profil Saya", "/profil"],
     ["Kamar Saya", "/kamar-saya"],
     ["Tagihan", "/tagihan"],
     ["Riwayat Pembayaran", "/riwayat"],

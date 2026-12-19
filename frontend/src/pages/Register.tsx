@@ -2,8 +2,13 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, KeyRound, UserRound } from "lucide-react";
 import { useState } from "react";
 import { createDemoTenantAccount } from "../lib/kosanStore";
+import type { AppUser } from "../types/auth";
 
-export default function Register({ onRegistered }) {
+interface RegisterProps {
+  onRegistered: (user: AppUser) => void;
+}
+
+export default function Register({ onRegistered }: RegisterProps) {
   const [form, setForm] = useState({
     username: "",
     name: "",
@@ -12,21 +17,22 @@ export default function Register({ onRegistered }) {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  function update(field, value) {
+
+  function update(field: string, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
     setError("");
   }
-  function submit(event) {
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      onRegistered(
-        createDemoTenantAccount({
-          username: form.username,
-          name: form.name,
-          password: form.password,
-        }),
-      );
-    } catch (registrationError) {
+      const account = createDemoTenantAccount({
+        username: form.username,
+        name: form.name,
+        password: form.password,
+      });
+      onRegistered(account);
+    } catch (registrationError: any) {
       setError(registrationError.message);
     }
   }
