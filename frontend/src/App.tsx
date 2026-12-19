@@ -2,7 +2,6 @@ import {
   Navigate,
   Route,
   Routes,
-  useLocation,
   useNavigate,
 } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -10,6 +9,8 @@ import Navbar from "./components/Navbar";
 import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import BookingWizard from "./pages/BookingWizard";
+import EditProfile from "./pages/EditProfile";
 
 // Admin pages
 import DashboardAdmin from "./pages/admin/DashboardAdmin";
@@ -28,12 +29,7 @@ import RiwayatPembayaran from "./pages/penyewa/RiwayatPembayaran";
 import authService from "./services/authServices";
 import type { AppUser } from "./types/auth";
 
-function AdminLoginRedirect() {
-  return <Navigate to="/login" replace />;
-}
-
 export default function App() {
-  const { pathname } = useLocation();
   const navigate = useNavigate();
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -54,7 +50,7 @@ export default function App() {
   function handleLogout() {
     authService.logout();
     setUser(null);
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   }
 
   if (loading) return <div className="p-8 text-center">Loading...</div>;
@@ -71,14 +67,6 @@ export default function App() {
   }
 
   const isAdmin = user.role === "ADMIN" || user.role === "admin";
-
-  if (pathname.startsWith("/admin") && !isAdmin) {
-    return <Navigate to="/" replace />;
-  }
-
-  if (pathname === "/login" || pathname === "/register") {
-    return <Navigate to={isAdmin ? "/admin" : "/"} replace />;
-  }
 
   if (isAdmin) {
     return (
@@ -100,17 +88,13 @@ export default function App() {
     <div className="min-h-screen bg-gray-50">
       <Navbar mode="tenant" onLogout={handleLogout} />
       <Routes>
-        <Route
-          path="/"
-          element={<DashboardPenyewa accountId={user.id} />}
-        />
+        <Route path="/" element={<DashboardPenyewa accountId={user.id} />} />
         <Route path="/profil" element={<ProfilSaya accountId={user.id} />} />
+        <Route path="/profil/edit" element={<EditProfile accountId={user.id} />} />
         <Route path="/kamar-saya" element={<KamarSaya accountId={user.id} />} />
+        <Route path="/pesan-kamar" element={<BookingWizard accountId={user.id} />} />
         <Route path="/tagihan" element={<Tagihan accountId={user.id} />} />
-        <Route
-          path="/riwayat"
-          element={<RiwayatPembayaran accountId={user.id} />}
-        />
+        <Route path="/riwayat" element={<RiwayatPembayaran accountId={user.id} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
