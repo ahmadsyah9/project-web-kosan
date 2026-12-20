@@ -6,6 +6,7 @@ const adminLinks = [
   ["Ringkasan", "/admin"],
   ["Data Penyewa", "/admin/penyewa"],
   ["Data Kamar", "/admin/kamar"],
+  ["Verifikasi Pesanan", "/admin/booking-approval"],
   ["Pembayaran", "/admin/pembayaran"],
   ["Laporan", "/admin/laporan"],
 ];
@@ -23,6 +24,7 @@ export default function Navbar({ mode = "tenant", onLogout, hasLease }: NavbarPr
     ["Home", "/"],
     ["Profil Saya", "/profil"],
     ["Kamar Saya", "/kamar-saya"],
+    ["Notifikasi", "/notifikasi"],
     ["Tagihan", "/tagihan"],
     ["Riwayat Pembayaran", "/riwayat"],
     ["Laporan Masalah", "/laporan-masalah"],

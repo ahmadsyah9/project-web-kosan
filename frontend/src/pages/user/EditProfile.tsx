@@ -26,6 +26,7 @@ export default function EditProfile({ accountId }: EditProfileProps) {
   const [success, setSuccess] = useState(false);
 
   const [formData, setFormData] = useState({
+    nama: "",
     noHp: "",
     alamat: "",
     noKtp: "",
@@ -37,6 +38,7 @@ export default function EditProfile({ accountId }: EditProfileProps) {
         const response = await api.get("/user/profile");
         setProfile(response.data.data);
         setFormData({
+          nama: response.data.data.nama || "",
           noHp: response.data.data.noHp || "",
           alamat: response.data.data.alamat || "",
           noKtp: response.data.data.noKtp || "",
@@ -65,6 +67,7 @@ export default function EditProfile({ accountId }: EditProfileProps) {
 
     try {
       await api.put("/user/profile", {
+        nama: formData.nama,
         noHp: formData.noHp,
         noKtp: formData.noKtp,
         alamat: formData.alamat,
@@ -133,6 +136,23 @@ export default function EditProfile({ accountId }: EditProfileProps) {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="bg-white rounded-lg p-6 md:p-8 space-y-6">
+          {/* Nama */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-900 mb-2">
+              Nama <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="nama"
+              value={formData.nama}
+              onChange={handleChange}
+              placeholder="Nama lengkap Anda"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent"
+              required
+            />
+            <p className="text-xs text-gray-500 mt-1">Nama sesuai identitas</p>
+          </div>
+
           {/* HP */}
           <div>
             <label className="block text-sm font-semibold text-gray-900 mb-2">

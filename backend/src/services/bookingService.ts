@@ -84,6 +84,7 @@ export class BookingService {
 
       return bookings;
     } catch (error) {
+      console.error('Error fetching user bookings:', error);
       throw new AppError(500, 'Gagal mengambil data pesanan user');
     }
   }

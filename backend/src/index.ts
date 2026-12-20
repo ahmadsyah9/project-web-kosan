@@ -9,7 +9,18 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 // Middleware
-app.use(cors({ origin: "http://localhost:5173" }));
+// Izinkan frontend dev di semua port localhost (5173, 5174, dst.)
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Origin tidak diizinkan oleh CORS"));
+      }
+    },
+  })
+);
 app.use(express.json());
 
 // Health check routes

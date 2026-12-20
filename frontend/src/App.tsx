@@ -17,6 +17,7 @@ import DataKamar from "./pages/admin/DataKamar";
 import Pembayaran from "./pages/admin/Pembayaran";
 import Laporan from "./pages/admin/Laporan";
 import BookingApprovalDashboard from "./pages/admin/BookingApprovalDashboard";
+import TambahKamar from "./pages/admin/TambahKamar";
 
 // User pages
 import DashboardPenyewa from "./pages/user/DashboardPenyewa";
@@ -27,6 +28,7 @@ import RiwayatPembayaran from "./pages/user/RiwayatPembayaran";
 import EditProfile from "./pages/user/EditProfile";
 import LaporanMasalah from "./pages/user/LaporanMasalah";
 import BookingWizard from "./pages/user/BookingWizard";
+import NotifikasiACC from "./pages/user/NotifikasiACC";
 
 import authService from "./services/authServices";
 import type { AppUser } from "./types/auth";
@@ -49,6 +51,12 @@ export default function App() {
     navigate(isAdmin ? "/admin" : "/", { replace: true });
   }
 
+  function handleRegistered(newUser: AppUser) {
+    setUser(newUser);
+    // Setelah daftar, arahkan ke halaman lengkapi data diri
+    navigate("/profil/edit", { replace: true });
+  }
+
   function handleLogout() {
     authService.logout();
     setUser(null);
@@ -62,7 +70,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login onLogin={handleLogin} />} />
-        <Route path="/register" element={<Register onRegister={handleLogin} />} />
+        <Route path="/register" element={<Register onRegistered={handleRegistered} />} />
         <Route path="/pesan-kamar" element={<BookingWizard onAccountCreated={handleLogin} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -79,6 +87,7 @@ export default function App() {
         <Route path="/admin" element={<DashboardAdmin />} />
           <Route path="/admin/penyewa" element={<DataPenyewa />} />
           <Route path="/admin/kamar" element={<DataKamar />} />
+          <Route path="/admin/kamar/tambah" element={<TambahKamar />} />
           <Route path="/admin/pembayaran" element={<Pembayaran />} />
           <Route path="/admin/laporan" element={<Laporan />} />
           <Route path="/admin/booking-approval" element={<BookingApprovalDashboard />} />
@@ -97,6 +106,7 @@ export default function App() {
         <Route path="/profil/edit" element={<EditProfile accountId={user.id} />} />
         <Route path="/pesan-kamar" element={<BookingWizard user={user as any} />} />
         <Route path="/kamar-saya" element={<KamarSaya accountId={user.id} />} />
+        <Route path="/notifikasi" element={<NotifikasiACC accountId={user.id} />} />
         <Route path="/tagihan" element={<Tagihan accountId={user.id} />} />
         <Route path="/riwayat" element={<RiwayatPembayaran accountId={user.id} />} />
         <Route path="/laporan-masalah" element={<LaporanMasalah accountId={user.id} />} />
