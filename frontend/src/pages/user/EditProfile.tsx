@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CheckCircle } from "lucide-react";
 import api from "../../lib/api";
 
 interface EditProfileProps {
@@ -12,8 +12,9 @@ interface UserProfile {
   nama: string;
   email: string;
   noHp: string | null;
-  alamat: string | null;
   noKtp: string | null;
+  alamat: string | null;
+  status: string;
 }
 
 export default function EditProfile({ accountId }: EditProfileProps) {
@@ -65,13 +66,13 @@ export default function EditProfile({ accountId }: EditProfileProps) {
     try {
       await api.put("/user/profile", {
         noHp: formData.noHp,
-        alamat: formData.alamat,
         noKtp: formData.noKtp,
+        alamat: formData.alamat,
       });
 
       setSuccess(true);
       setTimeout(() => {
-        navigate("/profil");
+        navigate("/profil", { replace: true });
       }, 2000);
     } catch (err: any) {
       setSubmitting(false);
@@ -82,109 +83,131 @@ export default function EditProfile({ accountId }: EditProfileProps) {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-        <p className="text-center text-gray-600">Memuat...</p>
+      <main className="min-h-screen bg-gray-50 p-4 flex items-center justify-center">
+        <p className="text-gray-600">Memuat...</p>
       </main>
     );
   }
 
   if (success) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-        <div className="max-w-2xl mx-auto text-center">
-          <p className="text-green-600 mb-4">Profil berhasil diupdate!</p>
-          <p className="text-gray-600">Mengalihkan...</p>
+      <main className="min-h-screen bg-gray-50 p-4 flex items-center justify-center">
+        <div className="text-center max-w-sm">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
+            <CheckCircle className="text-green-600" size={32} />
+          </div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Data diri berhasil disimpan!</h2>
+          <p className="text-gray-600 text-sm">Mengalihkan ke profil...</p>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+    <main className="min-h-screen bg-gray-50 p-4 md:p-6">
       <div className="max-w-2xl mx-auto">
-        <div className="mb-6">
-          <Link to="/profil" className="inline-flex items-center gap-2 text-pink-600 hover:text-pink-700 mb-4">
+        {/* Header */}
+        <div className="mb-8">
+          <Link to="/profil" className="inline-flex items-center gap-2 text-pink-600 hover:text-pink-700 mb-4 font-medium text-sm">
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl font-semibold text-gray-900">Lengkapi Data Diri</h1>
-          <p className="text-gray-600 mt-2">Isi data di bawah untuk melanjutkan ke pemesanan kamar</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Lengkapi Data Diri</h1>
+          <p className="text-gray-600 mt-2">Isi informasi di bawah untuk melanjutkan ke pemesanan kamar</p>
         </div>
 
+        {/* Profile Info */}
         {profile && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-            <p className="text-sm text-blue-900">
-              <strong>Nama:</strong> {profile.nama}
-            </p>
-            <p className="text-sm text-blue-900 mt-2">
-              <strong>Email:</strong> {profile.email}
-            </p>
+          <div className="bg-white rounded-lg p-6 mb-6 border border-pink-100">
+            <div className="space-y-3">
+              <div>
+                <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Nama</p>
+                <p className="font-semibold text-gray-900">{profile.nama}</p>
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Email</p>
+                <p className="font-semibold text-gray-900">{profile.email}</p>
+              </div>
+            </div>
           </div>
         )}
 
-        <div className="bg-white rounded-lg shadow p-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* HP */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nomor HP
-              </label>
-              <input
-                type="tel"
-                name="noHp"
-                value={formData.noHp}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600"
-              />
-            </div>
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="bg-white rounded-lg p-6 md:p-8 space-y-6">
+          {/* HP */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-900 mb-2">
+              Nomor HP <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="tel"
+              name="noHp"
+              value={formData.noHp}
+              onChange={handleChange}
+              placeholder="08xx-xxxx-xxxx"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              required
+            />
+            <p className="text-xs text-gray-500 mt-1">Contoh: 085123456789</p>
+          </div>
 
-            {/* KTP */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nomor KTP
-              </label>
-              <input
-                type="text"
-                name="noKtp"
-                value={formData.noKtp}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600"
-              />
-            </div>
+          {/* KTP */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-900 mb-2">
+              Nomor KTP <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="noKtp"
+              value={formData.noKtp}
+              onChange={handleChange}
+              placeholder="Nomor identitas"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              required
+            />
+            <p className="text-xs text-gray-500 mt-1">Nomor dari kartu identitas Anda</p>
+          </div>
 
-            {/* Alamat */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Alamat
-              </label>
-              <textarea
-                name="alamat"
-                value={formData.alamat}
-                onChange={handleChange}
-                rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600"
-              />
-            </div>
+          {/* Alamat */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-900 mb-2">
+              Alamat <span className="text-red-500">*</span>
+            </label>
+            <textarea
+              name="alamat"
+              value={formData.alamat}
+              onChange={handleChange}
+              rows={4}
+              placeholder="Jalan, nomor, kota, provinsi"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent resize-none"
+              required
+            />
+            <p className="text-xs text-gray-500 mt-1">Alamat tinggal yang lengkap</p>
+          </div>
 
-            {error && <p className="text-red-600 text-sm">{error}</p>}
-
-            {/* Buttons */}
-            <div className="flex gap-3 pt-4 border-t">
-              <Link
-                to="/profil"
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
-              >
-                Batal
-              </Link>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-6 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:opacity-50"
-              >
-                {submitting ? "Menyimpan..." : "Simpan Profil"}
-              </button>
+          {/* Error */}
+          {error && (
+            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-700">{error}</p>
             </div>
-          </form>
-        </div>
+          )}
+
+          {/* Buttons */}
+          <div className="flex gap-3 pt-4 border-t">
+            <Link
+              to="/profil"
+              className="px-6 py-2.5 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition"
+            >
+              Batal
+            </Link>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex-1 px-6 py-2.5 bg-pink-600 hover:bg-pink-700 disabled:bg-gray-300 text-white rounded-lg font-medium transition"
+            >
+              {submitting ? "Menyimpan..." : "Simpan & Lanjutkan"}
+            </button>
+          </div>
+        </form>
       </div>
     </main>
   );
