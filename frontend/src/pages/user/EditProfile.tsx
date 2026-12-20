@@ -25,7 +25,6 @@ export default function EditProfile({ accountId }: EditProfileProps) {
   const [success, setSuccess] = useState(false);
 
   const [formData, setFormData] = useState({
-    nama: "",
     noHp: "",
     alamat: "",
     noKtp: "",
@@ -37,7 +36,6 @@ export default function EditProfile({ accountId }: EditProfileProps) {
         const response = await api.get("/user/profile");
         setProfile(response.data.data);
         setFormData({
-          nama: response.data.data.nama || "",
           noHp: response.data.data.noHp || "",
           alamat: response.data.data.alamat || "",
           noKtp: response.data.data.noKtp || "",
@@ -66,7 +64,6 @@ export default function EditProfile({ accountId }: EditProfileProps) {
 
     try {
       await api.put("/user/profile", {
-        nama: formData.nama,
         noHp: formData.noHp,
         alamat: formData.alamat,
         noKtp: formData.noKtp,
@@ -109,26 +106,23 @@ export default function EditProfile({ accountId }: EditProfileProps) {
           <Link to="/profil" className="inline-flex items-center gap-2 text-pink-600 hover:text-pink-700 mb-4">
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl font-semibold text-gray-900">Edit Profil</h1>
+          <h1 className="text-3xl font-semibold text-gray-900">Lengkapi Data Diri</h1>
+          <p className="text-gray-600 mt-2">Isi data di bawah untuk melanjutkan ke pemesanan kamar</p>
         </div>
+
+        {profile && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+            <p className="text-sm text-blue-900">
+              <strong>Nama:</strong> {profile.nama}
+            </p>
+            <p className="text-sm text-blue-900 mt-2">
+              <strong>Email:</strong> {profile.email}
+            </p>
+          </div>
+        )}
 
         <div className="bg-white rounded-lg shadow p-6">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Nama */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nama Lengkap
-              </label>
-              <input
-                type="text"
-                name="nama"
-                value={formData.nama}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600"
-                required
-              />
-            </div>
-
             {/* HP */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">

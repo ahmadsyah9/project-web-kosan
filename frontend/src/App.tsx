@@ -15,6 +15,7 @@ import DataPenyewa from "./pages/admin/DataPenyewa";
 import DataKamar from "./pages/admin/DataKamar";
 import Pembayaran from "./pages/admin/Pembayaran";
 import Laporan from "./pages/admin/Laporan";
+import BookingApprovalDashboard from "./pages/admin/BookingApprovalDashboard";
 
 // User pages
 import DashboardPenyewa from "./pages/user/DashboardPenyewa";
@@ -73,11 +74,12 @@ export default function App() {
       <div className="min-h-screen bg-gray-50">
         <Navbar mode="admin" onLogout={handleLogout} />
         <Routes>
-          <Route path="/admin" element={<DashboardAdmin />} />
+        <Route path="/admin" element={<DashboardAdmin />} />
           <Route path="/admin/penyewa" element={<DataPenyewa />} />
           <Route path="/admin/kamar" element={<DataKamar />} />
           <Route path="/admin/pembayaran" element={<Pembayaran />} />
           <Route path="/admin/laporan" element={<Laporan />} />
+          <Route path="/admin/booking-approval" element={<BookingApprovalDashboard />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
       </div>
@@ -91,6 +93,7 @@ export default function App() {
         <Route path="/" element={<DashboardPenyewa accountId={user.id} />} />
         <Route path="/profil" element={<ProfilSaya accountId={user.id} />} />
         <Route path="/profil/edit" element={<EditProfile accountId={user.id} />} />
+        <Route path="/pesan-kamar" element={<BookingWizard user={user as any} />} />
         <Route path="/kamar-saya" element={<KamarSaya accountId={user.id} />} />
         <Route path="/tagihan" element={<Tagihan accountId={user.id} />} />
         <Route path="/riwayat" element={<RiwayatPembayaran accountId={user.id} />} />
