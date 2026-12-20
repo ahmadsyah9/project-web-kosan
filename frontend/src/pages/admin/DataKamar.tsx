@@ -97,7 +97,7 @@ export default function DataKamar() {
         >
           <button
             onClick={() => setShowModal(true)}
-            className="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors self-start md:self-auto"
+            className="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors self-start md:self-auto"
           >
             <Plus size={16} /> Tambah kamar
           </button>
@@ -112,7 +112,7 @@ export default function DataKamar() {
             <input
               type="text"
               placeholder="Cari kamar..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-pink-600"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -199,7 +199,7 @@ export default function DataKamar() {
                       setFormData({ ...formData, nomor: e.target.value })
                     }
                     placeholder="01"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600 text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 text-sm"
                   />
                 </div>
                 <div>
@@ -213,7 +213,7 @@ export default function DataKamar() {
                       setFormData({ ...formData, harga: e.target.value })
                     }
                     placeholder="500000"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600 text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 text-sm"
                   />
                 </div>
                 <div>
@@ -227,7 +227,7 @@ export default function DataKamar() {
                       setFormData({ ...formData, fasilitas: e.target.value })
                     }
                     placeholder="AC, WiFi, Kasur (opsional)"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600 text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 text-sm"
                   />
                 </div>
                 <div>
@@ -239,7 +239,7 @@ export default function DataKamar() {
                     onChange={(e) =>
                       setFormData({ ...formData, status: e.target.value })
                     }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600 text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 text-sm"
                   >
                     <option value="KOSONG">Kosong</option>
                     <option value="TERISI">Terisi</option>
@@ -256,7 +256,7 @@ export default function DataKamar() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex-1 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 font-medium text-sm transition-colors disabled:bg-pink-400"
+                    className="flex-1 px-4 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800 font-medium text-sm transition-colors disabled:bg-gray-400"
                   >
                     {submitting ? "Menyimpan..." : "Simpan"}
                   </button>

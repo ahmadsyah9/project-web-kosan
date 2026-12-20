@@ -33,16 +33,16 @@ export default function Navbar({ mode = "tenant", onLogout, hasLease }: NavbarPr
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+    <header className="sticky top-0 z-50 bg-white border-b border-rose-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Brand */}
           <NavLink
             to={mode === "admin" ? "/admin" : "/"}
-            className="flex items-center gap-2 font-bold text-lg text-gray-900 hover:text-pink-600 transition"
+            className="flex items-center gap-2 font-bold text-lg text-black hover:text-red-700 transition"
             aria-label="Kosan H. Dadang beranda"
           >
-            <span className="text-pink-600">Kosan</span> H. Dadang
+            <span className="text-red-700">Kosan</span> H. Dadang
           </NavLink>
 
           {/* Desktop Navigation */}
@@ -58,7 +58,7 @@ export default function Navbar({ mode = "tenant", onLogout, hasLease }: NavbarPr
                 className={({ isActive }) =>
                   `px-3 py-2 rounded-lg text-sm font-medium transition ${
                     isActive
-                      ? "bg-pink-100 text-pink-600"
+                      ? "bg-rose-100 text-red-700"
                       : "text-gray-700 hover:bg-gray-100"
                   }`
                 }
@@ -101,7 +101,7 @@ export default function Navbar({ mode = "tenant", onLogout, hasLease }: NavbarPr
                 className={({ isActive }) =>
                   `block px-4 py-2 rounded-lg text-sm font-medium transition ${
                     isActive
-                      ? "bg-pink-100 text-pink-600"
+                      ? "bg-rose-100 text-red-700"
                       : "text-gray-700 hover:bg-gray-100"
                   }`
                 }

@@ -116,7 +116,7 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
             {/* Stats grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               {/* Card 1: Kamar */}
-              <div className="bg-white rounded-lg shadow p-6 border-l-4 border-pink-600">
+              <div className="bg-white rounded-lg shadow p-6 border-l-4 border-red-700">
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="text-sm text-gray-600 mb-1">Kamar Anda</p>
@@ -124,8 +124,8 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
                       Kamar {kamar.nomor}
                     </h3>
                   </div>
-                  <div className="p-3 bg-pink-100 rounded-lg">
-                    <Home size={24} className="text-pink-600" />
+                  <div className="p-3 bg-rose-100 rounded-lg">
+                    <Home size={24} className="text-red-700" />
                   </div>
                 </div>
               </div>
@@ -169,25 +169,25 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               <Link
                 to="/profil"
-                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-pink-600"
+                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-red-700"
               >
                 👤 Profil
               </Link>
               <Link
                 to="/kamar-saya"
-                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-pink-600"
+                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-red-700"
               >
                 🏠 Kamar Saya
               </Link>
               <Link
                 to="/tagihan"
-                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-pink-600"
+                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-red-700"
               >
                 📝 Tagihan
               </Link>
               <Link
                 to="/laporan-masalah"
-                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-pink-600"
+                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-red-700"
               >
                 ⚠️ Lapor Masalah
               </Link>
@@ -204,7 +204,7 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
             </p>
             <Link
               to="/"
-              className="inline-block px-6 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700"
+              className="inline-block px-6 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800"
             >
               Kembali ke Beranda
             </Link>

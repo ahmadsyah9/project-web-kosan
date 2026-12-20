@@ -60,7 +60,7 @@ export default function LaporanMasalah({ accountId }: LaporanMasalahProps) {
             <p className="text-gray-600 mb-4">
               Terima kasih telah melaporkan masalah. Pemilik kos akan segera meninjau laporan Anda.
             </p>
-            <Link to="/" className="inline-flex items-center gap-2 text-pink-600 hover:text-pink-700 font-medium">
+            <Link to="/" className="inline-flex items-center gap-2 text-red-700 hover:text-red-800 font-medium">
               Kembali ke home
             </Link>
           </div>
@@ -73,7 +73,7 @@ export default function LaporanMasalah({ accountId }: LaporanMasalahProps) {
     <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
       <div className="max-w-2xl mx-auto">
         <header className="mb-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-pink-600 hover:text-pink-700 font-medium mb-4">
+          <Link to="/" className="inline-flex items-center gap-2 text-red-700 hover:text-red-800 font-medium mb-4">
             <ArrowLeft size={16} />
             Kembali
           </Link>
@@ -85,7 +85,7 @@ export default function LaporanMasalah({ accountId }: LaporanMasalahProps) {
           </p>
         </header>
 
-        <form className="bg-white border border-pink-200 rounded-xl p-6" onSubmit={handleSubmit}>
+        <form className="bg-white border border-rose-200 rounded-xl p-6" onSubmit={handleSubmit}>
           {/* Kategori */}
           <div className="mb-5">
             <label className="block text-sm font-semibold text-gray-900 mb-2">
@@ -94,7 +94,7 @@ export default function LaporanMasalah({ accountId }: LaporanMasalahProps) {
             <select
               value={form.kategori}
               onChange={(e) => setForm({ ...form, kategori: e.target.value as any })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-700 focus:border-transparent"
             >
               <option value="kerusakan">Kerusakan barang/fasilitas</option>
               <option value="fasilitas">Masalah fasilitas (air, listrik, dll)</option>
@@ -116,7 +116,7 @@ export default function LaporanMasalah({ accountId }: LaporanMasalahProps) {
                 setError("");
               }}
               placeholder="Contoh: Keran air bocor di kamar mandi"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-700 focus:border-transparent"
             />
           </div>
 
@@ -133,7 +133,7 @@ export default function LaporanMasalah({ accountId }: LaporanMasalahProps) {
               }}
               placeholder="Jelaskan masalah secara detail agar pemilik kos dapat menindaklanjuti dengan baik."
               rows={5}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent resize-none"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-700 focus:border-transparent resize-none"
             />
           </div>
 
@@ -151,7 +151,7 @@ export default function LaporanMasalah({ accountId }: LaporanMasalahProps) {
                     value={level}
                     checked={form.prioritas === level}
                     onChange={(e) => setForm({ ...form, prioritas: e.target.value as any })}
-                    className="w-4 h-4 text-pink-600"
+                    className="w-4 h-4 text-red-700"
                   />
                   <span className="text-sm font-medium text-gray-700 capitalize">{level}</span>
                 </label>
@@ -180,7 +180,7 @@ export default function LaporanMasalah({ accountId }: LaporanMasalahProps) {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full px-4 py-3 bg-pink-600 hover:bg-pink-700 text-white font-semibold rounded-lg flex items-center justify-center gap-2 transition"
+            className="w-full px-4 py-3 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg flex items-center justify-center gap-2 transition"
           >
             <Send size={18} />
             Kirim Laporan

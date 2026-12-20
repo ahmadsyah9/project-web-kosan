@@ -16,10 +16,10 @@ export default function StatCard({
   index,
 }: StatCardProps) {
   return (
-    <div className="bg-pink-50 border border-pink-200 rounded-lg p-4 flex flex-col gap-3 hover:shadow-md transition-shadow">
+    <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 flex flex-col gap-3 hover:shadow-md transition-shadow">
       <div className="flex justify-between items-center">
         <span className="text-sm text-gray-700 font-medium">{label}</span>
-        <span className="text-pink-500">
+        <span className="text-red-600">
           <Icon size={18} strokeWidth={1.8} />
         </span>
       </div>

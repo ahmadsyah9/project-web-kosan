@@ -14,7 +14,7 @@ export default function PageHeader({
   return (
     <header className="mb-8 flex flex-col md:flex-row md:justify-between md:items-end gap-4">
       <div className="flex-1">
-        <p className="text-xs font-semibold text-pink-500 uppercase tracking-wide mb-2">
+        <p className="text-xs font-semibold text-red-600 uppercase tracking-wide mb-2">
           {eyebrow}
         </p>
         <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-1">

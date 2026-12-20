@@ -161,7 +161,7 @@ export default function BookingApprovalDashboard() {
           <div className="text-center py-12 bg-white rounded-lg">
             <AlertCircle className="mx-auto text-gray-400 mb-3" size={40} />
             <p className="text-gray-600 mb-4">Tidak ada pesanan yang menunggu verifikasi</p>
-            <Link to="/admin/dashboard" className="inline-block text-pink-600 hover:text-pink-700">
+            <Link to="/admin/dashboard" className="inline-block text-red-700 hover:text-red-800">
               Kembali ke Dashboard
             </Link>
           </div>

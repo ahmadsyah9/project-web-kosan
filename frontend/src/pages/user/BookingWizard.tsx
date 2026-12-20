@@ -118,7 +118,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
           <AlertCircle className="mx-auto text-red-600 mb-3" size={40} />
           <h2 className="text-lg font-semibold text-gray-900 mb-2">Gagal Memuat Profil</h2>
           <p className="text-gray-600 text-sm mb-4">Silakan login terlebih dahulu</p>
-          <Link to="/login" className="inline-block px-6 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 font-medium">
+          <Link to="/login" className="inline-block px-6 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800 font-medium">
             Pergi ke Login
           </Link>
         </div>
@@ -176,7 +176,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <Link to="/profil" className="inline-flex items-center gap-2 text-pink-600 hover:text-pink-700 mb-4 font-medium text-sm">
+          <Link to="/profil" className="inline-flex items-center gap-2 text-red-700 hover:text-red-800 mb-4 font-medium text-sm">
             <ArrowLeft size={16} /> Kembali
           </Link>
           <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Pesan Kamar</h1>
@@ -202,7 +202,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
                     }}
                     className={`p-4 border-2 rounded-lg text-left transition ${
                       selectedRoomId === kamar.id
-                        ? "border-pink-600 bg-pink-50"
+                        ? "border-red-700 bg-rose-50"
                         : "border-gray-200 hover:border-gray-300"
                     }`}
                   >
@@ -210,12 +210,12 @@ export default function BookingWizard({ user }: BookingWizardProps) {
                       <div>
                         <p className="font-semibold text-gray-900">Kamar {kamar.nomor}</p>
                         <p className="text-xs text-gray-600 mt-1">{kamar.fasilitas || "Standar"}</p>
-                        <p className="text-sm font-medium text-pink-600 mt-2">
+                        <p className="text-sm font-medium text-red-700 mt-2">
                           Rp {kamar.harga.toLocaleString('id-ID')}
                         </p>
                       </div>
                       {selectedRoomId === kamar.id && (
-                        <CheckCircle className="text-pink-600" size={20} />
+                        <CheckCircle className="text-red-700" size={20} />
                       )}
                     </div>
                   </button>
@@ -241,7 +241,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
                 setMoveInDate(e.target.value);
                 setError("");
               }}
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent"
               required
             />
           </div>
@@ -254,7 +254,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
             <select
               value={durasiButlan}
               onChange={(e) => setDurasiButlan(e.target.value)}
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent"
             >
               <option value="1">1 Bulan</option>
               <option value="3">3 Bulan</option>
@@ -280,7 +280,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
             <button
               type="submit"
               disabled={submitting || !selectedRoomId || !moveInDate}
-              className="flex-1 px-6 py-2.5 bg-pink-600 hover:bg-pink-700 disabled:bg-gray-300 text-white rounded-lg font-medium transition"
+              className="flex-1 px-6 py-2.5 bg-red-700 hover:bg-red-800 disabled:bg-gray-300 text-white rounded-lg font-medium transition"
             >
               {submitting ? "Memproses..." : "Pesan Sekarang"}
             </button>

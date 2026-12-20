@@ -51,16 +51,16 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-pink-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-white to-rose-50 flex flex-col">
       {/* Header */}
       <div className="flex-1 flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-sm">
           {/* Logo & Title */}
           <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-pink-100 mb-4">
-              <span className="text-2xl font-bold text-pink-600">KD</span>
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-rose-100 mb-4">
+              <span className="text-2xl font-bold text-red-700">KD</span>
             </div>
-            <h1 className="text-3xl font-bold text-gray-900">Kosan H. Dadang</h1>
+            <h1 className="text-3xl font-bold text-black">Kosan H. Dadang</h1>
             <p className="text-gray-600 mt-2 text-sm">Kelola sewa dan kamar Anda</p>
           </div>
 
@@ -81,7 +81,7 @@ export default function Login({ onLogin }: LoginProps) {
                     setError("");
                   }}
                   placeholder="nama@email.com"
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent bg-white hover:border-gray-300 transition"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent bg-white hover:border-gray-300 transition"
                 />
               </div>
             </div>
@@ -100,7 +100,7 @@ export default function Login({ onLogin }: LoginProps) {
                     setError("");
                   }}
                   placeholder="Masukkan password"
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent bg-white hover:border-gray-300 transition"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent bg-white hover:border-gray-300 transition"
                 />
                 <button
                   type="button"
@@ -123,7 +123,7 @@ export default function Login({ onLogin }: LoginProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 bg-pink-600 hover:bg-pink-700 disabled:bg-gray-300 text-white font-semibold rounded-lg transition duration-200"
+              className="w-full py-2.5 bg-red-700 hover:bg-red-800 disabled:bg-gray-300 text-white font-semibold rounded-lg transition duration-200"
             >
               {loading ? "Memproses..." : "Masuk"}
             </button>
@@ -134,7 +134,7 @@ export default function Login({ onLogin }: LoginProps) {
                 <div className="w-full border-t border-gray-200"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-gradient-to-b from-white to-pink-50 text-gray-500">
+                <span className="px-2 bg-gradient-to-b from-white to-rose-50 text-gray-500">
                   atau
                 </span>
               </div>
@@ -143,7 +143,7 @@ export default function Login({ onLogin }: LoginProps) {
             {/* Register Link */}
             <Link
               to="/register"
-              className="w-full py-2.5 border-2 border-pink-200 hover:border-pink-300 text-pink-600 font-semibold rounded-lg transition text-center"
+              className="w-full py-2.5 border-2 border-rose-200 hover:border-rose-300 text-red-700 font-semibold rounded-lg transition text-center"
             >
               Daftar Akun Baru
             </Link>
@@ -159,7 +159,7 @@ export default function Login({ onLogin }: LoginProps) {
       </div>
 
       {/* Decorative Bottom */}
-      <div className="h-16 bg-gradient-to-r from-pink-100 via-transparent to-pink-50"></div>
+      <div className="h-16 bg-gradient-to-r from-rose-100 via-transparent to-rose-50"></div>
     </div>
   );
 }

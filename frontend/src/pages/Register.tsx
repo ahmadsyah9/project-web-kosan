@@ -74,16 +74,16 @@ export default function Register({ onRegistered }: RegisterProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-pink-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-white to-rose-50 flex flex-col">
       {/* Header */}
       <div className="flex-1 flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-sm">
           {/* Logo & Title */}
           <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-pink-100 mb-4">
-              <span className="text-2xl font-bold text-pink-600">KD</span>
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-rose-100 mb-4">
+              <span className="text-2xl font-bold text-red-700">KD</span>
             </div>
-            <h1 className="text-3xl font-bold text-gray-900">Daftar Akun</h1>
+            <h1 className="text-3xl font-bold text-black">Daftar Akun</h1>
             <p className="text-gray-600 mt-2 text-sm">Mulai kelola sewa kamar Anda</p>
           </div>
 
@@ -99,7 +99,7 @@ export default function Register({ onRegistered }: RegisterProps) {
                 value={form.nama}
                 onChange={(e) => update("nama", e.target.value)}
                 placeholder="Nama sesuai identitas"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent bg-white hover:border-gray-300 transition"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent bg-white hover:border-gray-300 transition"
               />
             </div>
 
@@ -115,7 +115,7 @@ export default function Register({ onRegistered }: RegisterProps) {
                   value={form.email}
                   onChange={(e) => update("email", e.target.value)}
                   placeholder="nama@email.com"
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent bg-white hover:border-gray-300 transition"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent bg-white hover:border-gray-300 transition"
                 />
               </div>
             </div>
@@ -131,7 +131,7 @@ export default function Register({ onRegistered }: RegisterProps) {
                   value={form.password}
                   onChange={(e) => update("password", e.target.value)}
                   placeholder="Minimal 6 karakter"
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent bg-white hover:border-gray-300 transition"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent bg-white hover:border-gray-300 transition"
                 />
                 <button
                   type="button"
@@ -153,7 +153,7 @@ export default function Register({ onRegistered }: RegisterProps) {
                 value={form.confirm}
                 onChange={(e) => update("confirm", e.target.value)}
                 placeholder="Ulangi password"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent bg-white hover:border-gray-300 transition"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent bg-white hover:border-gray-300 transition"
               />
             </div>
 
@@ -168,7 +168,7 @@ export default function Register({ onRegistered }: RegisterProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 bg-pink-600 hover:bg-pink-700 disabled:bg-gray-300 text-white font-semibold rounded-lg transition duration-200"
+              className="w-full py-2.5 bg-red-700 hover:bg-red-800 disabled:bg-gray-300 text-white font-semibold rounded-lg transition duration-200"
             >
               {loading ? "Mendaftar..." : "Daftar Sekarang"}
             </button>
@@ -178,7 +178,7 @@ export default function Register({ onRegistered }: RegisterProps) {
           <div className="text-center mt-8">
             <p className="text-gray-600 text-sm">
               Sudah punya akun?{" "}
-              <Link to="/login" className="text-pink-600 hover:text-pink-700 font-semibold">
+              <Link to="/login" className="text-red-700 hover:text-red-800 font-semibold">
                 Masuk di sini
               </Link>
             </p>
@@ -187,7 +187,7 @@ export default function Register({ onRegistered }: RegisterProps) {
       </div>
 
       {/* Decorative Bottom */}
-      <div className="h-16 bg-gradient-to-r from-pink-100 via-transparent to-pink-50"></div>
+      <div className="h-16 bg-gradient-to-r from-rose-100 via-transparent to-rose-50"></div>
     </div>
   );
 }

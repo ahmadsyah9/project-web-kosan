@@ -90,7 +90,7 @@ export default function DataPenyewa() {
           title="Data penyewa"
           subtitle="Kelola identitas dan kamar yang ditempati."
         >
-          <button className="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors self-start md:self-auto">
+          <button className="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors self-start md:self-auto">
             <Plus size={16} /> Tambah penyewa
           </button>
         </PageHeader>
@@ -104,7 +104,7 @@ export default function DataPenyewa() {
             <input
               type="text"
               placeholder="Cari penyewa..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-pink-600"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />

@@ -108,7 +108,7 @@ export default function EditProfile({ accountId }: EditProfileProps) {
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <Link to="/profil" className="inline-flex items-center gap-2 text-pink-600 hover:text-pink-700 mb-4 font-medium text-sm">
+          <Link to="/profil" className="inline-flex items-center gap-2 text-red-700 hover:text-red-800 mb-4 font-medium text-sm">
             <ArrowLeft size={16} /> Kembali
           </Link>
           <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Lengkapi Data Diri</h1>
@@ -117,7 +117,7 @@ export default function EditProfile({ accountId }: EditProfileProps) {
 
         {/* Profile Info */}
         {profile && (
-          <div className="bg-white rounded-lg p-6 mb-6 border border-pink-100">
+          <div className="bg-white rounded-lg p-6 mb-6 border border-rose-100">
             <div className="space-y-3">
               <div>
                 <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Nama</p>
@@ -144,7 +144,7 @@ export default function EditProfile({ accountId }: EditProfileProps) {
               value={formData.noHp}
               onChange={handleChange}
               placeholder="08xx-xxxx-xxxx"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent"
               required
             />
             <p className="text-xs text-gray-500 mt-1">Contoh: 085123456789</p>
@@ -161,7 +161,7 @@ export default function EditProfile({ accountId }: EditProfileProps) {
               value={formData.noKtp}
               onChange={handleChange}
               placeholder="Nomor identitas"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent"
               required
             />
             <p className="text-xs text-gray-500 mt-1">Nomor dari kartu identitas Anda</p>
@@ -178,7 +178,7 @@ export default function EditProfile({ accountId }: EditProfileProps) {
               onChange={handleChange}
               rows={4}
               placeholder="Jalan, nomor, kota, provinsi"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent resize-none"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent resize-none"
               required
             />
             <p className="text-xs text-gray-500 mt-1">Alamat tinggal yang lengkap</p>
@@ -202,7 +202,7 @@ export default function EditProfile({ accountId }: EditProfileProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 px-6 py-2.5 bg-pink-600 hover:bg-pink-700 disabled:bg-gray-300 text-white rounded-lg font-medium transition"
+              className="flex-1 px-6 py-2.5 bg-red-700 hover:bg-red-800 disabled:bg-gray-300 text-white rounded-lg font-medium transition"
             >
               {submitting ? "Menyimpan..." : "Simpan & Lanjutkan"}
             </button>
