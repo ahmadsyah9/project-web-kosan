@@ -8,6 +8,7 @@ import { useState, useEffect } from "react";
 import Navbar from "./components/Navbar";
 import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
+import Register from "./pages/Register";
 
 // Admin pages
 import DashboardAdmin from "./pages/admin/DashboardAdmin";
@@ -61,6 +62,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login onLogin={handleLogin} />} />
+        <Route path="/register" element={<Register onRegister={handleLogin} />} />
         <Route path="/pesan-kamar" element={<BookingWizard onAccountCreated={handleLogin} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

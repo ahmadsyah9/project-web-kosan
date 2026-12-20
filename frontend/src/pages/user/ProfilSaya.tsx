@@ -79,22 +79,6 @@ export default function ProfilSaya({ accountId }: ProfilSayaProps) {
     }
   };
 
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-        <p className="text-center text-gray-600">Memuat...</p>
-      </main>
-    );
-  }
-
-  if (!profile) {
-    return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-        <p className="text-center text-red-600">Gagal memuat profil</p>
-      </main>
-    );
-  }
-
   return (
     <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
       <div className="max-w-2xl mx-auto">
@@ -225,3 +209,7 @@ export default function ProfilSaya({ accountId }: ProfilSayaProps) {
             </div>
           </div>
         )}
+      </div>
+    </main>
+  );
+}
