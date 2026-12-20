@@ -19,9 +19,9 @@ router.get('/profile', authMiddleware, (req, res, next) =>
   userController.getProfile(req, res, next)
 );
 
-// GET user profile (protected)
-router.get('/profile', authMiddleware, (req, res, next) =>
-  userController.getProfile(req, res, next)
+// UPDATE user profile (protected)
+router.put('/profile', authMiddleware, (req, res, next) =>
+  userController.updateProfile(req, res, next)
 );
 
 export default router;

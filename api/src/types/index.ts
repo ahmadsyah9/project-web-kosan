@@ -9,7 +9,9 @@ export interface User {
   alamat: string | null;
   pekerjaan: string | null;
   role: 'ADMIN' | 'PENYEWA';
+  status: 'PENDING_DATA' | 'PROFILE_COMPLETE' | 'ACTIVE_TENANT' | 'INACTIVE';
   createdAt: Date;
+  updatedAt: Date;
 }
 // Kamar types
 export interface Kamar {
@@ -52,6 +54,22 @@ export interface Pembayaran {
   status: 'PENDING' | 'SUKSES' | 'GAGAL';
   tanggalBayar?: Date;
   createdAt: Date;
+}
+
+// Booking types
+export interface Booking {
+  id: number;
+  userId: number;
+  kamarId: number;
+  tanggalMasuk: Date;
+  durasiButlan: number;
+  status: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+  buktiPembayaran?: string | null;
+  catatan?: string | null;
+  approvedBy?: number | null;
+  approvedAt?: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 // API Response types

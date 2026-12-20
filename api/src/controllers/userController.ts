@@ -111,6 +111,42 @@ export class UserController {
         noKtp: user?.noKtp,
         alamat: user?.alamat,
         role: user?.role,
+        status: user?.status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async updateProfile(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user) {
+        sendError(res, 401, "User tidak ditemukan");
+        return;
+      }
+
+      const { noHp, noKtp, alamat } = req.body;
+
+      // Validate minimal ada satu field
+      if (!noHp && !noKtp && !alamat) {
+        sendError(res, 400, "Minimal ada satu field yang harus diisi");
+        return;
+      }
+
+      const user = await userService.updateProfile(req.user.id, {
+        noHp,
+        noKtp,
+        alamat,
+      });
+
+      sendSuccess(res, 200, "Profile berhasil diupdate", {
+        id: user.id,
+        nama: user.nama,
+        email: user.email,
+        noHp: user.noHp,
+        noKtp: user.noKtp,
+        alamat: user.alamat,
+        status: user.status,
       });
     } catch (error) {
       next(error);
