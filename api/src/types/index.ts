@@ -1,0 +1,62 @@
+// User types
+export interface User {
+  id: number;
+  nama: string;
+  email: string;
+  password: string;
+  noHp: string | null;
+  noKtp: string | null;
+  alamat: string | null;
+  pekerjaan: string | null;
+  role: 'ADMIN' | 'PENYEWA';
+  createdAt: Date;
+}
+// Kamar types
+export interface Kamar {
+  id: number;
+  nomor: string;
+  harga: number;
+  fasilitas?: string | null;
+  status: 'KOSONG' | 'TERISI';
+  createdAt: Date;
+}
+
+// Sewa types
+export interface Sewa {
+  id: number;
+  userId: number;
+  kamarId: number;
+  tanggalMulai: Date;
+  tanggalSelesai: Date;
+  status: 'AKTIF' | 'SELESAI';
+  createdAt: Date;
+}
+
+// Tagihan types
+export interface Tagihan {
+  id: number;
+  sewaId: number;
+  jenis: string;
+  jumlah: number;
+  jatuhTempo: Date;
+  status: 'BELUM_LUNAS' | 'LUNAS';
+  createdAt: Date;
+}
+
+// Pembayaran types
+export interface Pembayaran {
+  id: number;
+  tagihanId: number;
+  jumlah: number;
+  metode: 'TRANSFER_BANK' | 'E_WALLET' | 'QRIS' | 'TUNAI';
+  status: 'PENDING' | 'SUKSES' | 'GAGAL';
+  tanggalBayar?: Date;
+  createdAt: Date;
+}
+
+// API Response types
+export interface ApiResponse<T> {
+  status: 'success' | 'error';
+  message: string;
+  data?: T;
+}

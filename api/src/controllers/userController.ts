@@ -1,0 +1,121 @@
+import { Request, Response, NextFunction } from "express";
+import { userService } from "../services/userService.js";
+import { sendSuccess, sendError } from "../utils/response.js";
+import { generateToken } from "../utils/jwt.js";
+import { registerSchema, loginSchema } from "../validators/userValidator.js";
+import { ZodError } from "zod";
+
+export class UserController {
+  async register(req: Request, res: Response, next: NextFunction) {
+    try {
+      // Validate input
+      const data = registerSchema.parse(req.body);
+
+      const user = await userService.register(data);
+
+      // Generate token
+      const token = generateToken({
+        id: user.id,
+        email: user.email,
+        role: user.role,
+      });
+
+      sendSuccess(res, 201, "Registrasi berhasil", {
+        user: {
+          id: user.id,
+          nama: user.nama,
+          email: user.email,
+          role: user.role,
+        },
+        token,
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        sendError(res, 400, error.issues[0]?.message || "Validasi gagal");
+      } else {
+        next(error);
+      }
+    }
+  }
+
+  async login(req: Request, res: Response, next: NextFunction) {
+    try {
+      // Validate input
+      const data = loginSchema.parse(req.body);
+
+      console.log("Login attempt:", data.email);
+
+      const user = await userService.findByEmail(data.email);
+      console.log("User found:", user ? user.id : "not found");
+
+      if (!user) {
+        sendError(res, 401, "Email atau password salah");
+        return;
+      }
+
+      // Verify password
+      const isPasswordValid = await userService.verifyPassword(
+        data.password,
+        user.password,
+      );
+
+      console.log("Password valid:", isPasswordValid);
+
+      if (!isPasswordValid) {
+        sendError(res, 401, "Email atau password salah");
+        return;
+      }
+
+      // Generate token
+      const token = generateToken({
+        id: user.id,
+        email: user.email,
+        role: user.role,
+      });
+
+      console.log("Token generated for user:", user.id);
+
+      sendSuccess(res, 200, "Login berhasil", {
+        user: {
+          id: user.id,
+          nama: user.nama,
+          email: user.email,
+          role: user.role,
+        },
+        token,
+      });
+    } catch (error) {
+      console.error("Login error:", error);
+      if (error instanceof ZodError) {
+        sendError(res, 400, error.issues[0]?.message || "Validasi gagal");
+      } else {
+        next(error);
+      }
+    }
+  }
+
+  async getProfile(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user) {
+        sendError(res, 401, "User tidak ditemukan");
+        return;
+      }
+
+      const user = await userService.getUserById(req.user.id);
+
+      sendSuccess(res, 200, "Profile berhasil diambil", {
+        id: user?.id,
+        nama: user?.nama,
+        email: user?.email,
+        noHp: user?.noHp,
+        noKtp: user?.noKtp,
+        alamat: user?.alamat,
+        role: user?.role,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+}
+
+export const userController = new UserController();

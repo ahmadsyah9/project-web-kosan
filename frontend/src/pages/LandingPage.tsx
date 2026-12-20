@@ -1,227 +1,141 @@
-import {
-  ArrowRight,
-  BedDouble,
-  Check,
-  DoorOpen,
-  MapPin,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Home, Shield, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
-import {
-  formatCurrency,
-  selectAvailableRooms,
-  useKosanStore,
-} from "../lib/kosanStore";
-
-const rules = [
-  "Tamu dan penghuni saling menjaga ketenangan bersama.",
-  "Area bersama dirawat seperti rumah sendiri.",
-  "Pembayaran sewa dilakukan sesuai periode yang dipilih.",
-];
 
 export default function LandingPage() {
-  const store = useKosanStore();
-  const availableRooms = selectAvailableRooms(store);
-  const previewRooms = [
-    ...availableRooms,
-    ...store.rooms.filter((room) => room.status !== "available"),
-  ].slice(0, 3);
-
   return (
-    <main className="public-home">
-      <section className="public-hero">
-        <div className="public-nav">
-          <Link
-            to="/"
-            className="public-brand"
-            aria-label="Kosan H. Dadang beranda"
-          >
-            <span className="brand-mark">HD</span>
-            <span>
-              Kosan <b>H. Dadang</b>
-            </span>
-          </Link>
-          <div className="public-nav-actions">
-            <Link to="/login" className="public-login-link">
-              Sudah punya akun?
-            </Link>
-            <Link to="/admin" className="public-admin-link">
-              <DoorOpen size={15} /> Panel pemilik
-            </Link>
+    <main className="min-h-screen bg-gradient-to-br from-pink-50 to-white">
+      {/* Header */}
+      <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2 font-bold text-lg text-gray-900">
+            <span className="text-pink-600">Kosan</span> H. Dadang
           </div>
+          <Link
+            to="/login"
+            className="px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-700 text-white font-medium transition"
+          >
+            Login
+          </Link>
         </div>
+      </header>
 
-        <div className="public-hero-grid">
-          <div className="public-hero-copy">
-            <p className="public-kicker">
-              <Sparkles size={14} /> Hunian sederhana, rasa pulang
-            </p>
-            <h1>
-              Tinggal nyaman di <em>rumah</em> yang dijaga bersama.
+      {/* Hero Section */}
+      <section className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-16 md:py-24">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          {/* Left: Content */}
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+              Kosan H. Dadang
             </h1>
-            <p className="public-hero-intro">
-              Kosan H. Dadang hadir untuk kamu yang ingin tempat tinggal tenang,
-              bersih, dan dekat dengan kebutuhan sehari-hari.
+            <p className="text-lg text-gray-600 mb-6 leading-relaxed">
+              Tempat tinggal nyaman dengan fasilitas lengkap. Kelola sewa, tagihan, dan kamar Anda dengan mudah melalui aplikasi kami.
             </p>
-            <div className="public-hero-actions">
-              <Link to="/pesan-kamar" className="public-cta">
-                Pesan kamar <ArrowRight size={17} />
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link
+                to="/pesan-kamar"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-pink-600 hover:bg-pink-700 text-white font-semibold transition"
+              >
+                Order Kamar
+                <ArrowRight size={18} />
               </Link>
-              <a href="#tentang" className="public-quiet-link">
-                Kenali tempatnya
+              <a
+                href="#features"
+                className="inline-flex items-center justify-center px-6 py-3 rounded-lg border border-pink-600 text-pink-600 hover:bg-pink-50 font-semibold transition"
+              >
+                Pelajari Lebih Lanjut
               </a>
             </div>
-            <div className="public-proof-row">
-              <span>
-                <Check size={15} /> Lingkungan tenang
-              </span>
-              <span>
-                <Check size={15} /> Fasilitas siap pakai
-              </span>
+            <p className="text-sm text-gray-500 mt-6">
+              Sudah punya akun? <Link to="/login" className="text-pink-600 font-medium hover:underline">Login di sini</Link>
+            </p>
+          </div>
+
+          {/* Right: Illustration */}
+          <div className="hidden md:flex items-center justify-center">
+            <div className="w-64 h-64 rounded-full bg-gradient-to-br from-pink-100 to-pink-200 flex items-center justify-center">
+              <Home size={120} className="text-pink-600 opacity-30" />
             </div>
           </div>
-          <div
-            className="public-hero-visual"
-            aria-label="Ilustrasi kamar kos yang nyaman"
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section id="features" className="bg-white py-16 md:py-24">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 text-center mb-12">
+            Fitur Utama
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Feature 1 */}
+            <div className="bg-gradient-to-br from-pink-50 to-pink-100 rounded-xl p-6 border border-pink-200">
+              <div className="w-12 h-12 rounded-lg bg-pink-200 text-pink-600 flex items-center justify-center mb-4">
+                <Home size={24} />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Kelola Kamar
+              </h3>
+              <p className="text-gray-600">
+                Lihat informasi kamar Anda, fasilitas, dan status sewa dengan detail.
+              </p>
+            </div>
+
+            {/* Feature 2 */}
+            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 border border-blue-200">
+              <div className="w-12 h-12 rounded-lg bg-blue-200 text-blue-600 flex items-center justify-center mb-4">
+                <Clock size={24} />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Tagihan Transparan
+              </h3>
+              <p className="text-gray-600">
+                Pantau tagihan sewa bulanan dan riwayat pembayaran Anda dengan mudah.
+              </p>
+            </div>
+
+            {/* Feature 3 */}
+            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6 border border-green-200">
+              <div className="w-12 h-12 rounded-lg bg-green-200 text-green-600 flex items-center justify-center mb-4">
+                <Shield size={24} />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Lapor Masalah
+              </h3>
+              <p className="text-gray-600">
+                Laporkan kerusakan atau masalah kamar langsung ke pemilik kos.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-16 md:py-24">
+        <div className="bg-gradient-to-r from-pink-600 to-pink-700 rounded-xl p-8 md:p-12 text-center text-white">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+            Siap untuk mulai?
+          </h2>
+          <p className="text-lg opacity-90 mb-6 max-w-2xl mx-auto">
+            Pesan kamar Kosan H. Dadang sekarang dan mulai tinggal dengan nyaman.
+          </p>
+          <Link
+            to="/pesan-kamar"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white text-pink-600 hover:bg-gray-100 font-semibold transition"
           >
-            <div className="visual-sun" />
-            <div className="visual-window">
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className="visual-shelf">
-              <i />
-              <i />
-              <i />
-            </div>
-            <div className="visual-bed">
-              <span className="visual-pillow" />
-              <span className="visual-blanket" />
-            </div>
-            <div className="visual-plant">
-              <b />
-              <b />
-              <b />
-              <i />
-            </div>
-            <span className="visual-note">Kamar yang terasa dekat</span>
-          </div>
+            Order Kamar Sekarang
+            <ArrowRight size={18} />
+          </Link>
         </div>
       </section>
 
-      <section className="public-section public-intro" id="tentang">
-        <div className="public-section-heading">
-          <p className="public-kicker">Tentang kos</p>
-          <h2>Ruang kecil untuk hari-hari yang lebih tertata.</h2>
-        </div>
-        <div className="public-intro-copy">
-          <p>
-            Kami menyiapkan kamar dengan kebutuhan dasar yang jelas, aturan yang
-            mudah dipahami, dan suasana yang menghargai waktu istirahat setiap
-            penghuni.
-          </p>
-          <div className="public-location">
-            <MapPin size={18} />
-            <span>
-              Jl Ibrahim Adjie Gang Sayuran Buah Batu Bandung 
-              <br />
-              <b>Hubungi Pak Dadang untuk detail lokasi</b>
-            </span>
-          </div>
-        </div>
-      </section>
-
-      <section className="public-section public-rooms" id="kamar">
-        <div className="public-section-heading rooms-heading">
-          <div>
-            <p className="public-kicker">Kamar dan harga</p>
-            <h2>Pilih ruang yang cocok untukmu.</h2>
-          </div>
-          <span className="availability-note">
-            <i /> {availableRooms.length} kamar siap dipilih
-          </span>
-        </div>
-        <div className="public-room-grid">
-          {previewRooms.map((room) => (
-            <article
-              className={`public-room-card ${room.status === "available" ? "is-available" : "is-occupied"}`}
-              key={room.id}
-            >
-              <div className="public-room-top">
-                <span>Kamar {room.number}</span>
-                <span className="public-room-status">
-                  {room.status === "available" ? "Tersedia" : "Terisi"}
-                </span>
-              </div>
-              <div className="public-room-number">{room.number}</div>
-              <div className="public-room-meta">
-                <span>Lantai {room.floor}</span>
-                <span>{room.facilities.slice(0, 2).join(" · ")}</span>
-              </div>
-              <strong>
-                {formatCurrency(room.priceMonthly)} <small>/ bulan</small>
-              </strong>
-              {room.status === "available" ? (
-                <Link to="/pesan-kamar" className="public-room-link">
-                  Pilih kamar ini <ArrowRight size={14} />
-                </Link>
-              ) : (
-                <span className="public-room-link disabled">
-                  Sedang ditempati
-                </span>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="public-section public-rules" id="aturan">
-        <div className="rules-stamp">
-          <ShieldCheck size={25} />
-          <span>
-            Aturan
-            <br />
-            bersama
-          </span>
-        </div>
-        <div className="rules-copy">
-          <p className="public-kicker">Aturan kosan</p>
-          <h2>Nyaman dimulai dari saling menghargai.</h2>
-          <p>
-            Aturan dibuat supaya semua penghuni bisa beristirahat dan
-            beraktivitas dengan tenang.
+      {/* Footer */}
+      <footer className="bg-gray-900 text-gray-300 py-8">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 text-center">
+          <p className="mb-2">© 2026 Kosan H. Dadang. Semua hak dilindungi.</p>
+          <p className="text-sm">
+            Hubungi: <span className="text-pink-400">085123456789</span>
           </p>
         </div>
-        <ul>
-          {rules.map((rule) => (
-            <li key={rule}>
-              <span>
-                <Check size={15} />
-              </span>
-              {rule}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="public-booking-banner">
-        <div>
-          <p className="public-kicker">Siap punya ruang sendiri?</p>
-          <h2>Mulai dari satu langkah kecil.</h2>
-        </div>
-        <Link to="/pesan-kamar" className="public-cta light">
-          Buat akun & pesan kamar <ArrowRight size={17} />
-        </Link>
-      </section>
-
-      {/* <footer className="public-footer">
-        <span>Kosan H. Dadang</span>
-        <span>Tempat pulang yang terasa dekat.</span>
-        <Link to="/admin">Akses panel pemilik</Link>
-      </footer> */}
+      </footer>
     </main>
   );
 }

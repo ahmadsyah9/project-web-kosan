@@ -1,19 +1,87 @@
-import { useMemo, useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Search } from "lucide-react";
-import { selectAdminTenants, useKosanStore } from "../../lib/kosanStore";
+import api from "../../lib/api";
 import PageHeader from "./components/PageHeader";
 import Status from "./components/Status";
 
+interface User {
+  id: number;
+  nama: string;
+  email: string;
+  noHp: string;
+  noKtp: string | null;
+  role: string;
+}
+
+interface Sewa {
+  id: number;
+  userId: number;
+  kamarId: number;
+  status: string;
+}
+
+interface Kamar {
+  id: number;
+  nomor: string;
+}
+
 export default function DataPenyewa() {
-  const store = useKosanStore();
+  const [users, setUsers] = useState<User[]>([]);
+  const [sewas, setSewas] = useState<Sewa[]>([]);
+  const [kamars, setKamars] = useState<Kamar[]>([]);
   const [query, setQuery] = useState("");
-  const rows = useMemo(
-    () =>
-      selectAdminTenants(store).filter((row) =>
-        row.name.toLowerCase().includes(query.toLowerCase())
-      ),
-    [store, query]
-  );
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+
+        // Fetch all users
+        const usersRes = await api.get("/user");
+        setUsers(usersRes.data.data || []);
+
+        // Fetch all sewas
+        const sewasRes = await api.get("/sewa");
+        setSewas(sewasRes.data.data || []);
+
+        // Fetch all kamars
+        const kamarsRes = await api.get("/kamar");
+        setKamars(kamarsRes.data.data || []);
+      } catch (err) {
+        console.error("Error fetching data:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const rows = users
+    .filter((user) => user.role === "PENYEWA")
+    .filter((user) => user.nama.toLowerCase().includes(query.toLowerCase()))
+    .map((user) => {
+      const userSewa = sewas.find((s) => s.userId === user.id && s.status === "AKTIF");
+      const kamar = userSewa ? kamars.find((k) => k.id === userSewa.kamarId) : null;
+
+      return {
+        no: String(user.id).padStart(2, "0"),
+        name: user.nama,
+        phone: user.noHp || "-",
+        ktp: user.noKtp || "-",
+        room: kamar?.nomor || "-",
+        status: userSewa ? "Aktif" : "Belum pesan",
+      };
+    });
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+        <p className="text-center text-gray-600">Memuat...</p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
@@ -28,70 +96,79 @@ export default function DataPenyewa() {
         </PageHeader>
 
         <div className="mb-5 flex flex-col md:flex-row md:items-center gap-3">
-          <label className="relative flex-1 max-w-md">
+          <div className="relative flex-1">
             <Search
               size={16}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
             />
             <input
               type="text"
+              placeholder="Cari penyewa..."
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-pink-600"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Cari nama penyewa..."
-              className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-400"
+              onChange={(e) => setQuery(e.target.value)}
             />
-          </label>
-          <span className="text-xs text-gray-500">
-            {rows.length} penyewa berprofil
-          </span>
+          </div>
         </div>
 
-        <section className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm whitespace-nowrap">
-              <thead className="bg-pink-50 border-b border-pink-100">
-                <tr>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase">No.</th>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase">Nama</th>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase hidden md:table-cell">No. HP</th>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase hidden lg:table-cell">No. KTP</th>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase">No. Kamar</th>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase">Status</th>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row, index) => (
-                  <tr
-                    key={`${row.name}-${index}`}
-                    className="border-b border-gray-100 last:border-0 hover:bg-gray-50"
-                  >
-                    <td className="px-5 py-3 text-gray-600">{index + 1}</td>
-                    <td className="px-5 py-3 font-medium text-gray-900">{row.name}</td>
-                    <td className="px-5 py-3 text-gray-700 hidden md:table-cell">{row.phone}</td>
-                    <td className="px-5 py-3 text-gray-700 hidden lg:table-cell">{row.ktp}</td>
-                    <td className="px-5 py-3 text-gray-700">
-                      {row.room === "-" ? "-" : `No. ${row.room}`}
+        <div className="bg-white rounded-lg shadow overflow-hidden">
+          <table className="w-full">
+            <thead className="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  No
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Nama
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  HP
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  KTP
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Kamar
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Status
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {rows.length > 0 ? (
+                rows.map((row, index) => (
+                  <tr key={index} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {row.no}
                     </td>
-                    <td className="px-5 py-3">
-                      <Status>{row.status}</Status>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {row.name}
                     </td>
-                    <td className="px-5 py-3">
-                      <button className="text-pink-600 hover:text-pink-700 font-medium text-sm">
-                        Detail
-                      </button>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      {row.phone}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      {row.ktp}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {row.room}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      <Status status={row.status} />
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {!rows.length && (
-            <p className="text-center py-8 text-gray-500 text-sm">
-              Belum ada data penyewa yang cocok.
-            </p>
-          )}
-        </section>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                    Belum ada penyewa
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
   );

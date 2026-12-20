@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
+    "seed:admin": "tsx src/scripts/seedAdmin.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
     "contract:emit": "prisma contract emit"
   },
@@ -14,6 +15,7 @@
   "license": "ISC",
   "packageManager": "pnpm@10.34.4",
   "dependencies": {
+    "@prisma/client": "^7.10.1",
     "@prisma/orm-family-sql": "8.0.0-rc.28",
     "@prisma/orm-framework": "8.0.0-rc.28",
     "@prisma/orm-postgres": "8.0.0-rc.28",

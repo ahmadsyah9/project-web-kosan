@@ -1,81 +1,143 @@
-import { Plus } from "lucide-react";
-import { formatCurrency, selectAdminPayments, useKosanStore } from "../../lib/kosanStore";
+import { useState, useEffect } from "react";
+import { Search } from "lucide-react";
+import api from "../../lib/api";
 import PageHeader from "./components/PageHeader";
-import Status from "./components/Status";
+
+interface Pembayaran {
+  id: number;
+  tagihanId: number;
+  jumlah: number;
+  metode: string;
+  status: string;
+  tanggalBayar?: string;
+}
 
 export default function Pembayaran() {
-  const store = useKosanStore();
-  const rows = selectAdminPayments(store);
-  const total = store.payments
-    .filter((payment) => payment.status === "confirmed")
-    .reduce((sum, payment) => sum + payment.amount, 0);
+  const [pembayaran, setPembayaran] = useState<Pembayaran[]>([]);
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // TODO: Implement pembayaran endpoint di backend
+        // const response = await api.get("/pembayaran");
+        // setPembayaran(response.data.data || []);
+        setPembayaran([]);
+      } catch (err) {
+        console.error("Error fetching pembayaran:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+        <p className="text-center text-gray-600">Memuat...</p>
+      </main>
+    );
+  }
+
+  const rows = pembayaran
+    .filter((item) => item.metode.toLowerCase().includes(query.toLowerCase()))
+    .map((item, index) => ({
+      no: String(index + 1).padStart(2, "0"),
+      tanggal: item.tanggalBayar ? new Date(item.tanggalBayar).toLocaleDateString("id-ID") : "-",
+      metode: item.metode,
+      jumlah: item.jumlah,
+      status: item.status === "SUKSES" ? "Sukses" : item.status === "PENDING" ? "Pending" : "Gagal",
+    }));
 
   return (
     <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
         <PageHeader
           title="Pembayaran"
-          subtitle="Rekap dan kelola pembayaran sewa penyewa."
-        >
-          <button className="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors self-start md:self-auto">
-            <Plus size={16} /> Catat pembayaran
-          </button>
-        </PageHeader>
+          subtitle="Riwayat pembayaran dari penyewa."
+        />
 
-        <section className="mb-6 bg-pink-50 border border-pink-200 rounded-lg p-6 flex flex-col md:flex-row md:justify-between md:items-center">
-          <div>
-            <div className="text-sm text-gray-600">Total pembayaran tercatat</div>
-            <strong className="text-3xl text-gray-900 block mt-1">
-              {formatCurrency(total)}
-            </strong>
+        <div className="mb-5 flex flex-col md:flex-row md:items-center gap-3">
+          <div className="relative flex-1">
+            <Search
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              type="text"
+              placeholder="Cari pembayaran..."
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-pink-600"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
-          <span className="text-xs text-gray-500 mt-3 md:mt-0">
-            {rows.length} catatan pembayaran
-          </span>
-        </section>
+        </div>
 
-        <section className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm whitespace-nowrap">
-              <thead className="bg-pink-50 border-b border-pink-100">
-                <tr>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase">Nama penyewa</th>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase">Tanggal</th>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase hidden md:table-cell">Jenis bayar</th>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase">Jumlah</th>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase">Status</th>
-                  <th className="text-left px-5 py-3 text-pink-700 font-semibold text-xs uppercase">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row, index) => (
-                  <tr
-                    key={`${row.name}-${index}`}
-                    className="border-b border-gray-100 last:border-0 hover:bg-gray-50"
-                  >
-                    <td className="px-5 py-3 font-medium text-gray-900">{row.name}</td>
-                    <td className="px-5 py-3 text-gray-700">{row.date}</td>
-                    <td className="px-5 py-3 text-gray-700 hidden md:table-cell">{row.type}</td>
-                    <td className="px-5 py-3 text-gray-700">{row.amount}</td>
-                    <td className="px-5 py-3">
-                      <Status>{row.status}</Status>
+        <div className="bg-white rounded-lg shadow overflow-hidden">
+          <table className="w-full">
+            <thead className="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  No
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Tanggal Bayar
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Metode
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Jumlah
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Status
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {rows.length > 0 ? (
+                rows.map((row, index) => (
+                  <tr key={index} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {row.no}
                     </td>
-                    <td className="px-5 py-3">
-                      <button className="text-pink-600 hover:text-pink-700 font-medium text-sm">
-                        {row.action}
-                      </button>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {row.tanggal}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      {row.metode}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                      Rp {row.jumlah.toLocaleString("id-ID")}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-medium ${
+                          row.status === "Sukses"
+                            ? "bg-green-100 text-green-800"
+                            : row.status === "Pending"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-red-100 text-red-800"
+                        }`}
+                      >
+                        {row.status}
+                      </span>
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {!rows.length && (
-            <p className="text-center py-8 text-gray-500 text-sm">
-              Belum ada pembayaran tercatat.
-            </p>
-          )}
-        </section>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                    Belum ada pembayaran
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
   );

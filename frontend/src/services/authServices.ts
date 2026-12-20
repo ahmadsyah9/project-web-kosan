@@ -1,36 +1,26 @@
 import api from '../lib/api';
 
-export interface User {
-  id: number;
-  nama: string;
-  email: string;
-  role: 'ADMIN' | 'PENYEWA';
-}
-
-export interface AuthResponse {
-  user: User;
-  token: string;
-}
-
 export const authServices = {
-  async register(nama: string, email: string, password: string) {
-    const response = await api.post<{ data: AuthResponse }>('/user/register', {
-      nama,
-      email,
-      password,
-    });
-    return response.data.data;
-  },
-
   async login(email: string, password: string) {
-    const response = await api.post<{ data: AuthResponse }>('/user/login', {
-      email,
-      password,
-    });
-    return response.data.data;
+    const response = await api.post<any>('/user/login', { email, password });
+    // Normalize: unwrap data wrapper
+    const data = response.data.data || response.data;
+    return {
+      user: data.user,
+      token: data.token,
+    };
+  },
+  
+  async register(nama: string, email: string, password: string) {
+    const response = await api.post<any>('/user/register', { nama, email, password });
+    const data = response.data.data || response.data;
+    return {
+      user: data.user,
+      token: data.token,
+    };
   },
 
-  saveToken(token: string, user: User) {
+  saveToken(token: string, user: any) {
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));
   },

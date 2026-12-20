@@ -8,9 +8,6 @@ import { useState, useEffect } from "react";
 import Navbar from "./components/Navbar";
 import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
-import Register from "./pages/Register";
-import BookingWizard from "./pages/BookingWizard";
-import EditProfile from "./pages/EditProfile";
 
 // Admin pages
 import DashboardAdmin from "./pages/admin/DashboardAdmin";
@@ -19,12 +16,15 @@ import DataKamar from "./pages/admin/DataKamar";
 import Pembayaran from "./pages/admin/Pembayaran";
 import Laporan from "./pages/admin/Laporan";
 
-// Penyewa pages
-import DashboardPenyewa from "./pages/penyewa/DashboardPenyewa";
-import ProfilSaya from "./pages/penyewa/ProfilSaya";
-import KamarSaya from "./pages/penyewa/KamarSaya";
-import Tagihan from "./pages/penyewa/Tagihan";
-import RiwayatPembayaran from "./pages/penyewa/RiwayatPembayaran";
+// User pages
+import DashboardPenyewa from "./pages/user/DashboardPenyewa";
+import ProfilSaya from "./pages/user/ProfilSaya";
+import KamarSaya from "./pages/user/KamarSaya";
+import Tagihan from "./pages/user/Tagihan";
+import RiwayatPembayaran from "./pages/user/RiwayatPembayaran";
+import EditProfile from "./pages/user/EditProfile";
+import LaporanMasalah from "./pages/user/LaporanMasalah";
+import BookingWizard from "./pages/user/BookingWizard";
 
 import authService from "./services/authServices";
 import type { AppUser } from "./types/auth";
@@ -60,7 +60,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login onLogin={handleLogin} />} />
-        <Route path="/register" element={<Register onRegistered={handleLogin} />} />
+        <Route path="/pesan-kamar" element={<BookingWizard onAccountCreated={handleLogin} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
@@ -92,9 +92,9 @@ export default function App() {
         <Route path="/profil" element={<ProfilSaya accountId={user.id} />} />
         <Route path="/profil/edit" element={<EditProfile accountId={user.id} />} />
         <Route path="/kamar-saya" element={<KamarSaya accountId={user.id} />} />
-        <Route path="/pesan-kamar" element={<BookingWizard accountId={user.id} />} />
         <Route path="/tagihan" element={<Tagihan accountId={user.id} />} />
         <Route path="/riwayat" element={<RiwayatPembayaran accountId={user.id} />} />
+        <Route path="/laporan-masalah" element={<LaporanMasalah accountId={user.id} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
