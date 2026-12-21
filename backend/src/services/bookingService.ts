@@ -1,6 +1,7 @@
 import { db } from '../prisma/db.js';
 import { Booking, User } from '../types/index.js';
 import { AppError } from '../middlewares/errorHandler.js';
+import { sewaService } from './sewaService.js';
 
 export class BookingService {
   // CREATE booking - user pesan kamar
@@ -12,7 +13,8 @@ export class BookingService {
   }): Promise<Booking> {
     try {
       // Validasi user profile complete
-      const user = await db.orm.public.User.where({ id: data.userId }).one();
+      const userArray = await (db.orm.public.User.where({ id: data.userId }) as any).all();
+      const user = userArray[0];
 
       if (!user) {
         throw new AppError(404, 'User tidak ditemukan');
@@ -23,7 +25,8 @@ export class BookingService {
       }
 
       // Cek kamar tersedia
-      const kamar = await db.orm.public.Kamar.where({ id: data.kamarId }).one();
+      const kamarArray = await (db.orm.public.Kamar.where({ id: data.kamarId }) as any).all();
+      const kamar = kamarArray[0];
 
       if (!kamar) {
         throw new AppError(404, 'Kamar tidak ditemukan');
@@ -34,10 +37,10 @@ export class BookingService {
       }
 
       // Cek user sudah punya booking APPROVED/ACTIVE
-      const existingBookingsArray = await db.orm.public.Booking.where({
+      const existingBookingsArray = await (db.orm.public.Booking.where({
         userId: data.userId,
         status: 'APPROVED',
-      }).all();
+      }) as any).all();
 
       if (existingBookingsArray.length > 0) {
         throw new AppError(
@@ -58,6 +61,7 @@ export class BookingService {
       return booking;
     } catch (error) {
       if (error instanceof AppError) throw error;
+      console.error('Create booking error:', error);
       throw new AppError(500, 'Gagal membuat pesanan kamar');
     }
   }
@@ -78,8 +82,11 @@ export class BookingService {
   // GET bookings user (untuk user lihat pesanan mereka)
   async getUserBookings(userId: number): Promise<Booking[]> {
     try {
-      // Test: return empty array first
-      return [];
+      const bookings = await (db.orm.public.Booking.where({
+        userId,
+      }) as any).all();
+
+      return bookings;
     } catch (error) {
       console.error('[getUserBookings] Error:', error);
       throw new AppError(500, 'Gagal mengambil data pesanan user');
@@ -89,9 +96,9 @@ export class BookingService {
   // APPROVE booking - admin approve pesanan
   async approveBooking(bookingId: number, adminId: number): Promise<Booking> {
     try {
-      const bookingArray = await db.orm.public.Booking.where({
+      const bookingArray = await (db.orm.public.Booking.where({
         id: bookingId,
-      }).all();
+      }) as any).all();
 
       const booking = bookingArray[0];
 
@@ -104,32 +111,35 @@ export class BookingService {
       }
 
       // Update booking status
-      const approvedBooking = await db.orm.public.Booking.update({
-        where: { id: bookingId },
-        data: {
-          status: 'APPROVED',
-          approvedBy: adminId,
-          approvedAt: new Date(),
-        },
+      await db.orm.public.Booking.where({ id: bookingId }).update({
+        status: 'APPROVED',
+        approvedBy: adminId,
+        approvedAt: new Date(),
       });
 
       // Update user status to ACTIVE_TENANT
-      await db.orm.public.User.update({
-        where: { id: booking.userId },
-        data: { status: 'ACTIVE_TENANT' },
+      await db.orm.public.User.where({ id: booking.userId }).update({
+        status: 'ACTIVE_TENANT',
       });
 
-      // Update kamar status to TERISI
-      await db.orm.public.Kamar.update({
-        where: { id: booking.kamarId },
-        data: { status: 'TERISI' },
+      // Create Sewa record dari Booking
+      const tanggalMasuk = new Date(booking.tanggalMasuk);
+      const tanggalSelesai = new Date(tanggalMasuk);
+      tanggalSelesai.setMonth(tanggalSelesai.getMonth() + booking.durasiButlan);
+
+      await sewaService.createSewa({
+        userId: booking.userId,
+        kamarId: booking.kamarId,
+        tanggalMulai: tanggalMasuk.toISOString(),
+        tanggalSelesai: tanggalSelesai.toISOString(),
       });
 
-      // TODO: Create tagihan for next month
-
-      return approvedBooking;
+      // Return updated booking
+      const approvedArray = await (db.orm.public.Booking.where({ id: bookingId }) as any).all();
+      return approvedArray[0];
     } catch (error) {
       if (error instanceof AppError) throw error;
+      console.error('Approve booking error:', error);
       throw new AppError(500, 'Gagal approve booking');
     }
   }
@@ -137,9 +147,9 @@ export class BookingService {
   // REJECT booking - admin reject pesanan
   async rejectBooking(bookingId: number): Promise<Booking> {
     try {
-      const bookingArray = await db.orm.public.Booking.where({
+      const bookingArray = await (db.orm.public.Booking.where({
         id: bookingId,
-      }).all();
+      }) as any).all();
 
       const booking = bookingArray[0];
 
@@ -152,16 +162,16 @@ export class BookingService {
       }
 
       // Update booking status
-      const rejectedBooking = await db.orm.public.Booking.update({
-        where: { id: bookingId },
-        data: { status: 'REJECTED' },
+      await db.orm.public.Booking.where({ id: bookingId }).update({
+        status: 'REJECTED',
       });
 
-      // User status tetap PROFILE_COMPLETE, bisa pesan ulang
-
-      return rejectedBooking;
+      // Return updated booking
+      const rejectedArray = await (db.orm.public.Booking.where({ id: bookingId }) as any).all();
+      return rejectedArray[0];
     } catch (error) {
       if (error instanceof AppError) throw error;
+      console.error('Reject booking error:', error);
       throw new AppError(500, 'Gagal reject booking');
     }
   }

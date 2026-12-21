@@ -1,6 +1,7 @@
 import { db } from '../prisma/db.js';
 import { Sewa } from '../types/index.js';
 import { AppError } from '../middlewares/errorHandler.js';
+import { tagihanService } from './tagihanService.js';
 
 export class SewaService {
   // GET semua sewa
@@ -70,6 +71,18 @@ export class SewaService {
       // Update kamar status jadi TERISI
       await db.orm.public.Kamar.where({ id: data.kamarId }).update({
         status: 'TERISI',
+      });
+
+      // Auto-create Tagihan for next month
+      const jatuhTempo = new Date(data.tanggalMulai);
+      jatuhTempo.setMonth(jatuhTempo.getMonth() + 1);
+      jatuhTempo.setDate(1); // Jatuh tempo di awal bulan berikutnya
+
+      await tagihanService.createTagihan({
+        sewaId: sewa.id,
+        jenis: 'SEWA_KAMAR',
+        jumlah: kamar.harga,
+        jatuhTempo,
       });
 
       return sewa;

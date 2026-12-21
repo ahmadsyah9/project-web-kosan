@@ -4,6 +4,17 @@ import { AppError } from '../middlewares/errorHandler.js';
 import bcrypt from 'bcryptjs';
 
 export class UserService {
+  // GET all users (admin only)
+  async getAllUsers(): Promise<User[]> {
+    try {
+      const users = await db.orm.public.User.all();
+      return users;
+    } catch (error) {
+      console.error('Get all users error:', error);
+      throw new AppError(500, 'Gagal mengambil data user');
+    }
+  }
+
   // REGISTER user baru
    async register(data: {
     nama: string;
@@ -13,11 +24,11 @@ export class UserService {
     alamat?: string;
   }): Promise<User> {
     try {
-      // Cek email sudah terdaftar - perlu execute query dengan all()
-      const existingUsers = await db.orm.public.User.where({
+      // Cek email sudah terdaftar
+      const existingUsers = await (db.orm.public.User.where({
         email: data.email,
-      }).all();
-      
+      }) as any).all();
+
       console.log('Existing users:', existingUsers.length);
 
       if (existingUsers.length > 0) {
@@ -34,11 +45,13 @@ export class UserService {
         noHp: data.noHp || null,
         alamat: data.alamat || null,
         role: 'PENYEWA',
+        status: 'PENDING_DATA',
       });
 
       return user;
     } catch (error) {
       if (error instanceof AppError) throw error;
+      console.error('Register error:', error);
       throw new AppError(500, 'Gagal registrasi user');
     }
   }
@@ -46,14 +59,15 @@ export class UserService {
   // LOGIN - cari user by email
    async findByEmail(email: string): Promise<User | null> {
     try {
-      const userArray = await db.orm.public.User.where({
+      const userArray = await (db.orm.public.User.where({
         email,
-      }).all();
-      
+      }) as any).all();
+
       const user = userArray[0] || null;
       console.log('User data:', user);
       return user;
     } catch (error) {
+      console.error('Find user error:', error);
       throw new AppError(500, 'Gagal mencari user');
     }
   }
@@ -63,38 +77,51 @@ export class UserService {
     return bcrypt.compare(password, hashedPassword);
   }
 
-  // UPDATE PROFILE - isi data diri (noHp, noKtp, alamat)
+  // UPDATE PROFILE - isi data diri (nama, noHp, noKtp, alamat)
   async updateProfile(
     userId: number,
     data: {
+      nama?: string;
       noHp?: string;
       noKtp?: string;
       alamat?: string;
     }
   ): Promise<User> {
     try {
-      const user = await db.orm.public.User.where({ id: userId }).one();
+      const userArray = await (db.orm.public.User.where({ id: userId }) as any).all();
+      const user = userArray[0];
 
       if (!user) {
         throw new AppError(404, 'User tidak ditemukan');
       }
 
-      // Update dengan data yang ada + data baru
-      const updated = await db.orm.public.User.update({
-        where: { id: userId },
-        data: {
-          noHp: data.noHp !== undefined ? data.noHp : user.noHp,
-          noKtp: data.noKtp !== undefined ? data.noKtp : user.noKtp,
-          alamat: data.alamat !== undefined ? data.alamat : user.alamat,
-          // Auto set status ke PROFILE_COMPLETE jika semua data terisi
-          status:
-            data.noHp && data.noKtp && data.alamat ? 'PROFILE_COMPLETE' : user.status,
-        },
-      });
+      // Build update data - hanya include fields yang ada
+      const updateData: any = {};
+      if (data.nama !== undefined) updateData.nama = data.nama;
+      if (data.noHp !== undefined) updateData.noHp = data.noHp;
+      if (data.noKtp !== undefined) updateData.noKtp = data.noKtp;
+      if (data.alamat !== undefined) updateData.alamat = data.alamat;
 
-      return updated;
+      // Auto set status ke PROFILE_COMPLETE jika semua data terisi
+      const allFieldsFilled =
+        (data.nama || user.nama) &&
+        (data.noHp || user.noHp) &&
+        (data.noKtp || user.noKtp) &&
+        (data.alamat || user.alamat);
+
+      if (allFieldsFilled && user.status === 'PENDING_DATA') {
+        updateData.status = 'PROFILE_COMPLETE';
+      }
+
+      // Update menggunakan syntax yang benar
+      await db.orm.public.User.where({ id: userId }).update(updateData);
+
+      // Return updated user
+      const updatedArray = await (db.orm.public.User.where({ id: userId }) as any).all();
+      return updatedArray[0];
     } catch (error) {
       if (error instanceof AppError) throw error;
+      console.error('Update profile error:', error);
       throw new AppError(500, 'Gagal update profile');
     }
   }
@@ -102,7 +129,7 @@ export class UserService {
   // GET user by ID dengan full data
   async getUserById(id: number): Promise<User | null> {
     try {
-      const userArray = await (db.orm.public.User.where({ id }) as any);
+      const userArray = await (db.orm.public.User.where({ id }) as any).all();
       const user: User | null = Array.isArray(userArray) ? userArray[0] : userArray;
 
       if (!user) {
@@ -122,6 +149,26 @@ export class UserService {
       return user?.status === 'PROFILE_COMPLETE' || user?.status === 'ACTIVE_TENANT';
     } catch {
       return false;
+    }
+  }
+
+  // UPDATE user role (admin only)
+  async updateUserRole(userId: number, role: 'ADMIN' | 'PENYEWA'): Promise<User> {
+    try {
+      const userArray = await (db.orm.public.User.where({ id: userId }) as any).all();
+      const user = Array.isArray(userArray) ? userArray[0] : userArray;
+
+      if (!user) {
+        throw new AppError(404, 'User tidak ditemukan');
+      }
+
+      await db.orm.public.User.where({ id: userId }).update({ role });
+
+      const updatedArray = await (db.orm.public.User.where({ id: userId }) as any).all();
+      return Array.isArray(updatedArray) ? updatedArray[0] : updatedArray;
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      throw new AppError(500, 'Gagal update role user');
     }
   }
 }

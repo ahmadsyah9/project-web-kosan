@@ -3,6 +3,7 @@ import kamarRoutes from './kamarRoutes.ts';
 import userRoutes from './userRoutes.ts'
 import sewaRoutes from './sewaRoutes.ts';
 import bookingRoutes from './bookingRoutes.ts';
+import tagihanRoutes from './tagihanRoutes.ts';
 
 const router = Router();
 
@@ -10,5 +11,6 @@ router.use('/kamar', kamarRoutes);
 router.use('/user', userRoutes);
 router.use('/sewa', sewaRoutes);
 router.use('/booking', bookingRoutes);
+router.use('/tagihan', tagihanRoutes);
 
 export default router;

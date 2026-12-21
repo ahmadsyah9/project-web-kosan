@@ -18,8 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d861d95374bfacf1294adf7dd9a8a79e52d5ea82b8aba6e1b32da53bd8e54304'>;
-export type ExecutionHash = ExecutionHashBase<string>;
+  StorageHashBase<'ad3bf42147ccec87ab09629802dd5155de266f0aa4bf5bf376df206c93aed701'>;
+export type ExecutionHash =
+  ExecutionHashBase<'f6a2008a5561eb01b34b2dc4f3cad324b7554f03457703774b6735b1f1024a38'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -272,6 +273,12 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly Booking: {
+        readonly status: {
+          readonly output: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+          readonly input: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+        };
+      };
       readonly Kamar: {
         readonly status: {
           readonly output: 'KOSONG' | 'TERISI';
@@ -305,6 +312,10 @@ type FieldTypeOverrides = {
           readonly output: 'ADMIN' | 'PENYEWA';
           readonly input: 'ADMIN' | 'PENYEWA';
         };
+        readonly status: {
+          readonly output: 'PENDING_DATA' | 'PROFILE_COMPLETE' | 'ACTIVE_TENANT' | 'INACTIVE';
+          readonly input: 'PENDING_DATA' | 'PROFILE_COMPLETE' | 'ACTIVE_TENANT' | 'INACTIVE';
+        };
       };
     };
   };
@@ -327,6 +338,12 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly Booking: {
+      readonly status: {
+        readonly output: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+        readonly input: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+      };
+    };
     readonly Kamar: {
       readonly status: {
         readonly output: 'KOSONG' | 'TERISI';
@@ -357,6 +374,10 @@ type ColumnTypeOverrides = {
     };
     readonly User: {
       readonly role: { readonly output: 'ADMIN' | 'PENYEWA'; readonly input: 'ADMIN' | 'PENYEWA' };
+      readonly status: {
+        readonly output: 'PENDING_DATA' | 'PROFILE_COMPLETE' | 'ACTIVE_TENANT' | 'INACTIVE';
+        readonly input: 'PENDING_DATA' | 'PROFILE_COMPLETE' | 'ACTIVE_TENANT' | 'INACTIVE';
+      };
     };
   };
 };
@@ -376,6 +397,24 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Booking = {
+    approvedAt: FieldOutputTypes['public']['Booking']['approvedAt'];
+    approvedBy: FieldOutputTypes['public']['Booking']['approvedBy'];
+    buktiPembayaran: FieldOutputTypes['public']['Booking']['buktiPembayaran'];
+    catatan: FieldOutputTypes['public']['Booking']['catatan'];
+    createdAt: FieldOutputTypes['public']['Booking']['createdAt'];
+    durasiButlan: FieldOutputTypes['public']['Booking']['durasiButlan'];
+    id: FieldOutputTypes['public']['Booking']['id'];
+    kamarId: FieldOutputTypes['public']['Booking']['kamarId'];
+    status: FieldOutputTypes['public']['Booking']['status'];
+    tanggalMasuk: FieldOutputTypes['public']['Booking']['tanggalMasuk'];
+    updatedAt: FieldOutputTypes['public']['Booking']['updatedAt'];
+    userId: FieldOutputTypes['public']['Booking']['userId'];
+    approver: public_User | null;
+    kamar: public_Kamar;
+    user: public_User;
+    readonly [RelationKeys]?: 'approver' | 'kamar' | 'user';
+  };
   export type public_Kamar = {
     createdAt: FieldOutputTypes['public']['Kamar']['createdAt'];
     fasilitas: FieldOutputTypes['public']['Kamar']['fasilitas'];
@@ -383,8 +422,10 @@ export namespace Models {
     id: FieldOutputTypes['public']['Kamar']['id'];
     nomor: FieldOutputTypes['public']['Kamar']['nomor'];
     status: FieldOutputTypes['public']['Kamar']['status'];
+    updatedAt: FieldOutputTypes['public']['Kamar']['updatedAt'];
+    booking: public_Booking[];
     sewa: public_Sewa[];
-    readonly [RelationKeys]?: 'sewa';
+    readonly [RelationKeys]?: 'booking' | 'sewa';
   };
   export type public_Pembayaran = {
     createdAt: FieldOutputTypes['public']['Pembayaran']['createdAt'];
@@ -433,13 +474,18 @@ export namespace Models {
     password: FieldOutputTypes['public']['User']['password'];
     pekerjaan: FieldOutputTypes['public']['User']['pekerjaan'];
     role: FieldOutputTypes['public']['User']['role'];
+    status: FieldOutputTypes['public']['User']['status'];
+    updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
+    approvalsGiven: public_Booking[];
+    booking: public_Booking[];
     sewa: public_Sewa[];
-    readonly [RelationKeys]?: 'sewa';
+    readonly [RelationKeys]?: 'approvalsGiven' | 'booking' | 'sewa';
   };
 }
 
 export declare const models: {
   public: {
+    Booking: Models.public_Booking;
     Kamar: Models.public_Kamar;
     Pembayaran: Models.public_Pembayaran;
     Sewa: Models.public_Sewa;
@@ -466,6 +512,159 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly Booking: {
+              columns: {
+                readonly approvedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly approvedBy: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly buktiPembayaran: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly catatan: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly durasiButlan: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly kamarId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING_APPROVAL'>;
+                  };
+                  readonly many: false;
+                };
+                readonly tanggalMasuk: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Booking_approvedBy_idx_7a053eb3';
+                  readonly prefix: 'Booking_approvedBy_idx';
+                  readonly columns: readonly ['approvedBy'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Booking_kamarId_idx_48fc37d5';
+                  readonly prefix: 'Booking_kamarId_idx';
+                  readonly columns: readonly ['kamarId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Booking_userId_idx_a489d58a';
+                  readonly prefix: 'Booking_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Booking';
+                    readonly columns: readonly ['approvedBy'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Booking';
+                    readonly columns: readonly ['kamarId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Kamar';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Booking';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Kamar: {
               columns: {
                 readonly createdAt: {
@@ -512,6 +711,13 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'KOSONG'>;
                   };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
               };
@@ -858,6 +1064,23 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING_DATA'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['email'] }];
@@ -873,6 +1096,10 @@ type ContractBase = Omit<
             readonly Role: {
               readonly kind: 'valueSet';
               readonly values: readonly ['ADMIN', 'PENYEWA'];
+            };
+            readonly StatusBooking: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'CANCELLED'];
             };
             readonly StatusKamar: {
               readonly kind: 'valueSet';
@@ -890,6 +1117,15 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['BELUM_LUNAS', 'LUNAS'];
             };
+            readonly StatusUser: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'PENDING_DATA',
+                'PROFILE_COMPLETE',
+                'ACTIVE_TENANT',
+                'INACTIVE',
+              ];
+            };
           };
         };
       };
@@ -901,6 +1137,7 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Booking: { readonly namespace: 'public' & NamespaceId; readonly model: 'Booking' };
     readonly Kamar: { readonly namespace: 'public' & NamespaceId; readonly model: 'Kamar' };
     readonly Pembayaran: {
       readonly namespace: 'public' & NamespaceId;
@@ -914,6 +1151,124 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Booking: {
+            readonly fields: {
+              readonly approvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly approvedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly buktiPembayaran: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly catatan: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly durasiButlan: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly kamarId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tanggalMasuk: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly approver: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['approvedBy'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly kamar: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Kamar';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['kamarId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Booking';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly approvedAt: { readonly column: 'approvedAt' };
+                readonly approvedBy: { readonly column: 'approvedBy' };
+                readonly buktiPembayaran: { readonly column: 'buktiPembayaran' };
+                readonly catatan: { readonly column: 'catatan' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly durasiButlan: { readonly column: 'durasiButlan' };
+                readonly id: { readonly column: 'id' };
+                readonly kamarId: { readonly column: 'kamarId' };
+                readonly status: { readonly column: 'status' };
+                readonly tanggalMasuk: { readonly column: 'tanggalMasuk' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly Kamar: {
             readonly fields: {
               readonly createdAt: {
@@ -944,8 +1299,27 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
             };
             readonly relations: {
+              readonly booking: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Booking';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['kamarId'];
+                };
+              };
               readonly sewa: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Sewa' };
                 readonly cardinality: '1:N';
@@ -965,6 +1339,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly nomor: { readonly column: 'nomor' };
                 readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -1247,8 +1622,42 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
             };
             readonly relations: {
+              readonly approvalsGiven: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Booking';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['approvedBy'];
+                };
+              };
+              readonly booking: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Booking';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly sewa: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Sewa' };
                 readonly cardinality: '1:N';
@@ -1272,6 +1681,8 @@ type ContractBase = Omit<
                 readonly password: { readonly column: 'password' };
                 readonly pekerjaan: { readonly column: 'pekerjaan' };
                 readonly role: { readonly column: 'role' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -1291,6 +1702,15 @@ type ContractBase = Omit<
             readonly members: readonly [
               { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
               { readonly name: 'PENYEWA'; readonly value: 'PENYEWA' },
+            ];
+          };
+          readonly StatusBooking: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING_APPROVAL'; readonly value: 'PENDING_APPROVAL' },
+              { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+              { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
             ];
           };
           readonly StatusKamar: {
@@ -1322,6 +1742,15 @@ type ContractBase = Omit<
               { readonly name: 'LUNAS'; readonly value: 'LUNAS' },
             ];
           };
+          readonly StatusUser: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING_DATA'; readonly value: 'PENDING_DATA' },
+              { readonly name: 'PROFILE_COMPLETE'; readonly value: 'PROFILE_COMPLETE' },
+              { readonly name: 'ACTIVE_TENANT'; readonly value: 'ACTIVE_TENANT' },
+              { readonly name: 'INACTIVE'; readonly value: 'INACTIVE' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly MetodePembayaran: readonly [
@@ -1333,6 +1762,12 @@ type ContractBase = Omit<
           readonly Role: readonly [
             { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
             { readonly name: 'PENYEWA'; readonly value: 'PENYEWA' },
+          ];
+          readonly StatusBooking: readonly [
+            { readonly name: 'PENDING_APPROVAL'; readonly value: 'PENDING_APPROVAL' },
+            { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+            { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
           ];
           readonly StatusKamar: readonly [
             { readonly name: 'KOSONG'; readonly value: 'KOSONG' },
@@ -1350,6 +1785,12 @@ type ContractBase = Omit<
           readonly StatusTagihan: readonly [
             { readonly name: 'BELUM_LUNAS'; readonly value: 'BELUM_LUNAS' },
             { readonly name: 'LUNAS'; readonly value: 'LUNAS' },
+          ];
+          readonly StatusUser: readonly [
+            { readonly name: 'PENDING_DATA'; readonly value: 'PENDING_DATA' },
+            { readonly name: 'PROFILE_COMPLETE'; readonly value: 'PROFILE_COMPLETE' },
+            { readonly name: 'ACTIVE_TENANT'; readonly value: 'ACTIVE_TENANT' },
+            { readonly name: 'INACTIVE'; readonly value: 'INACTIVE' },
           ];
         };
       };
@@ -1378,6 +1819,64 @@ type ContractBase = Omit<
     | 'db.scalarList'
   )[];
   readonly extensions: {};
+  readonly execution: {
+    readonly executionHash: ExecutionHash;
+    readonly mutations: {
+      readonly defaults: readonly [
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Booking';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Kamar';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'User';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+      ];
+    };
+  };
   readonly meta: {};
   readonly profileHash: ProfileHash;
 };

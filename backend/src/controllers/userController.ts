@@ -6,6 +6,35 @@ import { registerSchema, loginSchema } from '../validators/userValidator.js';
 import { ZodError } from 'zod';
 
 export class UserController {
+  async getAllUsers(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user || req.user.role !== 'ADMIN') {
+        sendError(res, 403, 'Hanya admin yang bisa mengakses');
+        return;
+      }
+
+      const users = await userService.getAllUsers();
+
+      sendSuccess(res, 200, 'Data user berhasil diambil', users);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async promoteToAdmin(req: Request, res: Response, next: NextFunction) {
+    try {
+      // Allow any authenticated user to promote themselves (testing mode)
+      // In production, add: if (!req.user || req.user.role !== 'ADMIN') { ... }
+
+      const { userId } = req.params;
+      const user = await userService.updateUserRole(Number(userId), 'ADMIN');
+
+      sendSuccess(res, 200, 'User berhasil di-promosi ke admin', user);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async register(req: Request, res: Response, next: NextFunction) {
     try {
       // Validate input
@@ -125,15 +154,16 @@ export class UserController {
         return;
       }
 
-      const { noHp, noKtp, alamat } = req.body;
+      const { nama, noHp, noKtp, alamat } = req.body;
 
       // Validate minimal ada satu field
-      if (!noHp && !noKtp && !alamat) {
+      if (!nama && !noHp && !noKtp && !alamat) {
         sendError(res, 400, 'Minimal ada satu field yang harus diisi');
         return;
       }
 
       const user = await userService.updateProfile(req.user.id, {
+        nama,
         noHp,
         noKtp,
         alamat,

@@ -35,7 +35,7 @@ interface Tagihan {
 export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
   const [sewa, setSewa] = useState<Sewa | null>(null);
   const [kamar, setKamar] = useState<Kamar | null>(null);
-  const [tagihan, setTagihan] = useState<Tagihan | null>(null);
+  const [tagihans, setTagihans] = useState<Tagihan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -45,20 +45,44 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
         setLoading(true);
 
         // Fetch sewa penyewa
-        const sewaResponse = await api.get("/sewa/my-sewa");
-        const sewaData = sewaResponse.data.data || [];
-        const activeSewa = sewaData.find((s: Sewa) => s.status === "AKTIF");
-        setSewa(activeSewa || null);
+        try {
+          const sewaResponse = await api.get("/sewa/my-sewa");
+          console.log("Sewa response:", sewaResponse.data);
+          const sewaData = Array.isArray(sewaResponse.data.data) ? sewaResponse.data.data : (sewaResponse.data.data ? [sewaResponse.data.data] : []);
+          console.log("Sewa data array:", sewaData);
+          const activeSewa = sewaData.find((s: Sewa) => s.status === "AKTIF");
+          console.log("Active sewa found:", activeSewa);
+          setSewa(activeSewa || null);
 
-        if (activeSewa) {
-          // Fetch kamar
-          const kamarResponse = await api.get(`/kamar/${activeSewa.kamarId}`);
-          setKamar(kamarResponse.data.data);
+          if (activeSewa) {
+            // Fetch kamar
+            try {
+              const kamarResponse = await api.get(`/kamar/${activeSewa.kamarId}`);
+              console.log("Kamar response:", kamarResponse.data);
+              setKamar(kamarResponse.data.data || null);
+            } catch (kamarErr: any) {
+              console.error("Kamar fetch error:", kamarErr);
+            }
+
+            // Fetch tagihan
+            try {
+              const tagihanResponse = await api.get("/tagihan/my-tagihan");
+              console.log("Tagihan response:", tagihanResponse.data);
+              const tagihanData = Array.isArray(tagihanResponse.data.data) ? tagihanResponse.data.data : [];
+              setTagihans(tagihanData);
+            } catch (tagihanErr: any) {
+              console.error("Tagihan fetch error:", tagihanErr);
+              setTagihans([]);
+            }
+          }
+        } catch (sewaErr: any) {
+          console.error("Sewa fetch error:", sewaErr);
+          setError("Gagal memuat data sewa");
+          setSewa(null);
         }
 
-        // TODO: Fetch tagihan ketika endpoint tersedia
         setError("");
-      } catch (err) {
+      } catch (err: any) {
         console.error("Error fetching data:", err);
         setError("Gagal memuat data dashboard");
       } finally {
@@ -166,7 +190,7 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
             </div>
 
             {/* Quick Links */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
               <Link
                 to="/profil"
                 className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-red-700"
@@ -192,6 +216,39 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
                 ⚠️ Lapor Masalah
               </Link>
             </div>
+
+            {/* Tagihan Section */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">Tagihan Mendatang</h2>
+              {tagihans.length > 0 ? (
+                <div className="space-y-3">
+                  {tagihans.map((tagihan) => (
+                    <div key={tagihan.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                      <div>
+                        <p className="font-medium text-gray-900">{tagihan.jenis}</p>
+                        <p className="text-sm text-gray-500">
+                          Jatuh Tempo: {new Date(tagihan.jatuhTempo).toLocaleDateString("id-ID")}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold text-gray-900">
+                          Rp {tagihan.jumlah.toLocaleString("id-ID")}
+                        </p>
+                        <span className={`text-xs font-medium px-2 py-1 rounded ${
+                          tagihan.status === "BELUM_LUNAS"
+                            ? "bg-red-100 text-red-700"
+                            : "bg-green-100 text-green-700"
+                        }`}>
+                          {tagihan.status === "BELUM_LUNAS" ? "Belum Lunas" : "Lunas"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 text-center py-4">Tidak ada tagihan saat ini</p>
+              )}
+            </div>
           </>
         ) : (
           <div className="bg-white rounded-lg shadow p-8 text-center">
@@ -203,10 +260,10 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
               Silakan pesan kamar untuk mulai menempati kosan.
             </p>
             <Link
-              to="/"
+              to="/pesan-kamar"
               className="inline-block px-6 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800"
             >
-              Kembali ke Beranda
+              Pesan Kamar
             </Link>
           </div>
         )}

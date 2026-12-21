@@ -1,23 +1,20 @@
-import type { User as ApiUser } from "../services/authServices";
 import type { Account } from "../lib/kosanStore";
 
 /**
- * Pengguna yang sedang login bisa berasal dari API backend (id number,
- * role ADMIN/PENYEWA) atau dari akun demo yang tersimpan di localStorage
- * (id string, role admin/tenant).
+ * Pengguna yang sedang login
  */
-export type AppUser = ApiUser | Account;
-
-export interface User extends ApiUser {
+export interface User {
   id: number;
-  nama: string;
   email: string;
+  nama: string;
   noHp?: string | null;
   noKtp?: string | null;
   alamat?: string | null;
   role: 'ADMIN' | 'PENYEWA';
   status?: 'PENDING_DATA' | 'PROFILE_COMPLETE' | 'ACTIVE_TENANT' | 'INACTIVE';
 }
+
+export type AppUser = User | Account;
 
 export interface Booking {
   id: number;

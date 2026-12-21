@@ -13,7 +13,16 @@ const PORT = Number(process.env.PORT) || 3000;
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
+      const allowedOrigins = [
+        'http://localhost:5173',
+        'http://localhost:5175',
+        'http://127.0.0.1:5173',
+        'http://127.0.0.1:5175',
+        'http://192.168.2.153:5173',
+        'http://192.168.2.153:5175',
+      ];
+
+      if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
         callback(new Error("Origin tidak diizinkan oleh CORS"));

@@ -3,6 +3,7 @@ import { Plus, Search } from "lucide-react";
 import api from "../../lib/api";
 import PageHeader from "./components/PageHeader";
 import Status from "./components/Status";
+import authService from "../../services/authServices";
 
 interface User {
   id: number;
@@ -31,25 +32,52 @@ export default function DataPenyewa() {
   const [kamars, setKamars] = useState<Kamar[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
+        setError("");
+
+        // Check if user is admin
+        const currentUser = authService.getUser();
+        if (!currentUser || currentUser.role !== "ADMIN") {
+          setError("Anda harus login sebagai admin");
+          setLoading(false);
+          return;
+        }
 
         // Fetch all users
-        const usersRes = await api.get("/user");
-        setUsers(usersRes.data.data || []);
+        try {
+          const usersRes = await api.get("/user");
+          console.log("Users response:", usersRes.data);
+          setUsers(Array.isArray(usersRes.data.data) ? usersRes.data.data : []);
+        } catch (userErr: any) {
+          console.error("Users error:", userErr);
+          setError(userErr.response?.data?.message || "Gagal load users");
+        }
 
         // Fetch all sewas
-        const sewasRes = await api.get("/sewa");
-        setSewas(sewasRes.data.data || []);
+        try {
+          const sewasRes = await api.get("/sewa");
+          console.log("Sewas response:", sewasRes.data);
+          setSewas(Array.isArray(sewasRes.data.data) ? sewasRes.data.data : []);
+        } catch (sewaErr: any) {
+          console.error("Sewas error:", sewaErr);
+        }
 
         // Fetch all kamars
-        const kamarsRes = await api.get("/kamar");
-        setKamars(kamarsRes.data.data || []);
-      } catch (err) {
+        try {
+          const kamarsRes = await api.get("/kamar");
+          console.log("Kamars response:", kamarsRes.data);
+          setKamars(Array.isArray(kamarsRes.data.data) ? kamarsRes.data.data : []);
+        } catch (kamarErr: any) {
+          console.error("Kamars error:", kamarErr);
+        }
+      } catch (err: any) {
         console.error("Error fetching data:", err);
+        setError(err.response?.data?.message || "Gagal memuat data");
       } finally {
         setLoading(false);
       }
@@ -79,6 +107,16 @@ export default function DataPenyewa() {
     return (
       <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
         <p className="text-center text-gray-600">Memuat...</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+        <div className="max-w-7xl mx-auto">
+          <p className="text-center text-red-600 bg-red-50 p-4 rounded-lg">{error}</p>
+        </div>
       </main>
     );
   }
