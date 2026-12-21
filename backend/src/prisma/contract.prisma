@@ -59,10 +59,10 @@ model User {
   role      Role      @default(PENYEWA)
   status    StatusUser @default(PENDING_DATA)
   createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  updatedAt DateTime  @onCreate(now()) @onUpdate(now())
 
   sewa      Sewa[]
-  booking   Booking[]
+  booking   Booking[] @relation("tenant")
   approvalsGiven Booking[] @relation("approver")
 }
 
@@ -73,7 +73,7 @@ model Kamar {
   fasilitas  String?
   status     StatusKamar @default(KOSONG)
   createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+  updatedAt  DateTime    @onCreate(now()) @onUpdate(now())
 
   sewa       Sewa[]
   booking    Booking[]
@@ -130,9 +130,9 @@ model Booking {
   approvedBy      Int?
   approvedAt      DateTime?
   createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  updatedAt       DateTime        @onCreate(now()) @onUpdate(now())
 
-  user            User            @relation(fields: [userId], references: [id])
+  user            User            @relation("tenant", fields: [userId], references: [id])
   kamar           Kamar           @relation(fields: [kamarId], references: [id])
   approver        User?           @relation("approver", fields: [approvedBy], references: [id])
 }

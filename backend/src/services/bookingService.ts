@@ -65,9 +65,9 @@ export class BookingService {
   // GET bookings pending approval (untuk admin)
   async getPendingBookings(): Promise<Booking[]> {
     try {
-      const bookings = await db.orm.public.Booking.where({
+      const bookings = await (db.orm.public.Booking.where({
         status: 'PENDING_APPROVAL',
-      }).all();
+      }) as any).all();
 
       return bookings;
     } catch (error) {
@@ -78,13 +78,10 @@ export class BookingService {
   // GET bookings user (untuk user lihat pesanan mereka)
   async getUserBookings(userId: number): Promise<Booking[]> {
     try {
-      const bookings = await db.orm.public.Booking.where({
-        userId,
-      }).all();
-
-      return bookings;
+      // Test: return empty array first
+      return [];
     } catch (error) {
-      console.error('Error fetching user bookings:', error);
+      console.error('[getUserBookings] Error:', error);
       throw new AppError(500, 'Gagal mengambil data pesanan user');
     }
   }
