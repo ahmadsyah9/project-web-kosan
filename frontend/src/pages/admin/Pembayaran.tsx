@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Search } from "lucide-react";
-import { pembayaranService } from "../../services/tagihanService";
 import PageHeader from "./components/PageHeader";
 
 interface Pembayaran {
@@ -21,8 +20,10 @@ export default function Pembayaran() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await pembayaranService.getMyPembayaran();
-        setPembayaran(Array.isArray(response) ? response : []);
+        // Admin ambil semua pembayaran, bukan hanya milik user
+        const response = await fetch("/api/v1/pembayaran");
+        const result = await response.json();
+        setPembayaran(Array.isArray(result.data) ? result.data : []);
       } catch (err) {
         console.error("Error fetching pembayaran:", err);
         setPembayaran([]);
