@@ -167,6 +167,8 @@ export class PembayaranController {
       next(error);
     }
   }
+
+  async handleMidtransWebhook(req: Request, res: Response, next: NextFunction) {
     try {
       const notification = req.body;
 

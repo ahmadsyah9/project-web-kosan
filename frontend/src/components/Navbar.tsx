@@ -9,6 +9,7 @@ const adminLinks = [
   ["Data Penyewa", "/admin/penyewa"],
   ["Data Kamar", "/admin/kamar"],
   ["Pembayaran", "/admin/pembayaran"],
+  ["Validasi Pembayaran", "/admin/pembayaran-validasi"],
   ["Laporan", "/admin/laporan"],
 ];
 

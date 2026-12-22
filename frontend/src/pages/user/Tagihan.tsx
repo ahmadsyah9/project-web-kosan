@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, AlertCircle } from "lucide-react";
 import { tagihanService, pembayaranService } from "../../services/tagihanService";
+import PaymentHistory from "../../components/PaymentHistory";
 
 interface Tagihan {
   id: number;
@@ -12,6 +13,18 @@ interface Tagihan {
   status: string;
 }
 
+interface Pembayaran {
+  id: number;
+  tagihanId: number;
+  jumlah: number;
+  metode: string;
+  status: string;
+  buktiTransfer?: string;
+  catatanAdmin?: string;
+  tanggalBayar?: string;
+  createdAt: string;
+}
+
 declare global {
   interface Window {
     snap: any;
@@ -20,6 +33,7 @@ declare global {
 
 export default function Tagihan() {
   const [tagihans, setTagihans] = useState<Tagihan[]>([]);
+  const [pembayaranHistory, setPembayaranHistory] = useState<Pembayaran[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedTagihan, setSelectedTagihan] = useState<number | null>(null);
@@ -27,24 +41,29 @@ export default function Tagihan() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    const fetchTagihan = async () => {
+    const fetchData = async () => {
       try {
         setError("");
-        const data = await tagihanService.getMyTagihan();
-        setTagihans(data);
+        const [tagihan, pembayaran] = await Promise.all([
+          tagihanService.getMyTagihan(),
+          pembayaranService.getMyPembayaran(),
+        ]);
+        setTagihans(tagihan);
+        setPembayaranHistory(pembayaran || []);
       } catch (err: any) {
-        console.error("Error fetching tagihan:", err);
-        setError(err.response?.data?.message || "Gagal memuat tagihan");
+        console.error("Error fetching data:", err);
+        setError(err.response?.data?.message || "Gagal memuat data");
         setTagihans([]);
+        setPembayaranHistory([]);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchTagihan();
+    fetchData();
 
-    // Setup polling untuk auto-update tagihan setiap 15 detik
-    const interval = setInterval(fetchTagihan, 15000);
+    // Setup polling untuk auto-update setiap 15 detik
+    const interval = setInterval(fetchData, 15000);
     return () => clearInterval(interval);
   }, []);
 
@@ -63,19 +82,18 @@ export default function Tagihan() {
       const response = await pembayaranService.createPembayaran({
         tagihanId: tagihan.id,
         jumlah: Number(jumlahBayar),
-        metode: "TRANSFER_BANK", // Always VA transfer
+        metode: "TRANSFER_BANK",
       });
 
-      // Open Midtrans Snap payment UI
+      // Open Midtrans Snap payment UI if available
       if (response.data?.snapToken && window.snap) {
         window.snap.pay(response.data.snapToken, {
           onSuccess: function (result: any) {
             alert("Pembayaran berhasil! Terima kasih.");
             setSelectedTagihan(null);
             setJumlahBayar("");
-
-            // Refresh tagihan
             tagihanService.getMyTagihan().then(setTagihans);
+            pembayaranService.getMyPembayaran().then(setPembayaranHistory);
           },
           onPending: function (result: any) {
             alert("Pembayaran sedang diproses. Silahkan selesaikan pembayaran Anda.");
@@ -84,21 +102,21 @@ export default function Tagihan() {
             alert("Pembayaran gagal. Silahkan coba lagi.");
           },
           onClose: function () {
-            alert("Anda menutup popup pembayaran.");
             setSubmitting(false);
           },
         });
       } else {
-        alert("Pembayaran berhasil dibuat! Admin akan memverifikasi pembayaran Anda.");
+        alert("Pembayaran berhasil dibuat! Silahkan upload bukti transfer.");
         setSelectedTagihan(null);
         setJumlahBayar("");
         const data = await tagihanService.getMyTagihan();
         setTagihans(data);
+        const pembayaran = await pembayaranService.getMyPembayaran();
+        setPembayaranHistory(pembayaran || []);
+        setSubmitting(false);
       }
     } catch (err: any) {
-      alert(
-        err.response?.data?.message || "Gagal membuat pembayaran"
-      );
+      alert(err.response?.data?.message || "Gagal membuat pembayaran");
       setSubmitting(false);
     }
   };
@@ -198,6 +216,17 @@ export default function Tagihan() {
             <p className="text-gray-600">Belum ada tagihan</p>
           </div>
         )}
+
+        {/* Payment History Section */}
+        <div className="mt-8">
+          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Riwayat Pembayaran</h2>
+          <PaymentHistory
+            pembayaran={pembayaranHistory}
+            onProofUploaded={() => {
+              pembayaranService.getMyPembayaran().then(setPembayaranHistory);
+            }}
+          />
+        </div>
       </div>
 
       {/* Modal Pembayaran */}

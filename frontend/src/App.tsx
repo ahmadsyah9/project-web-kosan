@@ -15,6 +15,7 @@ import DashboardAdmin from "./pages/admin/DashboardAdmin";
 import DataPenyewa from "./pages/admin/DataPenyewa";
 import DataKamar from "./pages/admin/DataKamar";
 import Pembayaran from "./pages/admin/Pembayaran";
+import PembayaranValidasi from "./pages/admin/PembayaranValidasi";
 import Laporan from "./pages/admin/Laporan";
 import BookingApprovalDashboard from "./pages/admin/BookingApprovalDashboard";
 import TambahKamar from "./pages/admin/TambahKamar";
@@ -114,6 +115,7 @@ export default function App() {
           <Route path="/admin/kamar" element={<DataKamar />} />
           <Route path="/admin/kamar/tambah" element={<TambahKamar />} />
           <Route path="/admin/pembayaran" element={<Pembayaran />} />
+          <Route path="/admin/pembayaran-validasi" element={<PembayaranValidasi />} />
           <Route path="/admin/laporan" element={<Laporan />} />
           <Route path="/admin/booking-approval" element={<BookingApprovalDashboard />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
