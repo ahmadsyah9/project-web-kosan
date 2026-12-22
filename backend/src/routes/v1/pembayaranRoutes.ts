@@ -17,6 +17,21 @@ router.post('/webhook/midtrans', (req, res, next) =>
   pembayaranController.handleMidtransWebhook(req, res, next)
 );
 
+// PUT upload bukti transfer (user)
+router.put('/:id/bukti', authMiddleware, (req, res, next) =>
+  pembayaranController.updatePembayaranWithProof(req, res, next)
+);
+
+// PUT approve pembayaran (admin)
+router.put('/:id/approve', authMiddleware, (req, res, next) =>
+  pembayaranController.approvePembayaran(req, res, next)
+);
+
+// PUT reject pembayaran (admin)
+router.put('/:id/reject', authMiddleware, (req, res, next) =>
+  pembayaranController.rejectPembayaran(req, res, next)
+);
+
 // GET pembayaran by ID
 router.get('/:id', (req, res, next) =>
   pembayaranController.getPembayaranById(req, res, next)
@@ -27,7 +42,7 @@ router.post('/', authMiddleware, (req, res, next) =>
   pembayaranController.createPembayaran(req, res, next)
 );
 
-// PUT update pembayaran status (admin approve/reject)
+// PUT update pembayaran status (admin approve/reject) - DEPRECATED, use /approve and /reject
 router.put('/:id', authMiddleware, (req, res, next) =>
   pembayaranController.updatePembayaranStatus(req, res, next)
 );

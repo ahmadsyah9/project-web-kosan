@@ -77,10 +77,10 @@ export class PembayaranService {
     }
   }
 
-  // UPDATE pembayaran status (admin approve/reject)
-  async updatePembayaranStatus(
+  // UPDATE pembayaran dengan bukti transfer (user upload)
+  async updatePembayaranWithProof(
     id: number,
-    status: 'PENDING' | 'SUKSES' | 'GAGAL'
+    buktiTransfer: string
   ): Promise<Pembayaran> {
     try {
       const pembayaranArray = await (db.orm.public.Pembayaran.where({ id }) as any).all();
@@ -90,27 +90,82 @@ export class PembayaranService {
         throw new AppError(404, 'Pembayaran tidak ditemukan');
       }
 
-      // Update pembayaran status
-      const updateData: any = { status };
-      if (status === 'SUKSES') {
-        updateData.tanggalBayar = new Date();
-      }
+      // Update dengan bukti transfer
+      await db.orm.public.Pembayaran.where({ id }).update({
+        buktiTransfer,
+      });
 
-      await db.orm.public.Pembayaran.where({ id }).update(updateData);
-
-      // Jika status SUKSES, update tagihan jadi LUNAS
-      if (status === 'SUKSES') {
-        await db.orm.public.Tagihan.where({ id: pembayaran.tagihanId }).update({
-          status: 'LUNAS',
-        });
-      }
-
-      // Return updated
       const updatedArray = await (db.orm.public.Pembayaran.where({ id }) as any).all();
       return Array.isArray(updatedArray) ? updatedArray[0] : updatedArray;
     } catch (error) {
       if (error instanceof AppError) throw error;
-      throw new AppError(500, 'Gagal mengupdate pembayaran');
+      throw new AppError(500, 'Gagal mengupdate bukti transfer');
+    }
+  }
+
+  // ADMIN: Approve pembayaran (validate & set to SUKSES)
+  async approvePembayaran(
+    id: number,
+    adminId: number,
+    catatanAdmin?: string
+  ): Promise<Pembayaran> {
+    try {
+      const pembayaranArray = await (db.orm.public.Pembayaran.where({ id }) as any).all();
+      const pembayaran: Pembayaran | null = Array.isArray(pembayaranArray) ? pembayaranArray[0] : pembayaranArray;
+
+      if (!pembayaran) {
+        throw new AppError(404, 'Pembayaran tidak ditemukan');
+      }
+
+      // Update status to SUKSES with admin approval
+      await db.orm.public.Pembayaran.where({ id }).update({
+        status: 'SUKSES',
+        tanggalBayar: new Date(),
+        approvedBy: adminId,
+        approvedAt: new Date(),
+        catatanAdmin,
+      });
+
+      // Update tagihan to LUNAS
+      await db.orm.public.Tagihan.where({ id: pembayaran.tagihanId }).update({
+        status: 'LUNAS',
+      });
+
+      const updatedArray = await (db.orm.public.Pembayaran.where({ id }) as any).all();
+      return Array.isArray(updatedArray) ? updatedArray[0] : updatedArray;
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      throw new AppError(500, 'Gagal approve pembayaran');
+    }
+  }
+
+  // ADMIN: Reject pembayaran
+  async rejectPembayaran(
+    id: number,
+    adminId: number,
+    catatanAdmin: string
+  ): Promise<Pembayaran> {
+    try {
+      const pembayaranArray = await (db.orm.public.Pembayaran.where({ id }) as any).all();
+      const pembayaran: Pembayaran | null = Array.isArray(pembayaranArray) ? pembayaranArray[0] : pembayaranArray;
+
+      if (!pembayaran) {
+        throw new AppError(404, 'Pembayaran tidak ditemukan');
+      }
+
+      // Update status to GAGAL with reason
+      await db.orm.public.Pembayaran.where({ id }).update({
+        status: 'GAGAL',
+        approvedBy: adminId,
+        approvedAt: new Date(),
+        catatanAdmin,
+      });
+
+      const updatedArray = await (db.orm.public.Pembayaran.where({ id }) as any).all();
+      return Array.isArray(updatedArray) ? updatedArray[0] : updatedArray;
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      throw new AppError(500, 'Gagal reject pembayaran');
     }
   }
 

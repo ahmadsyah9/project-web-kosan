@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ad3bf42147ccec87ab09629802dd5155de266f0aa4bf5bf376df206c93aed701'>;
+  StorageHashBase<'102e9ba13a97f4cd7a5c1394991b2f0e55ac0491002c3cedb2a3b748b9aec8a3'>;
 export type ExecutionHash =
-  ExecutionHashBase<'f6a2008a5561eb01b34b2dc4f3cad324b7554f03457703774b6735b1f1024a38'>;
+  ExecutionHashBase<'c4c5e9ad398e9aaefd0e56e8e088b15334abe795aff357e429cd186ace8b2581'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -428,6 +428,10 @@ export namespace Models {
     readonly [RelationKeys]?: 'booking' | 'sewa';
   };
   export type public_Pembayaran = {
+    approvedAt: FieldOutputTypes['public']['Pembayaran']['approvedAt'];
+    approvedBy: FieldOutputTypes['public']['Pembayaran']['approvedBy'];
+    buktiTransfer: FieldOutputTypes['public']['Pembayaran']['buktiTransfer'];
+    catatanAdmin: FieldOutputTypes['public']['Pembayaran']['catatanAdmin'];
     createdAt: FieldOutputTypes['public']['Pembayaran']['createdAt'];
     id: FieldOutputTypes['public']['Pembayaran']['id'];
     jumlah: FieldOutputTypes['public']['Pembayaran']['jumlah'];
@@ -435,6 +439,7 @@ export namespace Models {
     status: FieldOutputTypes['public']['Pembayaran']['status'];
     tagihanId: FieldOutputTypes['public']['Pembayaran']['tagihanId'];
     tanggalBayar: FieldOutputTypes['public']['Pembayaran']['tanggalBayar'];
+    updatedAt: FieldOutputTypes['public']['Pembayaran']['updatedAt'];
     tagihan: public_Tagihan;
     readonly [RelationKeys]?: 'tagihan';
   };
@@ -728,6 +733,31 @@ type ContractBase = Omit<
             };
             readonly Pembayaran: {
               columns: {
+                readonly approvedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly approvedBy: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly buktiTransfer: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly catatanAdmin: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -778,6 +808,13 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
@@ -1345,6 +1382,26 @@ type ContractBase = Omit<
           };
           readonly Pembayaran: {
             readonly fields: {
+              readonly approvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly approvedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly buktiTransfer: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly catatanAdmin: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1381,6 +1438,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
             };
             readonly relations: {
               readonly tagihan: {
@@ -1400,6 +1465,10 @@ type ContractBase = Omit<
               readonly table: 'Pembayaran';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly approvedAt: { readonly column: 'approvedAt' };
+                readonly approvedBy: { readonly column: 'approvedBy' };
+                readonly buktiTransfer: { readonly column: 'buktiTransfer' };
+                readonly catatanAdmin: { readonly column: 'catatanAdmin' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly jumlah: { readonly column: 'jumlah' };
@@ -1407,6 +1476,7 @@ type ContractBase = Omit<
                 readonly status: { readonly column: 'status' };
                 readonly tagihanId: { readonly column: 'tagihanId' };
                 readonly tanggalBayar: { readonly column: 'tanggalBayar' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -1853,6 +1923,23 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Kamar';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Pembayaran';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

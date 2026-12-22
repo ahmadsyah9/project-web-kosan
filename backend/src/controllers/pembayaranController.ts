@@ -107,7 +107,66 @@ export class PembayaranController {
     }
   }
 
-  async handleMidtransWebhook(req: Request, res: Response, next: NextFunction) {
+  async updatePembayaranWithProof(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user) {
+        sendError(res, 401, 'User tidak ditemukan');
+        return;
+      }
+
+      const { id } = req.params;
+      const { buktiTransfer } = req.body;
+
+      if (!buktiTransfer) {
+        sendError(res, 400, 'Bukti transfer tidak boleh kosong');
+        return;
+      }
+
+      const pembayaran = await pembayaranService.updatePembayaranWithProof(Number(id), buktiTransfer);
+      sendSuccess(res, 200, 'Bukti transfer berhasil diupload', pembayaran);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async approvePembayaran(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user || req.user.role !== 'ADMIN') {
+        sendError(res, 403, 'Hanya admin yang bisa approve pembayaran');
+        return;
+      }
+
+      const { id } = req.params;
+      const { catatanAdmin } = req.body;
+
+      const pembayaran = await pembayaranService.approvePembayaran(Number(id), req.user.id, catatanAdmin);
+      sendSuccess(res, 200, 'Pembayaran berhasil di-approve', pembayaran);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async rejectPembayaran(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user || req.user.role !== 'ADMIN') {
+        sendError(res, 403, 'Hanya admin yang bisa reject pembayaran');
+        return;
+      }
+
+      const { id } = req.params;
+      const { catatanAdmin } = req.body;
+
+      if (!catatanAdmin) {
+        sendError(res, 400, 'Catatan admin tidak boleh kosong');
+        return;
+      }
+
+      const pembayaran = await pembayaranService.rejectPembayaran(Number(id), req.user.id, catatanAdmin);
+      sendSuccess(res, 200, 'Pembayaran berhasil di-reject', pembayaran);
+    } catch (error) {
+      next(error);
+    }
+  }
     try {
       const notification = req.body;
 

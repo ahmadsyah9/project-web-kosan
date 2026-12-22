@@ -491,6 +491,37 @@
           },
           "Pembayaran": {
             "fields": {
+              "approvedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "approvedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "buktiTransfer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "catatanAdmin": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -557,6 +588,16 @@
                     "precision": 3
                   }
                 }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
               }
             },
             "relations": {
@@ -579,6 +620,18 @@
             },
             "storage": {
               "fields": {
+                "approvedAt": {
+                  "column": "approvedAt"
+                },
+                "approvedBy": {
+                  "column": "approvedBy"
+                },
+                "buktiTransfer": {
+                  "column": "buktiTransfer"
+                },
+                "catatanAdmin": {
+                  "column": "catatanAdmin"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -599,6 +652,9 @@
                 },
                 "tanggalBayar": {
                   "column": "tanggalBayar"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
                 }
               },
               "namespaceId": "public",
@@ -1372,6 +1428,29 @@
                 }
               ],
               "columns": {
+                "approvedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "approvedBy": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "buktiTransfer": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "catatanAdmin": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1433,6 +1512,14 @@
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
                   "typeParams": {
                     "precision": 3
                   }
@@ -1919,10 +2006,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ad3bf42147ccec87ab09629802dd5155de266f0aa4bf5bf376df206c93aed701"
+    "storageHash": "102e9ba13a97f4cd7a5c1394991b2f0e55ac0491002c3cedb2a3b748b9aec8a3"
   },
   "execution": {
-    "executionHash": "f6a2008a5561eb01b34b2dc4f3cad324b7554f03457703774b6735b1f1024a38",
+    "executionHash": "c4c5e9ad398e9aaefd0e56e8e088b15334abe795aff357e429cd186ace8b2581",
     "mutations": {
       "defaults": [
         {
@@ -1963,6 +2050,27 @@
           },
           "ref": {
             "entry": "Kamar",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Pembayaran",
             "field": "updatedAt",
             "namespace": "public"
           }
