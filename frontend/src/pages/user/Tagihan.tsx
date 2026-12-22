@@ -44,15 +44,20 @@ export default function Tagihan() {
     const fetchData = async () => {
       try {
         setError("");
-        const [tagihan, pembayaran] = await Promise.all([
-          tagihanService.getMyTagihan(),
-          pembayaranService.getMyPembayaran(),
-        ]);
+        const tagihan = await tagihanService.getMyTagihan();
         setTagihans(tagihan);
-        setPembayaranHistory(pembayaran || []);
+
+        // Fetch pembayaran separately so errors don't affect tagihan display
+        try {
+          const pembayaran = await pembayaranService.getMyPembayaran();
+          setPembayaranHistory(pembayaran || []);
+        } catch (err) {
+          console.error("Error fetching pembayaran:", err);
+          setPembayaranHistory([]); // Show empty history instead of error
+        }
       } catch (err: any) {
-        console.error("Error fetching data:", err);
-        setError(err.response?.data?.message || "Gagal memuat data");
+        console.error("Error fetching tagihan:", err);
+        setError(err.response?.data?.message || "Gagal memuat tagihan");
         setTagihans([]);
         setPembayaranHistory([]);
       } finally {

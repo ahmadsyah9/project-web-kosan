@@ -39,8 +39,18 @@ export const tagihanService = {
 
 export const pembayaranService = {
   async getMyPembayaran(): Promise<Pembayaran[]> {
-    const response = await api.get<any>('/pembayaran/my-pembayaran');
-    return Array.isArray(response.data.data) ? response.data.data : [response.data.data];
+    try {
+      const response = await api.get<any>('/pembayaran/my-pembayaran');
+      const data = response.data.data;
+      if (!data) return [];
+      return Array.isArray(data) ? data : [data];
+    } catch (error: any) {
+      // If endpoint returns 404 or no data, return empty array instead of throwing
+      if (error.response?.status === 404 || !error.response?.data?.data) {
+        return [];
+      }
+      throw error;
+    }
   },
 
   async getPembayaranById(id: number): Promise<Pembayaran> {
