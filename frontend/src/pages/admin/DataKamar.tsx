@@ -25,23 +25,26 @@ export default function DataKamar() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    fetchKamars();
-  }, []);
+    const fetchKamars = async () => {
+      try {
+        const response = await api.get("/kamar");
+        // API response format: { status, message, data: [...] }
+        const kamarData = response.data.data || response.data || [];
+        setKamars(Array.isArray(kamarData) ? kamarData : []);
+      } catch (err) {
+        console.error("Error fetching kamar:", err);
+        setKamars([]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const fetchKamars = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get("/kamar");
-      // API response format: { status, message, data: [...] }
-      const kamarData = response.data.data || response.data || [];
-      setKamars(Array.isArray(kamarData) ? kamarData : []);
-    } catch (err) {
-      console.error("Error fetching kamar:", err);
-      setKamars([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+    fetchKamars();
+
+    // Setup polling untuk auto-update data setiap 15 detik tanpa reload
+    const interval = setInterval(fetchKamars, 15000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleAddKamar = async (e: React.FormEvent) => {
     e.preventDefault();

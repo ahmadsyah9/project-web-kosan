@@ -67,6 +67,15 @@ export class KamarController {
       next(error);
     }
   }
+
+  async resetAllKamarStatus(req: Request, res: Response, next: NextFunction) {
+    try {
+      const count = await kamarService.resetAllKamarStatus();
+      sendSuccess(res, 200, `${count} kamar berhasil di-reset ke KOSONG`, { count });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const kamarController = new KamarController();

@@ -13,22 +13,25 @@ export default function BookingApprovalDashboard() {
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
-    fetchPendingBookings();
-  }, []);
-
-  async function fetchPendingBookings() {
-    try {
-      setLoading(true);
-      setError("");
-      const data = await bookingService.getPendingBookings();
-      setBookings(data);
-    } catch (err: any) {
-      console.error("Error fetching bookings:", err);
-      setError(err.response?.data?.message || "Gagal memuat pesanan");
-    } finally {
-      setLoading(false);
+    async function fetchPendingBookings() {
+      try {
+        setError("");
+        const data = await bookingService.getPendingBookings();
+        setBookings(data);
+      } catch (err: any) {
+        console.error("Error fetching bookings:", err);
+        setError(err.response?.data?.message || "Gagal memuat pesanan");
+      } finally {
+        setLoading(false);
+      }
     }
-  }
+
+    fetchPendingBookings();
+
+    // Setup polling untuk auto-update data setiap 10 detik tanpa reload
+    const interval = setInterval(fetchPendingBookings, 10000);
+    return () => clearInterval(interval);
+  }, []);
 
   async function handleApprove(bookingId: number) {
     if (window.confirm("Approve pesanan ini?")) {

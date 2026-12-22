@@ -31,29 +31,53 @@ import BookingWizard from "./pages/user/BookingWizard";
 import NotifikasiACC from "./pages/user/NotifikasiACC";
 
 import authService from "./services/authServices";
+import bookingService from "./services/bookingService";
 import type { AppUser } from "./types/auth";
 
 export default function App() {
   const navigate = useNavigate();
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [notificationCount, setNotificationCount] = useState(0);
 
+  // Load user dari localStorage
   useEffect(() => {
     const currentUser = authService.getUser();
     if (currentUser) setUser(currentUser);
     setLoading(false);
   }, []);
 
+  // Fetch notification count untuk admin dengan polling
+  useEffect(() => {
+    const fetchNotificationCount = async () => {
+      try {
+        const bookings = await bookingService.getPendingBookings();
+        setNotificationCount(bookings.length || 0);
+      } catch (err) {
+        console.error("Error fetching notification count:", err);
+      }
+    };
+
+    if (user && (user.role === "ADMIN" || user.role === "admin")) {
+      // Fetch immediately
+      fetchNotificationCount();
+
+      // Then poll setiap 10 detik untuk updates tanpa page reload
+      const interval = setInterval(fetchNotificationCount, 10000);
+      return () => clearInterval(interval);
+    }
+  }, [user]);
+
   function handleLogin(loggedInUser: AppUser) {
+    // Verifikasi bahwa yang login ADMIN benar-benar admin
+    const isAdmin = loggedInUser.role === "ADMIN" || loggedInUser.role === "admin";
+
     setUser(loggedInUser);
-    const isAdmin =
-      loggedInUser.role === "ADMIN" || loggedInUser.role === "admin";
-    navigate(isAdmin ? "/admin" : "/", { replace: true });
+    navigate(isAdmin ? "/admin" : "/dashboard", { replace: true });
   }
 
   function handleRegistered(newUser: AppUser) {
     setUser(newUser);
-    // Setelah daftar, arahkan ke halaman lengkapi data diri
     navigate("/profil/edit", { replace: true });
   }
 
@@ -79,12 +103,13 @@ export default function App() {
 
   const isAdmin = user.role === "ADMIN" || user.role === "admin";
 
+  // Proteksi dashboard admin — hanya admin yang bisa akses
   if (isAdmin) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Navbar mode="admin" onLogout={handleLogout} />
+        <Navbar mode="admin" onLogout={handleLogout} user={user} notificationCount={notificationCount} />
         <Routes>
-        <Route path="/admin" element={<DashboardAdmin />} />
+          <Route path="/admin" element={<DashboardAdmin />} />
           <Route path="/admin/penyewa" element={<DataPenyewa />} />
           <Route path="/admin/kamar" element={<DataKamar />} />
           <Route path="/admin/kamar/tambah" element={<TambahKamar />} />
@@ -97,11 +122,12 @@ export default function App() {
     );
   }
 
+  // Rute penyewa (non-admin)
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar mode="tenant" onLogout={handleLogout} />
+      <Navbar mode="tenant" onLogout={handleLogout} user={user} />
       <Routes>
-        <Route path="/" element={<DashboardPenyewa accountId={user.id} />} />
+        <Route path="/dashboard" element={<DashboardPenyewa accountId={user.id} />} />
         <Route path="/profil" element={<ProfilSaya accountId={user.id} />} />
         <Route path="/profil/edit" element={<EditProfile accountId={user.id} />} />
         <Route path="/pesan-kamar" element={<BookingWizard user={user as any} />} />
@@ -110,7 +136,8 @@ export default function App() {
         <Route path="/tagihan" element={<Tagihan accountId={user.id} />} />
         <Route path="/riwayat" element={<RiwayatPembayaran accountId={user.id} />} />
         <Route path="/laporan-masalah" element={<LaporanMasalah accountId={user.id} />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </div>
   );

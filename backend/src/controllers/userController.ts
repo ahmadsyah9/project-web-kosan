@@ -182,6 +182,22 @@ export class UserController {
       next(error);
     }
   }
+
+  async deleteUser(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user || req.user.role !== 'ADMIN') {
+        sendError(res, 403, 'Hanya admin yang bisa menghapus user');
+        return;
+      }
+
+      const { userId } = req.params;
+      await userService.deleteUser(Number(userId));
+
+      sendSuccess(res, 200, 'User berhasil dihapus');
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const userController = new UserController();

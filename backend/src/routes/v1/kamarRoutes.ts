@@ -25,4 +25,9 @@ router.delete('/:id', authMiddleware, (req, res, next) =>
   kamarController.deleteKamar(req, res, next)
 );
 
+// RESET all kamar status (utility/debug endpoint)
+router.post('/reset/all-status', (req, res, next) =>
+  kamarController.resetAllKamarStatus(req, res, next)
+);
+
 export default router;

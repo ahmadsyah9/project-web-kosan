@@ -34,4 +34,9 @@ router.put('/:userId/promote-admin', authMiddleware, (req, res, next) =>
   userController.promoteToAdmin(req, res, next)
 );
 
+// DELETE user (admin only)
+router.delete('/:userId', authMiddleware, adminOnly, (req, res, next) =>
+  userController.deleteUser(req, res, next)
+);
+
 export default router;

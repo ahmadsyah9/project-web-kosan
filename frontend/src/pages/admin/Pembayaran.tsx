@@ -32,6 +32,10 @@ export default function Pembayaran() {
     };
 
     fetchData();
+
+    // Setup polling untuk auto-update data setiap 20 detik tanpa reload
+    const interval = setInterval(fetchData, 20000);
+    return () => clearInterval(interval);
   }, []);
 
   if (loading) {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Trash2 } from "lucide-react";
 import api from "../../lib/api";
 import PageHeader from "./components/PageHeader";
 import Status from "./components/Status";
@@ -33,11 +33,12 @@ export default function DataPenyewa() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState<number | null>(null);
+  const [showDeleteDialog, setShowDeleteDialog] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true);
         setError("");
 
         // Check if user is admin
@@ -84,7 +85,24 @@ export default function DataPenyewa() {
     };
 
     fetchData();
+
+    // Setup polling untuk auto-update data setiap 15 detik tanpa reload
+    const interval = setInterval(fetchData, 15000);
+    return () => clearInterval(interval);
   }, []);
+
+  const handleDeleteUser = async (userId: number) => {
+    setDeleting(userId);
+    try {
+      await api.delete(`/user/${userId}`);
+      setUsers(users.filter(u => u.id !== userId));
+      setShowDeleteDialog(null);
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Gagal menghapus penyewa");
+    } finally {
+      setDeleting(null);
+    }
+  };
 
   const rows = users
     .filter((user) => user.role === "PENYEWA")
@@ -94,6 +112,7 @@ export default function DataPenyewa() {
       const kamar = userSewa ? kamars.find((k) => k.id === userSewa.kamarId) : null;
 
       return {
+        id: user.id,
         no: String(user.id).padStart(2, "0"),
         name: user.nama,
         phone: user.noHp || "-",
@@ -171,12 +190,15 @@ export default function DataPenyewa() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                   Status
                 </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Aksi
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
               {rows.length > 0 ? (
-                rows.map((row, index) => (
-                  <tr key={index} className="hover:bg-gray-50">
+                rows.map((row) => (
+                  <tr key={row.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {row.no}
                     </td>
@@ -195,11 +217,21 @@ export default function DataPenyewa() {
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                       <Status status={row.status} />
                     </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      <button
+                        onClick={() => setShowDeleteDialog(row.id)}
+                        disabled={deleting === row.id}
+                        className="text-red-600 hover:text-red-800 hover:bg-red-50 p-2 rounded transition disabled:opacity-50"
+                        title="Hapus penyewa"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                  <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
                     Belum ada penyewa
                   </td>
                 </tr>
@@ -208,6 +240,34 @@ export default function DataPenyewa() {
           </table>
         </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      {showDeleteDialog && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg shadow-lg max-w-sm w-full p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Hapus Penyewa?</h3>
+            <p className="text-gray-600 mb-6">
+              Penyewa dan semua data terkait (booking, sewa, tagihan) akan dihapus. Tindakan ini tidak bisa dibatalkan.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowDeleteDialog(null)}
+                disabled={deleting !== null}
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                onClick={() => handleDeleteUser(showDeleteDialog)}
+                disabled={deleting !== null}
+                className="flex-1 px-4 py-2 bg-red-700 hover:bg-red-800 text-white rounded-lg font-medium disabled:opacity-50"
+              >
+                {deleting === showDeleteDialog ? "Menghapus..." : "Hapus"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

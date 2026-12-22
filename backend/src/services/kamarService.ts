@@ -16,9 +16,9 @@ export class KamarService {
   // GET kamar by ID
   async getKamarById(id: number): Promise<Kamar | null> {
     try {
-      const result = await (db.orm.public.Kamar.where({ id }) as any);
+      const result = await (db.orm.public.Kamar.where({ id }) as any).all();
       const kamar = Array.isArray(result) ? result[0] : result;
-      
+
       if (!kamar) {
         throw new AppError(404, 'Kamar tidak ditemukan');
       }
@@ -77,7 +77,7 @@ export class KamarService {
   ): Promise<Kamar> {
     try {
       // Cek kamar ada atau tidak
-      const result = await (db.orm.public.Kamar.where({ id }) as any);
+      const result = await (db.orm.public.Kamar.where({ id }) as any).all();
       const kamar = Array.isArray(result) ? result[0] : result;
 
       if (!kamar) {
@@ -88,8 +88,8 @@ export class KamarService {
                 if (data.nomor && data.nomor !== kamar.nomor) {
         const existing = await (db.orm.public.Kamar.where({
           nomor: data.nomor,
-        }) as any);
-        
+        }) as any).all();
+
         if (existing && (Array.isArray(existing) ? existing.length > 0 : existing)) {
           throw new AppError(400, 'Nomor kamar sudah terdaftar');
         }
@@ -98,7 +98,7 @@ export class KamarService {
       await db.orm.public.Kamar.where({ id }).update(data);
       
       // Ambil data terbaru setelah update
-      const updatedResult = await (db.orm.public.Kamar.where({ id }) as any);
+      const updatedResult = await (db.orm.public.Kamar.where({ id }) as any).all();
       const updated = Array.isArray(updatedResult) ? updatedResult[0] : updatedResult;
       
       return updated as Kamar;
@@ -110,7 +110,7 @@ export class KamarService {
     // DELETE kamar
   async deleteKamar(id: number): Promise<void> {
     try {
-      const result = await (db.orm.public.Kamar.where({ id }) as any);
+      const result = await (db.orm.public.Kamar.where({ id }) as any).all();
       const kamarArray = Array.isArray(result) ? result : [result];
       const kamar = kamarArray[0];
 
@@ -122,6 +122,25 @@ export class KamarService {
     } catch (error) {
       if (error instanceof AppError) throw error;
       throw new AppError(500, 'Gagal menghapus kamar');
+    }
+  }
+
+  // RESET all kamar status to KOSONG (utility method)
+  async resetAllKamarStatus(): Promise<number> {
+    try {
+      const kamarList = await db.orm.public.Kamar.all();
+
+      let count = 0;
+      for (const kamar of kamarList) {
+        await db.orm.public.Kamar.where({ id: kamar.id }).update({
+          status: 'KOSONG',
+        });
+        count++;
+      }
+
+      return count;
+    } catch (error) {
+      throw new AppError(500, 'Gagal reset status kamar');
     }
   }
 }

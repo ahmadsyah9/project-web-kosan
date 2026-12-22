@@ -34,7 +34,12 @@ export default function KamarSaya({ accountId }: KamarSayaProps) {
       try {
         // Fetch sewa penyewa
         const sewaRes = await api.get("/sewa/my-sewa");
-        const sewas = sewaRes.data.data || [];
+        const rawSewa = sewaRes.data.data;
+        const sewas: Sewa[] = Array.isArray(rawSewa)
+          ? rawSewa
+          : rawSewa
+            ? [rawSewa]
+            : [];
         const activeSewa = sewas.find((s: Sewa) => s.status === "AKTIF");
         setSewa(activeSewa || null);
 

@@ -171,6 +171,32 @@ export class UserService {
       throw new AppError(500, 'Gagal update role user');
     }
   }
+
+  // DELETE user (admin only) - akan cascade delete related records
+  async deleteUser(userId: number): Promise<void> {
+    try {
+      const userArray = await (db.orm.public.User.where({ id: userId }) as any).all();
+      const user = Array.isArray(userArray) ? userArray[0] : userArray;
+
+      if (!user) {
+        throw new AppError(404, 'User tidak ditemukan');
+      }
+
+      // Jangan boleh delete admin
+      if (user.role === 'ADMIN') {
+        throw new AppError(400, 'Tidak bisa menghapus user admin');
+      }
+
+      // Delete user (akan cascade ke Booking, Sewa, Tagihan, Pembayaran)
+      await db.orm.public.User.where({ id: userId }).delete();
+
+      console.log(`User ${userId} berhasil dihapus`);
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      console.error('Delete user error:', error);
+      throw new AppError(500, 'Gagal menghapus user');
+    }
+  }
 }
 
 export const userService = new UserService();

@@ -54,6 +54,10 @@ export default function DashboardAdmin() {
     };
 
     fetchData();
+
+    // Setup polling untuk auto-update data setiap 15 detik tanpa reload
+    const interval = setInterval(fetchData, 15000);
+    return () => clearInterval(interval);
   }, []);
 
   if (loading) {
