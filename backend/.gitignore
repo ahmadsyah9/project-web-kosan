@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+*.log
+pnpm-lock.yaml
+.DS_Store
+.vscode
+.idea

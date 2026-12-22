@@ -12,13 +12,18 @@ interface Tagihan {
   status: string;
 }
 
+declare global {
+  interface Window {
+    snap: any;
+  }
+}
+
 export default function Tagihan() {
   const [tagihans, setTagihans] = useState<Tagihan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedTagihan, setSelectedTagihan] = useState<number | null>(null);
   const [jumlahBayar, setJumlahBayar] = useState("");
-  const [metode, setMetode] = useState("TRANSFER_BANK");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -55,25 +60,45 @@ export default function Tagihan() {
 
     setSubmitting(true);
     try {
-      await pembayaranService.createPembayaran({
+      const response = await pembayaranService.createPembayaran({
         tagihanId: tagihan.id,
         jumlah: Number(jumlahBayar),
-        metode: metode as any,
+        metode: "TRANSFER_BANK", // Always VA transfer
       });
 
-      alert("Pembayaran berhasil dibuat! Admin akan memverifikasi pembayaran Anda.");
-      setSelectedTagihan(null);
-      setJumlahBayar("");
-      setMetode("TRANSFER_BANK");
+      // Open Midtrans Snap payment UI
+      if (response.data?.snapToken && window.snap) {
+        window.snap.pay(response.data.snapToken, {
+          onSuccess: function (result: any) {
+            alert("Pembayaran berhasil! Terima kasih.");
+            setSelectedTagihan(null);
+            setJumlahBayar("");
 
-      // Refresh tagihan
-      const data = await tagihanService.getMyTagihan();
-      setTagihans(data);
+            // Refresh tagihan
+            tagihanService.getMyTagihan().then(setTagihans);
+          },
+          onPending: function (result: any) {
+            alert("Pembayaran sedang diproses. Silahkan selesaikan pembayaran Anda.");
+          },
+          onError: function (result: any) {
+            alert("Pembayaran gagal. Silahkan coba lagi.");
+          },
+          onClose: function () {
+            alert("Anda menutup popup pembayaran.");
+            setSubmitting(false);
+          },
+        });
+      } else {
+        alert("Pembayaran berhasil dibuat! Admin akan memverifikasi pembayaran Anda.");
+        setSelectedTagihan(null);
+        setJumlahBayar("");
+        const data = await tagihanService.getMyTagihan();
+        setTagihans(data);
+      }
     } catch (err: any) {
       alert(
         err.response?.data?.message || "Gagal membuat pembayaran"
       );
-    } finally {
       setSubmitting(false);
     }
   };
@@ -210,20 +235,10 @@ export default function Tagihan() {
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Metode Pembayaran
-                    </label>
-                    <select
-                      value={metode}
-                      onChange={(e) => setMetode(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 text-sm"
-                    >
-                      <option value="TRANSFER_BANK">Transfer Bank</option>
-                      <option value="E_WALLET">E-Wallet</option>
-                      <option value="QRIS">QRIS</option>
-                      <option value="TUNAI">Tunai</option>
-                    </select>
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                    <p className="text-sm text-blue-800">
+                      <strong>Metode:</strong> Virtual Account (Transfer Bank) via Midtrans
+                    </p>
                   </div>
 
                   <div className="flex gap-3 pt-4">

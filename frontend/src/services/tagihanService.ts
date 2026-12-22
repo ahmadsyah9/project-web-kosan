@@ -52,9 +52,9 @@ export const pembayaranService = {
     tagihanId: number;
     jumlah: number;
     metode: 'TRANSFER_BANK' | 'E_WALLET' | 'QRIS' | 'TUNAI';
-  }): Promise<Pembayaran> {
+  }): Promise<any> {
     const response = await api.post<any>('/pembayaran', data);
-    return response.data.data;
+    return response.data;
   },
 };
 

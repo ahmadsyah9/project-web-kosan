@@ -12,6 +12,11 @@ router.get('/my-pembayaran', authMiddleware, (req, res, next) =>
   pembayaranController.getMyPembayaran(req, res, next)
 );
 
+// POST webhook Midtrans (no auth needed - called by Midtrans server)
+router.post('/webhook/midtrans', (req, res, next) =>
+  pembayaranController.handleMidtransWebhook(req, res, next)
+);
+
 // GET pembayaran by ID
 router.get('/:id', (req, res, next) =>
   pembayaranController.getPembayaranById(req, res, next)
