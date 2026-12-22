@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, AlertCircle } from "lucide-react";
+import { ArrowLeft, AlertCircle, Upload, CheckCircle, Clock } from "lucide-react";
 import { tagihanService, pembayaranService } from "../../services/tagihanService";
 import PaymentHistory from "../../components/PaymentHistory";
 
@@ -33,7 +33,7 @@ declare global {
 
 export default function Tagihan() {
   const [tagihans, setTagihans] = useState<Tagihan[]>([]);
-  const [pembayaranHistory, setPembayaranHistory] = useState<Pembayaran[]>([]);
+  const [pembayaranMap, setPembayaranMap] = useState<{ [tagihanId: number]: Pembayaran }>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedTagihan, setSelectedTagihan] = useState<number | null>(null);
@@ -50,16 +50,25 @@ export default function Tagihan() {
         // Fetch pembayaran separately so errors don't affect tagihan display
         try {
           const pembayaran = await pembayaranService.getMyPembayaran();
-          setPembayaranHistory(pembayaran || []);
+          const map: { [tagihanId: number]: Pembayaran } = {};
+          (pembayaran || []).forEach((p) => {
+            if (!map[p.tagihanId]) {
+              map[p.tagihanId] = p;
+            }
+          });
+          setPembayaranMap(map);
         } catch (err) {
           console.error("Error fetching pembayaran:", err);
-          setPembayaranHistory([]); // Show empty history instead of error
+          setPembayaranMap({});
         }
       } catch (err: any) {
         console.error("Error fetching tagihan:", err);
-        setError(err.response?.data?.message || "Gagal memuat tagihan");
+        // Only show error if it's not a 404 (no data)
+        if (err.response?.status !== 404) {
+          setError(err.response?.data?.message || "Gagal memuat tagihan");
+        }
         setTagihans([]);
-        setPembayaranHistory([]);
+        setPembayaranMap({});
       } finally {
         setLoading(false);
       }
@@ -71,6 +80,20 @@ export default function Tagihan() {
     const interval = setInterval(fetchData, 15000);
     return () => clearInterval(interval);
   }, []);
+
+  const getTagihanStatus = (tagihan: Tagihan): "LUNAS" | "MENUNGGU_VERIFIKASI" | "BELUM_BAYAR" | "DITOLAK" => {
+    if (tagihan.status === "LUNAS") return "LUNAS";
+
+    const pembayaran = pembayaranMap[tagihan.id];
+    if (!pembayaran) return "BELUM_BAYAR";
+
+    if (pembayaran.status === "SUKSES") return "LUNAS";
+    if (pembayaran.status === "MENUNGGU_VERIFIKASI") return "MENUNGGU_VERIFIKASI";
+    if (pembayaran.status === "PENDING" && pembayaran.buktiTransfer) return "MENUNGGU_VERIFIKASI";
+    if (pembayaran.status === "GAGAL") return "DITOLAK";
+
+    return "BELUM_BAYAR";
+  };
 
   const handlePayment = async (tagihan: Tagihan) => {
     if (!jumlahBayar || Number(jumlahBayar) < tagihan.jumlah) {
@@ -98,7 +121,15 @@ export default function Tagihan() {
             setSelectedTagihan(null);
             setJumlahBayar("");
             tagihanService.getMyTagihan().then(setTagihans);
-            pembayaranService.getMyPembayaran().then(setPembayaranHistory);
+            pembayaranService.getMyPembayaran().then((data) => {
+              const map: { [tagihanId: number]: Pembayaran } = {};
+              (data || []).forEach((p) => {
+                if (!map[p.tagihanId]) {
+                  map[p.tagihanId] = p;
+                }
+              });
+              setPembayaranMap(map);
+            });
           },
           onPending: function (result: any) {
             alert("Pembayaran sedang diproses. Silahkan selesaikan pembayaran Anda.");
@@ -117,13 +148,26 @@ export default function Tagihan() {
         const data = await tagihanService.getMyTagihan();
         setTagihans(data);
         const pembayaran = await pembayaranService.getMyPembayaran();
-        setPembayaranHistory(pembayaran || []);
+        const map: { [tagihanId: number]: Pembayaran } = {};
+        (pembayaran || []).forEach((p) => {
+          if (!map[p.tagihanId]) {
+            map[p.tagihanId] = p;
+          }
+        });
+        setPembayaranMap(map);
         setSubmitting(false);
       }
     } catch (err: any) {
       alert(err.response?.data?.message || "Gagal membuat pembayaran");
       setSubmitting(false);
     }
+  };
+
+  const handleUploadProof = (tagihanId: number) => {
+    const pembayaran = pembayaranMap[tagihanId];
+    if (!pembayaran) return;
+    // This will be handled by PaymentHistory component
+    alert("Bukti pembayaran dapat diupload melalui riwayat pembayaran");
   };
 
   if (loading) {
@@ -136,7 +180,7 @@ export default function Tagihan() {
 
   return (
     <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <div className="mb-6">
           <Link
             to="/dashboard"
@@ -145,6 +189,7 @@ export default function Tagihan() {
             <ArrowLeft size={16} /> Kembali
           </Link>
           <h1 className="text-3xl font-semibold text-gray-900">Tagihan Saya</h1>
+          <p className="text-gray-600 text-sm mt-1">Kelola dan bayar tagihan sewa Anda</p>
         </div>
 
         {error && (
@@ -163,7 +208,7 @@ export default function Tagihan() {
                     Jenis
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                    Jumlah
+                    Nominal
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                     Jatuh Tempo
@@ -177,42 +222,75 @@ export default function Tagihan() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {tagihans.map((tagihan) => (
-                  <tr key={tagihan.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {tagihan.jenis}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      Rp {tagihan.jumlah.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      {new Date(tagihan.jatuhTempo).toLocaleDateString("id-ID")}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          tagihan.status === "LUNAS"
-                            ? "bg-green-100 text-green-800"
-                            : "bg-red-100 text-red-800"
-                        }`}
-                      >
-                        {tagihan.status === "LUNAS" ? "Lunas" : "Belum Lunas"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      {tagihan.status === "BELUM_LUNAS" ? (
-                        <button
-                          onClick={() => setSelectedTagihan(tagihan.id)}
-                          className="text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-1 rounded transition"
+                {tagihans.map((tagihan) => {
+                  const status = getTagihanStatus(tagihan);
+                  const pembayaran = pembayaranMap[tagihan.id];
+
+                  return (
+                    <tr key={tagihan.id} className="hover:bg-gray-50">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {tagihan.jenis}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        Rp {tagihan.jumlah.toLocaleString("id-ID")}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        {new Date(tagihan.jatuhTempo).toLocaleDateString("id-ID")}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        <span
+                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${
+                            status === "LUNAS"
+                              ? "bg-green-100 text-green-800"
+                              : status === "MENUNGGU_VERIFIKASI"
+                              ? "bg-yellow-100 text-yellow-800"
+                              : status === "DITOLAK"
+                              ? "bg-red-100 text-red-800"
+                              : "bg-blue-100 text-blue-800"
+                          }`}
                         >
-                          Bayar
-                        </button>
-                      ) : (
-                        <span className="text-gray-400">-</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                          {status === "LUNAS" && <CheckCircle size={14} />}
+                          {status === "MENUNGGU_VERIFIKASI" && <Clock size={14} />}
+                          {status === "LUNAS"
+                            ? "Lunas"
+                            : status === "MENUNGGU_VERIFIKASI"
+                            ? "Menunggu Verifikasi"
+                            : status === "DITOLAK"
+                            ? "Ditolak"
+                            : "Belum Bayar"}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                        {status === "BELUM_BAYAR" ? (
+                          <button
+                            onClick={() => setSelectedTagihan(tagihan.id)}
+                            className="text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-1 rounded transition"
+                          >
+                            Bayar
+                          </button>
+                        ) : status === "MENUNGGU_VERIFIKASI" && pembayaran && !pembayaran.buktiTransfer ? (
+                          <button
+                            onClick={() => handleUploadProof(tagihan.id)}
+                            className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-3 py-1 rounded transition inline-flex items-center gap-1"
+                          >
+                            <Upload size={14} /> Bukti
+                          </button>
+                        ) : status === "LUNAS" ? (
+                          <span className="text-green-600 font-medium">✓ Lunas</span>
+                        ) : status === "DITOLAK" ? (
+                          <button
+                            onClick={() => setSelectedTagihan(tagihan.id)}
+                            className="text-orange-600 hover:text-orange-800 hover:bg-orange-50 px-3 py-1 rounded transition"
+                          >
+                            Bayar Ulang
+                          </button>
+                        ) : (
+                          <span className="text-gray-400">-</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -226,9 +304,17 @@ export default function Tagihan() {
         <div className="mt-8">
           <h2 className="text-2xl font-semibold text-gray-900 mb-4">Riwayat Pembayaran</h2>
           <PaymentHistory
-            pembayaran={pembayaranHistory}
+            pembayaran={Object.values(pembayaranMap)}
             onProofUploaded={() => {
-              pembayaranService.getMyPembayaran().then(setPembayaranHistory);
+              pembayaranService.getMyPembayaran().then((data) => {
+                const map: { [tagihanId: number]: Pembayaran } = {};
+                (data || []).forEach((p) => {
+                  if (!map[p.tagihanId]) {
+                    map[p.tagihanId] = p;
+                  }
+                });
+                setPembayaranMap(map);
+              });
             }}
           />
         </div>

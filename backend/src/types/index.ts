@@ -51,9 +51,14 @@ export interface Pembayaran {
   tagihanId: number;
   jumlah: number;
   metode: 'TRANSFER_BANK' | 'E_WALLET' | 'QRIS' | 'TUNAI';
-  status: 'PENDING' | 'SUKSES' | 'GAGAL';
-  tanggalBayar?: Date;
+  status: 'PENDING' | 'MENUNGGU_VERIFIKASI' | 'SUKSES' | 'GAGAL';
+  buktiTransfer?: string | null;
+  catatanAdmin?: string | null;
+  tanggalBayar?: Date | null;
+  approvedBy?: number | null;
+  approvedAt?: Date | null;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 // Booking types

@@ -95,7 +95,7 @@ export class PembayaranController {
       const { id } = req.params;
       const { status } = req.body;
 
-      if (!status || !['PENDING', 'SUKSES', 'GAGAL'].includes(status)) {
+      if (!status || !['PENDING', 'MENUNGGU_VERIFIKASI', 'SUKSES', 'GAGAL'].includes(status)) {
         sendError(res, 400, 'Status tidak valid');
         return;
       }
@@ -215,6 +215,24 @@ export class PembayaranController {
       });
     } catch (error) {
       console.error('Webhook error:', error);
+      next(error);
+    }
+  }
+
+  async getPembayaranPendingVerifikasi(req: Request, res: Response, next: NextFunction) {
+    try {
+      const pembayaran = await pembayaranService.getPembayaranPendingVerifikasi();
+      sendSuccess(res, 200, 'Data pembayaran pending berhasil diambil', pembayaran);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getPembayaranVerified(req: Request, res: Response, next: NextFunction) {
+    try {
+      const pembayaran = await pembayaranService.getPembayaranVerified();
+      sendSuccess(res, 200, 'Data pembayaran terverifikasi berhasil diambil', pembayaran);
+    } catch (error) {
       next(error);
     }
   }

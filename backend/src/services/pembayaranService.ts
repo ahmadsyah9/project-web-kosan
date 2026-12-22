@@ -68,12 +68,66 @@ export class PembayaranService {
         jumlah: data.jumlah,
         metode: data.metode,
         status: 'PENDING',
+        // Wajib diisi jika kolom updatedAt tidak punya default
+        updatedAt: new Date(),
       });
 
       return pembayaran;
     } catch (error) {
       if (error instanceof AppError) throw error;
+      console.error('Gagal membuat pembayaran:', error);
       throw new AppError(500, 'Gagal membuat pembayaran');
+    }
+  }
+
+  // UPDATE status pembayaran (dipakai create, admin, dan webhook Midtrans)
+  async updatePembayaranStatus(id: number, status: string): Promise<Pembayaran> {
+    try {
+      const pembayaran = (await this.getPembayaranById(id))!;
+
+      // Pembayaran yang sudah sukses tidak boleh berubah lagi
+      if (pembayaran.status === 'SUKSES') return pembayaran;
+
+      await db.orm.public.Pembayaran.where({ id }).update({
+        status: status as 'PENDING' | 'MENUNGGU_VERIFIKASI' | 'SUKSES' | 'GAGAL',
+        updatedAt: new Date(),
+        ...(status === 'SUKSES' ? { tanggalBayar: new Date() } : {}),
+      });
+
+      if (status === 'SUKSES') {
+        await db.orm.public.Tagihan.where({ id: pembayaran.tagihanId }).update({
+          status: 'LUNAS',
+        });
+      }
+
+      return (await this.getPembayaranById(id))!;
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      console.error('Gagal update status pembayaran:', error);
+      throw new AppError(500, 'Gagal mengupdate status pembayaran');
+    }
+  }
+
+  // GET pembayaran pending verification (dengan bukti transfer)
+  async getPembayaranPendingVerifikasi(): Promise<Pembayaran[]> {
+    try {
+      const pembayaran = await db.orm.public.Pembayaran.all();
+      const allPembayaran = Array.isArray(pembayaran) ? pembayaran : [pembayaran];
+      // Filter: status MENUNGGU_VERIFIKASI (ada bukti transfer, menunggu admin review)
+      return allPembayaran.filter((p) => p.status === 'MENUNGGU_VERIFIKASI' || (p.status === 'PENDING' && p.buktiTransfer));
+    } catch (error) {
+      throw new AppError(500, 'Gagal mengambil data pembayaran pending');
+    }
+  }
+
+  // GET pembayaran yang sudah verified (SUKSES)
+  async getPembayaranVerified(): Promise<Pembayaran[]> {
+    try {
+      const pembayaran = await db.orm.public.Pembayaran.all();
+      const allPembayaran = Array.isArray(pembayaran) ? pembayaran : [pembayaran];
+      return allPembayaran.filter((p) => p.status === 'SUKSES');
+    } catch (error) {
+      throw new AppError(500, 'Gagal mengambil data pembayaran terverifikasi');
     }
   }
 
@@ -90,9 +144,11 @@ export class PembayaranService {
         throw new AppError(404, 'Pembayaran tidak ditemukan');
       }
 
-      // Update dengan bukti transfer
+      // Update dengan bukti transfer dan ubah status menjadi MENUNGGU_VERIFIKASI
       await db.orm.public.Pembayaran.where({ id }).update({
         buktiTransfer,
+        status: 'MENUNGGU_VERIFIKASI',
+        updatedAt: new Date(),
       });
 
       const updatedArray = await (db.orm.public.Pembayaran.where({ id }) as any).all();
@@ -124,6 +180,7 @@ export class PembayaranService {
         approvedBy: adminId,
         approvedAt: new Date(),
         catatanAdmin,
+        updatedAt: new Date(),
       });
 
       // Update tagihan to LUNAS
@@ -159,6 +216,7 @@ export class PembayaranService {
         approvedBy: adminId,
         approvedAt: new Date(),
         catatanAdmin,
+        updatedAt: new Date(),
       });
 
       const updatedArray = await (db.orm.public.Pembayaran.where({ id }) as any).all();
