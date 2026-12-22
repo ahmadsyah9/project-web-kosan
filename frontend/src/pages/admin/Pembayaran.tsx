@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Search } from "lucide-react";
-import api from "../../lib/api";
+import { pembayaranService } from "../../services/tagihanService";
 import PageHeader from "./components/PageHeader";
 
 interface Pembayaran {
@@ -10,6 +10,7 @@ interface Pembayaran {
   metode: string;
   status: string;
   tanggalBayar?: string;
+  createdAt: string;
 }
 
 export default function Pembayaran() {
@@ -20,12 +21,11 @@ export default function Pembayaran() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // TODO: Implement pembayaran endpoint di backend
-        // const response = await api.get("/pembayaran");
-        // setPembayaran(response.data.data || []);
-        setPembayaran([]);
+        const response = await pembayaranService.getMyPembayaran();
+        setPembayaran(Array.isArray(response) ? response : []);
       } catch (err) {
         console.error("Error fetching pembayaran:", err);
+        setPembayaran([]);
       } finally {
         setLoading(false);
       }
