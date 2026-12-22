@@ -33,7 +33,6 @@ import NotifikasiACC from "./pages/user/NotifikasiACC";
 
 import authService from "./services/authServices";
 import bookingService from "./services/bookingService";
-import { storageSync } from "./services/storageSync";
 import type { AppUser } from "./types/auth";
 
 export default function App() {
@@ -42,44 +41,12 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [notificationCount, setNotificationCount] = useState(0);
 
-  // Initialize storage sync for multi-tab support
-  useEffect(() => {
-    storageSync.init();
-  }, []);
-
   // Load user dari localStorage
   useEffect(() => {
     const currentUser = authService.getUser();
     if (currentUser) setUser(currentUser);
     setLoading(false);
   }, []);
-
-  // Listen untuk perubahan di tab lain (logout/login)
-  useEffect(() => {
-    const unsubscribeUser = storageSync.subscribe('user', (userData) => {
-      if (userData === null) {
-        // Tab lain logout
-        setUser(null);
-        navigate('/', { replace: true });
-      } else {
-        // Tab lain login dengan user/role berbeda
-        setUser(userData);
-      }
-    });
-
-    const unsubscribeToken = storageSync.subscribe('token', (token) => {
-      if (token === null) {
-        // Tab lain logout
-        setUser(null);
-        navigate('/', { replace: true });
-      }
-    });
-
-    return () => {
-      unsubscribeUser();
-      unsubscribeToken();
-    };
-  }, [navigate]);
 
   // Fetch notification count untuk admin dengan polling
   useEffect(() => {
@@ -107,8 +74,6 @@ export default function App() {
     const isAdmin = loggedInUser.role === "ADMIN" || loggedInUser.role === "admin";
 
     setUser(loggedInUser);
-    // Notify other tabs about login via storage event
-    storageSync.setAuth('user', loggedInUser);
     navigate(isAdmin ? "/admin" : "/dashboard", { replace: true });
   }
 
@@ -120,9 +85,6 @@ export default function App() {
   function handleLogout() {
     authService.logout();
     setUser(null);
-    // Notify other tabs about logout
-    storageSync.removeAuth('user');
-    storageSync.removeAuth('token');
     navigate("/", { replace: true });
   }
 
