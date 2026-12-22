@@ -7,6 +7,11 @@ const router = Router();
 // GET all pembayaran (admin)
 router.get('/', (req, res, next) => pembayaranController.getAllPembayaran(req, res, next));
 
+// DEBUG: Lihat semua pembayaran
+router.get('/debug/all', (req, res, next) =>
+  pembayaranController.debugAllPembayaran(req, res, next)
+);
+
 // GET pembayaran pending verifikasi (admin)
 router.get('/pending-verifikasi', authMiddleware, (req, res, next) =>
   pembayaranController.getPembayaranPendingVerifikasi(req, res, next)

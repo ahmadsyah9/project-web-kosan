@@ -36,7 +36,8 @@ app.use(
     },
   })
 );
-app.use(express.json());
+// Limit dinaikkan untuk upload bukti transfer (gambar base64)
+app.use(express.json({ limit: "15mb" }));
 
 // Health check routes
 app.get("/api/health", (_req, res) => {

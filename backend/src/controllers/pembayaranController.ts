@@ -236,6 +236,35 @@ export class PembayaranController {
       next(error);
     }
   }
+
+  // DEBUG: Lihat semua pembayaran dengan status
+  async debugAllPembayaran(req: Request, res: Response, next: NextFunction) {
+    try {
+      const allPembayaran = await pembayaranService.getAllPembayaran();
+      const stats = {
+        totalPembayaran: allPembayaran.length,
+        byStatus: {
+          PENDING: allPembayaran.filter(p => p.status === 'PENDING').length,
+          MENUNGGU_VERIFIKASI: allPembayaran.filter(p => p.status === 'MENUNGGU_VERIFIKASI').length,
+          SUKSES: allPembayaran.filter(p => p.status === 'SUKSES').length,
+          GAGAL: allPembayaran.filter(p => p.status === 'GAGAL').length,
+        },
+        withBukti: allPembayaran.filter(p => p.buktiTransfer).length,
+        pendingVerifikasiFilter: allPembayaran.filter((p) => p.status === 'MENUNGGU_VERIFIKASI' || (p.status === 'PENDING' && p.buktiTransfer)).length,
+      };
+      sendSuccess(res, 200, 'Debug info pembayaran', {
+        stats,
+        pembayaran: allPembayaran.map(p => ({
+          id: p.id,
+          status: p.status,
+          hasBukti: !!p.buktiTransfer,
+          createdAt: p.createdAt,
+        }))
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const pembayaranController = new PembayaranController();

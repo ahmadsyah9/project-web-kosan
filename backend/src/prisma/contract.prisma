@@ -22,6 +22,7 @@ enum StatusTagihan {
 
 enum StatusPembayaran {
   PENDING
+  MENUNGGU_VERIFIKASI
   SUKSES
   GAGAL
 }

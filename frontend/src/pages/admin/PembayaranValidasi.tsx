@@ -1,6 +1,20 @@
 import { useState, useEffect } from "react";
 import { CheckCircle, XCircle, Clock, Eye, Download } from "lucide-react";
 import PageHeader from "./components/PageHeader";
+import api from "../../lib/api";
+
+function getErrorMessage(error: unknown): string {
+  if (typeof error === "object" && error !== null) {
+    const anyErr = error as any;
+    return (
+      anyErr?.response?.data?.message ||
+      anyErr?.response?.data?.error ||
+      anyErr?.message ||
+      "Terjadi error"
+    );
+  }
+  return "Terjadi error";
+}
 
 interface Pembayaran {
   id: number;
@@ -30,9 +44,8 @@ export default function PembayaranValidasi() {
     const fetchData = async () => {
       try {
         // Fetch dari endpoint yang sudah filter di backend
-        const response = await fetch("/api/v1/pembayaran/pending-verifikasi");
-        const result = await response.json();
-        setPembayaran(result.data || []);
+        const response = await api.get("/pembayaran/pending-verifikasi");
+        setPembayaran(response.data?.data || []);
       } catch (err) {
         console.error("Error fetching pembayaran:", err);
         setPembayaran([]);
@@ -51,28 +64,13 @@ export default function PembayaranValidasi() {
 
     setApproving(pembayaranId);
     try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(
-        `/api/v1/pembayaran/${pembayaranId}/approve`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({}),
-        }
-      );
+      await api.put(`/pembayaran/${pembayaranId}/approve`, {});
 
-      if (response.ok) {
-        alert("Pembayaran berhasil di-setujui!");
-        setPembayaran((prev) => prev.filter((p) => p.id !== pembayaranId));
-        setSelectedId(null);
-      } else {
-        alert("Gagal menyetujui pembayaran");
-      }
+      alert("Pembayaran berhasil di-setujui!");
+      setPembayaran((prev) => prev.filter((p) => p.id !== pembayaranId));
+      setSelectedId(null);
     } catch (error) {
-      alert("Error: " + (error instanceof Error ? error.message : "Terjadi error"));
+      alert("Gagal menyetujui pembayaran: " + getErrorMessage(error));
     } finally {
       setApproving(null);
     }
@@ -88,29 +86,16 @@ export default function PembayaranValidasi() {
 
     setApproving(pembayaranId);
     try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(
-        `/api/v1/pembayaran/${pembayaranId}/reject`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ catatanAdmin: rejectReason }),
-        }
-      );
+      await api.put(`/pembayaran/${pembayaranId}/reject`, {
+        catatanAdmin: rejectReason,
+      });
 
-      if (response.ok) {
-        alert("Pembayaran berhasil ditolak!");
-        setPembayaran((prev) => prev.filter((p) => p.id !== pembayaranId));
-        setRejectReason("");
-        setSelectedId(null);
-      } else {
-        alert("Gagal menolak pembayaran");
-      }
+      alert("Pembayaran berhasil ditolak!");
+      setPembayaran((prev) => prev.filter((p) => p.id !== pembayaranId));
+      setRejectReason("");
+      setSelectedId(null);
     } catch (error) {
-      alert("Error: " + (error instanceof Error ? error.message : "Terjadi error"));
+      alert("Gagal menolak pembayaran: " + getErrorMessage(error));
     } finally {
       setApproving(null);
     }

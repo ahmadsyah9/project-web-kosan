@@ -15,7 +15,9 @@ interface Pembayaran {
   tagihanId: number;
   jumlah: number;
   metode: 'TRANSFER_BANK' | 'E_WALLET' | 'QRIS' | 'TUNAI';
-  status: 'PENDING' | 'SUKSES' | 'GAGAL';
+  status: 'PENDING' | 'MENUNGGU_VERIFIKASI' | 'SUKSES' | 'GAGAL';
+  buktiTransfer?: string | null;
+  catatanAdmin?: string | null;
   tanggalBayar?: string;
   createdAt: string;
 }

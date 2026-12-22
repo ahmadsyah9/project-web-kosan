@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Search, FileText } from "lucide-react";
 import PageHeader from "./components/PageHeader";
+import api from "../../lib/api";
 
 interface Pembayaran {
   id: number;
@@ -26,8 +27,8 @@ export default function Pembayaran() {
     const fetchData = async () => {
       try {
         // Admin ambil semua pembayaran
-        const response = await fetch("/api/v1/pembayaran");
-        const result = await response.json();
+        const response = await api.get("/pembayaran");
+        const result = response.data;
         const all = Array.isArray(result.data) ? result.data : [];
         // Sort by date descending
         setPembayaran(all.sort((a: Pembayaran, b: Pembayaran) =>
