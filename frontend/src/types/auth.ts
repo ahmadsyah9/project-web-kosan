@@ -35,3 +35,29 @@ export function isAdminUser(user: AppUser | null): boolean {
   if (!user) return false;
   return user.role === "ADMIN" || user.role === "admin";
 }
+
+/**
+ * Ambil nama tampilan dari AppUser (mendukung User.nama maupun Account.name)
+ */
+export function getUserDisplayName(
+  user: AppUser | null | undefined,
+  fallback = "Pengguna",
+): string {
+  if (!user) return fallback;
+  if ("nama" in user && user.nama) return user.nama;
+  if ("name" in user && user.name) return user.name;
+  if ("username" in user && user.username) return user.username;
+  return fallback;
+}
+
+/**
+ * Ambil email dari AppUser (Account tidak punya email, jadi pakai username/id)
+ */
+export function getUserEmail(
+  user: AppUser | null | undefined,
+): string {
+  if (!user) return "";
+  if ("email" in user && user.email) return user.email;
+  if ("username" in user && user.username) return user.username;
+  return String(user.id ?? "");
+}
