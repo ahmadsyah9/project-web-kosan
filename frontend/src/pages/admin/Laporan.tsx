@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { Search } from "lucide-react";
+import { Search, AlertCircle, TrendingUp, TrendingDown, Zap } from "lucide-react";
 import api from "../../lib/api";
 import PageHeader from "./components/PageHeader";
+import { Card, Input } from "../../components/UI";
 
 interface LaporanMasalah {
   id: number;
@@ -13,10 +14,21 @@ interface LaporanMasalah {
   createdAt?: string;
 }
 
+const colors = {
+  pink_primary: "#E88BA8",
+  pink_soft: "#F8C8D8",
+  pink_light: "#FFF1F5",
+  pink_accent: "#D96B91",
+  text_primary: "#29232A",
+  text_secondary: "#77717A",
+  border_soft: "#F2DCE5",
+};
+
 export default function Laporan() {
   const [laporan, setLaporan] = useState<LaporanMasalah[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [filterPrioritas, setFilterPrioritas] = useState<"ALL" | "TINGGI" | "SEDANG" | "RENDAH">("ALL");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -33,18 +45,13 @@ export default function Laporan() {
     };
 
     fetchData();
+    const interval = setInterval(fetchData, 20000);
+    return () => clearInterval(interval);
   }, []);
-
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-        <p className="text-center text-gray-600">Memuat...</p>
-      </main>
-    );
-  }
 
   const rows = laporan
     .filter((item) => item.judul.toLowerCase().includes(query.toLowerCase()))
+    .filter((item) => filterPrioritas === "ALL" || item.prioritas === filterPrioritas)
     .map((item, index) => ({
       no: String(index + 1).padStart(2, "0"),
       judul: item.judul,
@@ -54,100 +61,184 @@ export default function Laporan() {
       tanggal: item.createdAt ? new Date(item.createdAt).toLocaleDateString("id-ID") : "-",
     }));
 
+  const stats = {
+    total: laporan.length,
+    tinggi: laporan.filter(l => l.prioritas === "TINGGI").length,
+    sedang: laporan.filter(l => l.prioritas === "SEDANG").length,
+    rendah: laporan.filter(l => l.prioritas === "RENDAH").length,
+  };
+
+  if (loading) {
+    return (
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+        <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
       <div className="max-w-7xl mx-auto">
         <PageHeader
           title="Laporan Masalah"
           subtitle="Kelola laporan masalah dari penyewa."
         />
 
-        <div className="mb-5 flex flex-col md:flex-row md:items-center gap-3">
-          <div className="relative flex-1">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-            <input
-              type="text"
+        {/* Stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <Card variant="elevated" padding="md">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium" style={{ color: colors.text_secondary }}>Total Laporan</span>
+              <AlertCircle size={18} style={{ color: colors.pink_primary }} />
+            </div>
+            <p className="text-2xl font-semibold" style={{ color: colors.text_primary }}>{stats.total}</p>
+            <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>Semua laporan masalah</p>
+          </Card>
+          <Card variant="elevated" padding="md">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium" style={{ color: colors.text_secondary }}>Prioritas Tinggi</span>
+              <TrendingUp size={18} style={{ color: "#dc2626" }} />
+            </div>
+            <p className="text-2xl font-semibold" style={{ color: "#991b1b" }}>{stats.tinggi}</p>
+            <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>Butuh segera ditangani</p>
+          </Card>
+          <Card variant="elevated" padding="md">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium" style={{ color: colors.text_secondary }}>Prioritas Sedang</span>
+              <Zap size={18} style={{ color: "#d97706" }} />
+            </div>
+            <p className="text-2xl font-semibold" style={{ color: "#b45309" }}>{stats.sedang}</p>
+            <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>Dalam antrian penanganan</p>
+          </Card>
+          <Card variant="elevated" padding="md">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium" style={{ color: colors.text_secondary }}>Prioritas Rendah</span>
+              <TrendingDown size={18} style={{ color: "#10b981" }} />
+            </div>
+            <p className="text-2xl font-semibold" style={{ color: "#059669" }}>{stats.rendah}</p>
+            <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>Dapat ditangani kemudian</p>
+          </Card>
+        </div>
+
+        {/* Filter & Search */}
+        <div className="mb-5 flex flex-col md:flex-row gap-3">
+          <div className="flex-1">
+            <Input
               placeholder="Cari laporan..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+              icon={<Search size={16} />}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              fullWidth
             />
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            {(["ALL", "TINGGI", "SEDANG", "RENDAH"] as const).map((f) => {
+              const active = filterPrioritas === f;
+              return (
+                <button
+                  key={f}
+                  onClick={() => setFilterPrioritas(f)}
+                  className="px-3 py-2 rounded-full font-semibold text-xs transition whitespace-nowrap"
+                  style={{
+                    backgroundColor: active ? colors.pink_primary : "white",
+                    color: active ? "white" : colors.text_primary,
+                    border: `2px solid ${active ? colors.pink_primary : colors.border_soft}`,
+                  }}
+                >
+                  {f === "ALL" ? "Semua" : f}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  No
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Judul
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Kategori
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Prioritas
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Tanggal
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Status
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {rows.length > 0 ? (
-                rows.map((row, index) => (
-                  <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {row.no}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {row.judul}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      {row.kategori}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <span
-                        className={`px-2 py-1 rounded text-xs font-medium ${
-                          row.prioritas === "TINGGI"
-                            ? "bg-red-100 text-red-800"
-                            : row.prioritas === "SEDANG"
-                            ? "bg-yellow-100 text-yellow-800"
-                            : "bg-green-100 text-green-800"
-                        }`}
-                      >
-                        {row.prioritas}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      {row.tanggal}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <span className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                        {row.status}
+        {/* Table */}
+        <Card variant="elevated" padding="none" className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead
+                style={{
+                  backgroundColor: colors.pink_light,
+                  borderBottom: `2px solid ${colors.border_soft}`,
+                }}
+              >
+                <tr>
+                  {["No", "Judul", "Kategori", "Prioritas", "Tanggal", "Status"].map((head) => (
+                    <th
+                      key={head}
+                      className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider"
+                      style={{ color: colors.text_secondary }}
+                    >
+                      {head}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length > 0 ? (
+                  rows.map((row, idx) => (
+                    <tr
+                      key={idx}
+                      style={{
+                        borderBottom: idx < rows.length - 1 ? `1px solid ${colors.border_soft}` : undefined,
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_light)}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                    >
+                      <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
+                        {row.no}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium" style={{ color: colors.text_primary }}>
+                        {row.judul}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
+                        {row.kategori}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        <span
+                          className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold"
+                          style={{
+                            backgroundColor:
+                              row.prioritas === "TINGGI" ? "#FEE2E2" :
+                              row.prioritas === "SEDANG" ? "#FEF3C7" : "#D1FAE5",
+                            color:
+                              row.prioritas === "TINGGI" ? "#991b1b" :
+                              row.prioritas === "SEDANG" ? "#92400E" : "#065F46",
+                          }}
+                        >
+                          {row.prioritas}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
+                        {row.tanggal}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        <span
+                          className="inline-block px-3 py-1.5 rounded-full text-xs font-semibold"
+                          style={{
+                            backgroundColor: colors.pink_soft,
+                            color: colors.text_primary,
+                          }}
+                        >
+                          {row.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={6} className="px-6 py-10 text-center">
+                      <AlertCircle size={36} className="mx-auto mb-2" style={{ color: colors.pink_primary }} />
+                      <span className="text-sm" style={{ color: colors.text_secondary }}>
+                        Belum ada laporan
                       </span>
                     </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
-                    Belum ada laporan
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       </div>
     </main>
   );

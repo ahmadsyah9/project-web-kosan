@@ -2,10 +2,17 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, CheckCircle } from "lucide-react";
 import api from "../../lib/api";
+import { Card, Button, Input } from "../../components/UI";
 
-interface EditProfileProps {
-  accountId: string | number;
-}
+const colors = {
+  pink_primary: "#E88BA8",
+  pink_soft: "#F8C8D8",
+  pink_light: "#FFF1F5",
+  pink_accent: "#D96B91",
+  text_primary: "#29232A",
+  text_secondary: "#77717A",
+  border_soft: "#F2DCE5",
+};
 
 interface UserProfile {
   id: number;
@@ -17,7 +24,7 @@ interface UserProfile {
   status: string;
 }
 
-export default function EditProfile({ accountId }: EditProfileProps) {
+export default function EditProfile() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,148 +93,179 @@ export default function EditProfile({ accountId }: EditProfileProps) {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 flex items-center justify-center">
-        <p className="text-gray-600">Memuat...</p>
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+        <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
       </main>
     );
   }
 
   if (success) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 flex items-center justify-center">
-        <div className="text-center max-w-sm">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
+      <main className="min-h-screen p-4 flex items-center justify-center" style={{ backgroundColor: colors.pink_light }}>
+        <Card variant="elevated" padding="lg" className="text-center max-w-sm">
+          <div
+            className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4"
+            style={{ backgroundColor: "#D1FAE5" }}
+          >
             <CheckCircle className="text-green-600" size={32} />
           </div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Data diri berhasil disimpan!</h2>
-          <p className="text-gray-600 text-sm">Mengalihkan ke profil...</p>
-        </div>
+          <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary }}>
+            Data diri berhasil disimpan!
+          </h2>
+          <p style={{ color: colors.text_secondary }} className="text-sm">
+            Mengalihkan ke profil...
+          </p>
+        </Card>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6">
+    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <Link to="/profil" className="inline-flex items-center gap-2 text-red-700 hover:text-red-800 mb-4 font-medium text-sm">
+          <Link
+            to="/profil"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold mb-4 rounded-lg px-2 py-1 transition"
+            style={{ color: colors.pink_accent }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_soft)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+          >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Lengkapi Data Diri</h1>
-          <p className="text-gray-600 mt-2">Isi informasi di bawah untuk melanjutkan ke pemesanan kamar</p>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+            Lengkapi Data Diri
+          </h1>
+          <p className="text-sm" style={{ color: colors.text_secondary }}>
+            Isi informasi di bawah untuk melanjutkan ke pemesanan kamar
+          </p>
         </div>
 
-        {/* Profile Info */}
+        {/* Profile Info Card */}
         {profile && (
-          <div className="bg-white rounded-lg p-6 mb-6 border border-rose-100">
+          <Card
+            variant="outlined"
+            padding="md"
+            className="mb-6"
+            style={{ borderColor: colors.border_soft }}
+          >
             <div className="space-y-3">
               <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Nama</p>
-                <p className="font-semibold text-gray-900">{profile.nama}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                  Nama
+                </p>
+                <p className="font-semibold mt-1" style={{ color: colors.text_primary }}>
+                  {profile.nama}
+                </p>
               </div>
-              <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Email</p>
-                <p className="font-semibold text-gray-900">{profile.email}</p>
+              <div style={{ borderTop: `2px solid ${colors.border_soft}` }} className="pt-3">
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                  Email
+                </p>
+                <p className="font-semibold mt-1" style={{ color: colors.text_primary }}>
+                  {profile.email}
+                </p>
               </div>
             </div>
-          </div>
+          </Card>
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg p-6 md:p-8 space-y-6">
-          {/* Nama */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
-              Nama <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
+        <Card variant="elevated" padding="lg">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Nama */}
+            <Input
+              label="Nama"
               name="nama"
               value={formData.nama}
               onChange={handleChange}
               placeholder="Nama lengkap Anda"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent"
               required
+              fullWidth
             />
-            <p className="text-xs text-gray-500 mt-1">Nama sesuai identitas</p>
-          </div>
 
-          {/* HP */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
-              Nomor HP <span className="text-red-500">*</span>
-            </label>
-            <input
+            {/* HP */}
+            <Input
+              label="Nomor HP"
               type="tel"
               name="noHp"
               value={formData.noHp}
               onChange={handleChange}
-              placeholder="08xx-xxxx-xxxx"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent"
+              placeholder="Contoh: 085123456789"
               required
+              fullWidth
             />
-            <p className="text-xs text-gray-500 mt-1">Contoh: 085123456789</p>
-          </div>
 
-          {/* KTP */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
-              Nomor KTP <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
+            {/* KTP */}
+            <Input
+              label="Nomor KTP"
               name="noKtp"
               value={formData.noKtp}
               onChange={handleChange}
               placeholder="Nomor identitas"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent"
               required
+              fullWidth
             />
-            <p className="text-xs text-gray-500 mt-1">Nomor dari kartu identitas Anda</p>
-          </div>
 
-          {/* Alamat */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
-              Alamat <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              name="alamat"
-              value={formData.alamat}
-              onChange={handleChange}
-              rows={4}
-              placeholder="Jalan, nomor, kota, provinsi"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent resize-none"
-              required
-            />
-            <p className="text-xs text-gray-500 mt-1">Alamat tinggal yang lengkap</p>
-          </div>
-
-          {/* Error */}
-          {error && (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm text-red-700">{error}</p>
+            {/* Alamat */}
+            <div>
+              <label className="block text-sm font-semibold mb-1.5" style={{ color: colors.text_primary }}>
+                Alamat <span style={{ color: "#ef4444" }}>*</span>
+              </label>
+              <textarea
+                name="alamat"
+                value={formData.alamat}
+                onChange={handleChange}
+                rows={4}
+                placeholder="Jalan, nomor, kota, provinsi"
+                className="w-full px-3 py-2 rounded-lg border-2 focus:outline-none resize-none text-sm"
+                style={{
+                  borderColor: colors.border_soft,
+                  backgroundColor: "white",
+                  color: colors.text_primary,
+                }}
+                required
+              />
             </div>
-          )}
 
-          {/* Buttons */}
-          <div className="flex gap-3 pt-4 border-t">
-            <Link
-              to="/profil"
-              className="px-6 py-2.5 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition"
-            >
-              Batal
-            </Link>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 px-6 py-2.5 bg-red-700 hover:bg-red-800 disabled:bg-gray-300 text-white rounded-lg font-medium transition"
-            >
-              {submitting ? "Menyimpan..." : "Simpan & Lanjutkan"}
-            </button>
-          </div>
-        </form>
+            {/* Error */}
+            {error && (
+              <div
+                className="p-3 rounded-lg text-sm"
+                style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA", color: "#b91c1c" }}
+              >
+                {error}
+              </div>
+            )}
+
+            {/* Buttons */}
+            <div className="flex gap-3 pt-2" style={{ borderTop: `2px solid ${colors.border_soft}` }}>
+              <Link
+                to="/profil"
+                className="flex-1 px-4 py-2.5 text-center rounded-lg text-sm font-semibold transition"
+                style={{
+                  backgroundColor: "white",
+                  color: colors.text_primary,
+                  border: `2px solid ${colors.border_soft}`,
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_light)}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "white")}
+              >
+                Batal
+              </Link>
+              <Button
+                variant="primary"
+                fullWidth
+                type="submit"
+                disabled={submitting}
+                loading={submitting}
+              >
+                Simpan & Lanjutkan
+              </Button>
+            </div>
+          </form>
+        </Card>
       </div>
     </main>
   );

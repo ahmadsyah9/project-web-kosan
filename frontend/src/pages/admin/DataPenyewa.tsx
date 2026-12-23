@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Plus, Search, Trash2 } from "lucide-react";
+import { Plus, Search, Trash2, Users } from "lucide-react";
 import api from "../../lib/api";
 import PageHeader from "./components/PageHeader";
 import Status from "./components/Status";
 import authService from "../../services/authServices";
+import { Card, Button, Input } from "../../components/UI";
 
 interface User {
   id: number;
@@ -25,6 +26,16 @@ interface Kamar {
   id: number;
   nomor: string;
 }
+
+const colors = {
+  pink_primary: "#E88BA8",
+  pink_soft: "#F8C8D8",
+  pink_light: "#FFF1F5",
+  pink_accent: "#D96B91",
+  text_primary: "#29232A",
+  text_secondary: "#77717A",
+  border_soft: "#F2DCE5",
+};
 
 export default function DataPenyewa() {
   const [users, setUsers] = useState<User[]>([]);
@@ -124,147 +135,166 @@ export default function DataPenyewa() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-        <p className="text-center text-gray-600">Memuat...</p>
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+        <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
       </main>
     );
   }
 
   if (error) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
         <div className="max-w-7xl mx-auto">
-          <p className="text-center text-red-600 bg-red-50 p-4 rounded-lg">{error}</p>
+          <Card variant="elevated" padding="lg" className="text-center">
+            <p className="text-red-600 bg-red-50 p-4 rounded-lg">{error}</p>
+          </Card>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
       <div className="max-w-7xl mx-auto">
         <PageHeader
           title="Data penyewa"
           subtitle="Kelola identitas dan kamar yang ditempati."
         >
-          <button className="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors self-start md:self-auto">
+          <Button variant="primary" size="sm" className="self-start md:self-auto">
             <Plus size={16} /> Tambah penyewa
-          </button>
+          </Button>
         </PageHeader>
 
         <div className="mb-5 flex flex-col md:flex-row md:items-center gap-3">
-          <div className="relative flex-1">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-            <input
-              type="text"
+          <div className="flex-1">
+            <Input
               placeholder="Cari penyewa..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+              icon={<Search size={16} />}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              fullWidth
             />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  No
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Nama
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  HP
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  KTP
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Kamar
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Aksi
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {rows.length > 0 ? (
-                rows.map((row) => (
-                  <tr key={row.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {row.no}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {row.name}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      {row.phone}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      {row.ktp}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {row.room}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <Status status={row.status} />
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <button
-                        onClick={() => setShowDeleteDialog(row.id)}
-                        disabled={deleting === row.id}
-                        className="text-red-600 hover:text-red-800 hover:bg-red-50 p-2 rounded transition disabled:opacity-50"
-                        title="Hapus penyewa"
-                      >
-                        <Trash2 size={16} />
-                      </button>
+        <Card variant="elevated" padding="none" className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead
+                style={{
+                  backgroundColor: colors.pink_light,
+                  borderBottom: `2px solid ${colors.border_soft}`,
+                }}
+              >
+                <tr>
+                  {["No", "Nama", "HP", "KTP", "Kamar", "Status", "Aksi"].map((head) => (
+                    <th
+                      key={head}
+                      className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider"
+                      style={{ color: colors.text_secondary }}
+                    >
+                      {head}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length > 0 ? (
+                  rows.map((row, idx) => (
+                    <tr
+                      key={row.id}
+                      style={{
+                        borderBottom:
+                          idx < rows.length - 1 ? `1px solid ${colors.border_soft}` : undefined,
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_light)}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                    >
+                      <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
+                        {row.no}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium" style={{ color: colors.text_primary }}>
+                        {row.name}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
+                        {row.phone}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
+                        {row.ktp}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium" style={{ color: colors.text_primary }}>
+                        {row.room}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        <Status status={row.status} />
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        <button
+                          onClick={() => setShowDeleteDialog(row.id)}
+                          disabled={deleting === row.id}
+                          className="p-2 rounded-lg transition disabled:opacity-50"
+                          style={{ color: "#dc2626" }}
+                          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#FEE2E2")}
+                          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                          title="Hapus penyewa"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={7} className="px-6 py-10 text-center">
+                      <Users size={36} className="mx-auto mb-2" style={{ color: colors.pink_primary }} />
+                      <span className="text-sm" style={{ color: colors.text_secondary }}>
+                        Belum ada penyewa
+                      </span>
                     </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
-                    Belum ada penyewa
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       </div>
 
       {/* Delete Confirmation Dialog */}
       {showDeleteDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-lg max-w-sm w-full p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Hapus Penyewa?</h3>
-            <p className="text-gray-600 mb-6">
-              Penyewa dan semua data terkait (booking, sewa, tagihan) akan dihapus. Tindakan ini tidak bisa dibatalkan.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowDeleteDialog(null)}
-                disabled={deleting !== null}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium disabled:opacity-50"
-              >
-                Batal
-              </button>
-              <button
-                onClick={() => handleDeleteUser(showDeleteDialog)}
-                disabled={deleting !== null}
-                className="flex-1 px-4 py-2 bg-red-700 hover:bg-red-800 text-white rounded-lg font-medium disabled:opacity-50"
-              >
-                {deleting === showDeleteDialog ? "Menghapus..." : "Hapus"}
-              </button>
-            </div>
+        <div
+          className="fixed inset-0 flex items-center justify-center p-4 z-50"
+          style={{ backgroundColor: "rgba(41, 35, 42, 0.5)" }}
+          onClick={() => deleting === null && setShowDeleteDialog(null)}
+        >
+          <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+            <Card variant="elevated" padding="lg">
+              <h3 className="text-lg font-semibold mb-2" style={{ color: colors.text_primary }}>
+                Hapus Penyewa?
+              </h3>
+              <p className="text-sm mb-6" style={{ color: colors.text_secondary }}>
+                Penyewa dan semua data terkait (booking, sewa, tagihan) akan dihapus. Tindakan ini tidak bisa dibatalkan.
+              </p>
+              <div className="flex gap-3">
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  onClick={() => setShowDeleteDialog(null)}
+                  disabled={deleting !== null}
+                >
+                  Batal
+                </Button>
+                <Button
+                  variant="primary"
+                  fullWidth
+                  onClick={() => handleDeleteUser(showDeleteDialog)}
+                  disabled={deleting !== null}
+                  loading={deleting === showDeleteDialog}
+                  className="!bg-red-600 hover:!bg-red-700"
+                >
+                  {deleting === showDeleteDialog ? "Menghapus..." : "Hapus"}
+                </Button>
+              </div>
+            </Card>
           </div>
         </div>
       )}

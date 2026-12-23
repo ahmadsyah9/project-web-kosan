@@ -1,13 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, CheckCircle } from "lucide-react";
 import api from "../../lib/api";
+import { Card, Button, Input } from "../../components/UI";
 
-interface TambahKamarProps {
-  accountId?: string | number;
-}
+const colors = {
+  pink_primary: "#E88BA8",
+  pink_soft: "#F8C8D8",
+  pink_light: "#FFF1F5",
+  pink_accent: "#D96B91",
+  text_primary: "#29232A",
+  text_secondary: "#77717A",
+  border_soft: "#F2DCE5",
+};
 
-export default function TambahKamar({ accountId }: TambahKamarProps) {
+export default function TambahKamar() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -50,107 +57,131 @@ export default function TambahKamar({ accountId }: TambahKamarProps) {
 
   if (success) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 flex items-center justify-center">
-        <div className="text-center max-w-sm">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
+      <main className="min-h-screen p-4 flex items-center justify-center" style={{ backgroundColor: colors.pink_light }}>
+        <Card variant="elevated" padding="lg" className="text-center max-w-sm">
+          <div
+            className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4"
+            style={{ backgroundColor: "#D1FAE5" }}
+          >
             <CheckCircle className="text-green-600" size={32} />
           </div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Kamar berhasil ditambahkan!</h2>
-          <p className="text-gray-600 text-sm">Mengalihkan ke daftar kamar...</p>
-        </div>
+          <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary }}>
+            Kamar berhasil ditambahkan!
+          </h2>
+          <p style={{ color: colors.text_secondary }} className="text-sm">
+            Mengalihkan ke daftar kamar...
+          </p>
+        </Card>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6">
+    <main className="min-h-screen p-4 md:p-6" style={{ backgroundColor: colors.pink_light }}>
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <Link to="/admin/kamar" className="inline-flex items-center gap-2 text-red-700 hover:text-red-800 mb-4 font-medium text-sm">
+          <Link
+            to="/admin/kamar"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold mb-4 rounded-lg px-2 py-1 transition"
+            style={{ color: colors.pink_accent }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_soft)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+          >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Tambah Kamar Baru</h1>
-          <p className="text-gray-600 mt-2">Isi informasi kamar untuk menambahkan ke sistem</p>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+            Tambah Kamar Baru
+          </h1>
+          <p className="text-sm" style={{ color: colors.text_secondary }}>
+            Isi informasi kamar untuk menambahkan ke sistem
+          </p>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg p-6 md:p-8 space-y-6">
-          {/* Nomor Kamar */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
-              Nomor Kamar <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
+        <Card variant="elevated" padding="lg">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Nomor Kamar */}
+            <Input
+              label="Nomor Kamar"
               name="nomor"
               value={formData.nomor}
               onChange={handleChange}
               placeholder="Contoh: 101, A1, Kamar Utama"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent"
               required
+              fullWidth
             />
-            <p className="text-xs text-gray-500 mt-1">Identifier unik untuk kamar</p>
-          </div>
 
-          {/* Harga */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
-              Harga Sewa (Rp/bulan) <span className="text-red-500">*</span>
-            </label>
-            <input
+            {/* Harga */}
+            <Input
+              label="Harga Sewa (Rp/bulan)"
               type="number"
               name="harga"
               value={formData.harga}
               onChange={handleChange}
               placeholder="Contoh: 500000"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent"
               required
               min="0"
+              fullWidth
             />
-            <p className="text-xs text-gray-500 mt-1">Harga sewa per bulan</p>
-          </div>
 
-          {/* Fasilitas */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
-              Fasilitas <span className="text-gray-500 font-normal">(Opsional)</span>
-            </label>
-            <textarea
-              name="fasilitas"
-              value={formData.fasilitas}
-              onChange={handleChange}
-              rows={3}
-              placeholder="Contoh: AC, Kasur, Lemari, WiFi, Kamar mandi pribadi"
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent resize-none"
-            />
-            <p className="text-xs text-gray-500 mt-1">Daftar fasilitas yang tersedia di kamar ini</p>
-          </div>
-
-          {/* Error */}
-          {error && (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm text-red-700">{error}</p>
+            {/* Fasilitas */}
+            <div>
+              <label className="block text-sm font-semibold mb-1.5" style={{ color: colors.text_primary }}>
+                Fasilitas <span style={{ color: colors.text_secondary }}>(Opsional)</span>
+              </label>
+              <textarea
+                name="fasilitas"
+                value={formData.fasilitas}
+                onChange={handleChange}
+                rows={3}
+                placeholder="Contoh: AC, Kasur, Lemari, WiFi, Kamar mandi pribadi"
+                className="w-full px-3 py-2 rounded-lg border-2 focus:outline-none resize-none text-sm"
+                style={{
+                  borderColor: colors.border_soft,
+                  backgroundColor: "white",
+                  color: colors.text_primary,
+                }}
+              />
             </div>
-          )}
 
-          {/* Buttons */}
-          <div className="flex gap-3 pt-4 border-t">
-            <Link
-              to="/admin/kamar"
-              className="px-6 py-2.5 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition"
-            >
-              Batal
-            </Link>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex-1 px-6 py-2.5 bg-red-700 hover:bg-red-800 disabled:bg-gray-300 text-white rounded-lg font-medium transition"
-            >
-              {loading ? "Menyimpan..." : "Tambah Kamar"}
-            </button>
-          </div>
-        </form>
+            {/* Error */}
+            {error && (
+              <div
+                className="p-3 rounded-lg text-sm"
+                style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA", color: "#b91c1c" }}
+              >
+                {error}
+              </div>
+            )}
+
+            {/* Buttons */}
+            <div className="flex gap-3 pt-4" style={{ borderTop: `2px solid ${colors.border_soft}` }}>
+              <Link
+                to="/admin/kamar"
+                className="flex-1 px-4 py-2.5 text-center rounded-lg text-sm font-semibold transition"
+                style={{
+                  backgroundColor: "white",
+                  color: colors.text_primary,
+                  border: `2px solid ${colors.border_soft}`,
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_light)}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "white")}
+              >
+                Batal
+              </Link>
+              <Button
+                variant="primary"
+                fullWidth
+                type="submit"
+                disabled={loading}
+                loading={loading}
+              >
+                {loading ? "Menyimpan..." : "Tambah Kamar"}
+              </Button>
+            </div>
+          </form>
+        </Card>
       </div>
     </main>
   );

@@ -1,17 +1,24 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, AlertCircle, CheckCircle, Clock } from "lucide-react";
+import { ArrowLeft, AlertCircle, CheckCircle, Clock, User, Mail, Phone, MapPin } from "lucide-react";
 import api from "../../lib/api";
 import userService from "../../services/userService";
 import bookingService from "../../services/bookingService";
-import type { User, Booking } from "../../types/auth";
+import { Card, Button, Badge } from "../../components/UI";
+import type { User as UserType, Booking } from "../../types/auth";
 
-interface ProfilSayaProps {
-  accountId: string | number;
-}
+const colors = {
+  pink_primary: "#E88BA8",
+  pink_soft: "#F8C8D8",
+  pink_light: "#FFF1F5",
+  pink_accent: "#D96B91",
+  text_primary: "#29232A",
+  text_secondary: "#77717A",
+  border_soft: "#F2DCE5",
+};
 
-export default function ProfilSaya({ accountId }: ProfilSayaProps) {
-  const [profile, setProfile] = useState<User | null>(null);
+export default function ProfilSaya() {
+  const [profile, setProfile] = useState<UserType | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -39,172 +46,232 @@ export default function ProfilSaya({ accountId }: ProfilSayaProps) {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-        <p className="text-center text-gray-600">Memuat...</p>
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+        <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
       </main>
     );
   }
 
   if (!profile) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
         <p className="text-center text-red-600">Gagal memuat profil</p>
       </main>
     );
   }
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'PENDING_DATA':
-        return <span className="inline-flex items-center gap-2 px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium"><AlertCircle size={14} /> Data Belum Lengkap</span>;
-      case 'PROFILE_COMPLETE':
-        return <span className="inline-flex items-center gap-2 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium"><CheckCircle size={14} /> Siap Pesan Kamar</span>;
-      case 'ACTIVE_TENANT':
-        return <span className="inline-flex items-center gap-2 px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium"><CheckCircle size={14} /> Penyewa Aktif</span>;
-      default:
-        return <span className="text-gray-600">{status}</span>;
+  const renderStatusBadge = (status: string) => {
+    if (status === "PENDING_DATA") {
+      return <Badge variant="warning" size="md"><AlertCircle size={14} className="inline mr-1 -mt-0.5" />Data Belum Lengkap</Badge>;
     }
+    if (status === "PROFILE_COMPLETE") {
+      return <Badge variant="info" size="md"><CheckCircle size={14} className="inline mr-1 -mt-0.5" />Siap Pesan Kamar</Badge>;
+    }
+    if (status === "ACTIVE_TENANT") {
+      return <Badge variant="success" size="md"><CheckCircle size={14} className="inline mr-1 -mt-0.5" />Penyewa Aktif</Badge>;
+    }
+    return <Badge variant="default" size="md">{status}</Badge>;
   };
 
-  const getBookingStatusBadge = (status: string) => {
-    switch (status) {
-      case 'PENDING_APPROVAL':
-        return <span className="inline-flex items-center gap-2 px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs font-medium"><Clock size={12} /> Menunggu</span>;
-      case 'APPROVED':
-        return <span className="inline-flex items-center gap-2 px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-medium"><CheckCircle size={12} /> Disetujui</span>;
-      case 'REJECTED':
-        return <span className="inline-flex items-center gap-2 px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-medium"><AlertCircle size={12} /> Ditolak</span>;
-      default:
-        return <span className="text-gray-600 text-xs">{status}</span>;
+  const renderBookingStatusBadge = (status: string) => {
+    if (status === "PENDING_APPROVAL") {
+      return <Badge variant="warning" size="sm"><Clock size={12} className="inline mr-1 -mt-0.5" />Menunggu</Badge>;
     }
+    if (status === "APPROVED") {
+      return <Badge variant="success" size="sm"><CheckCircle size={12} className="inline mr-1 -mt-0.5" />Disetujui</Badge>;
+    }
+    if (status === "REJECTED") {
+      return <Badge variant="danger" size="sm"><AlertCircle size={12} className="inline mr-1 -mt-0.5" />Ditolak</Badge>;
+    }
+    return <Badge variant="default" size="sm">{status}</Badge>;
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
       <div className="max-w-2xl mx-auto">
-        <div className="mb-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-red-700 hover:text-red-800 mb-4">
+        {/* Header */}
+        <div className="mb-8">
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold mb-4 rounded-lg px-2 py-1 transition"
+            style={{ color: colors.pink_accent }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_soft)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+          >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl font-semibold text-gray-900">Profil Saya</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+            Profil Saya
+          </h1>
+          <p className="text-sm" style={{ color: colors.text_secondary }}>Lihat dan kelola informasi akun Anda</p>
         </div>
 
         {error && (
-          <div className="mb-6 flex items-start gap-3 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
-            <AlertCircle className="text-red-600 mt-0.5" size={20} />
+          <div
+            className="mb-6 flex items-start gap-3 rounded-xl px-4 py-3"
+            style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA" }}
+          >
+            <AlertCircle className="text-red-600 mt-0.5 flex-shrink-0" size={20} />
             <p className="text-sm text-red-700">{error}</p>
           </div>
         )}
 
         {/* Status Section */}
-        <div className="bg-white rounded-lg shadow p-6 mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Status Akun</h2>
-          <div className="flex items-center justify-between">
+        <Card variant="elevated" padding="lg" className="mb-6">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
-              <p className="text-sm text-gray-600 mb-2">Status Anda saat ini:</p>
-              {getStatusBadge(profile.status || 'PENDING_DATA')}
+              <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                Status Akun Anda
+              </p>
+              <div className="mt-2.5">
+                {renderStatusBadge(profile.status || "PENDING_DATA")}
+              </div>
             </div>
-            {profile.status === 'PENDING_DATA' && (
-              <Link
-                to="/profil/edit"
-                className="inline-block px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 text-sm"
-              >
-                Lengkapi Data
+            {profile.status === "PENDING_DATA" && (
+              <Link to="/profil/edit">
+                <Button variant="primary" size="sm">
+                  Lengkapi Data
+                </Button>
               </Link>
             )}
-            {profile.status === 'PROFILE_COMPLETE' && (
-              <Link
-                to="/pesan-kamar"
-                className="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
-              >
-                Pesan Kamar
+            {profile.status === "PROFILE_COMPLETE" && (
+              <Link to="/pesan-kamar">
+                <Button variant="primary" size="sm">
+                  Pesan Kamar
+                </Button>
               </Link>
             )}
           </div>
-        </div>
+        </Card>
 
         {/* Profile Data Section */}
-        <div className="bg-white rounded-lg shadow p-6 mb-6">
+        <Card variant="elevated" padding="lg" className="mb-8">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-gray-900">Data Diri</h2>
-            <Link
-              to="/profil/edit"
-              className="text-red-700 hover:text-red-800 text-sm font-medium"
-            >
+            <h2 className="text-lg font-semibold" style={{ color: colors.text_primary }}>
+              Data Diri
+            </h2>
+            <Link to="/profil/edit" className="text-xs font-semibold transition" style={{ color: colors.pink_accent }} onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")} onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}>
               Edit
             </Link>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             {/* Nama */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nama Lengkap
-              </label>
-              <p className="text-gray-900">{profile.nama}</p>
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-lg" style={{ backgroundColor: colors.pink_light }}>
+                <User size={16} style={{ color: colors.pink_primary }} />
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                  Nama Lengkap
+                </p>
+                <p className="text-sm font-semibold mt-1" style={{ color: colors.text_primary }}>
+                  {profile.nama}
+                </p>
+              </div>
             </div>
 
             {/* Email */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Email
-              </label>
-              <p className="text-gray-900">{profile.email}</p>
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-lg" style={{ backgroundColor: colors.pink_light }}>
+                <Mail size={16} style={{ color: colors.pink_primary }} />
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                  Email
+                </p>
+                <p className="text-sm font-semibold mt-1" style={{ color: colors.text_primary }}>
+                  {profile.email}
+                </p>
+              </div>
             </div>
 
             {/* HP */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nomor HP
-              </label>
-              <p className="text-gray-900">{profile.noHp || <span className="text-gray-400">Belum diisi</span>}</p>
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-lg" style={{ backgroundColor: colors.pink_light }}>
+                <Phone size={16} style={{ color: colors.pink_primary }} />
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                  Nomor HP
+                </p>
+                <p className="text-sm font-semibold mt-1" style={{ color: colors.text_primary }}>
+                  {profile.noHp || <span style={{ color: colors.text_secondary }}>Belum diisi</span>}
+                </p>
+              </div>
             </div>
 
             {/* KTP */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nomor KTP
-              </label>
-              <p className="text-gray-900">{profile.noKtp || <span className="text-gray-400">Belum diisi</span>}</p>
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-lg" style={{ backgroundColor: colors.pink_light }}>
+                <AlertCircle size={16} style={{ color: colors.pink_primary }} />
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                  Nomor KTP
+                </p>
+                <p className="text-sm font-semibold mt-1" style={{ color: colors.text_primary }}>
+                  {profile.noKtp || <span style={{ color: colors.text_secondary }}>Belum diisi</span>}
+                </p>
+              </div>
             </div>
 
             {/* Alamat */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Alamat
-              </label>
-              <p className="text-gray-900">{profile.alamat || <span className="text-gray-400">Belum diisi</span>}</p>
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-lg" style={{ backgroundColor: colors.pink_light }}>
+                <MapPin size={16} style={{ color: colors.pink_primary }} />
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                  Alamat
+                </p>
+                <p className="text-sm font-semibold mt-1" style={{ color: colors.text_primary }}>
+                  {profile.alamat || <span style={{ color: colors.text_secondary }}>Belum diisi</span>}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Bookings Section */}
         {bookings.length > 0 && (
-          <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Pesanan Kamar</h2>
+          <div>
+            <h2 className="text-lg font-semibold mb-4" style={{ color: colors.text_primary }}>
+              Pesanan Kamar
+            </h2>
             <div className="space-y-4">
               {bookings.map((booking) => (
-                <div key={booking.id} className="border border-gray-200 rounded-lg p-4">
-                  <div className="flex items-start justify-between mb-3">
+                <Card key={booking.id} variant="elevated" padding="lg">
+                  <div className="flex items-start justify-between mb-4 pb-4" style={{ borderBottom: `2px solid ${colors.border_soft}` }}>
                     <div>
-                      <p className="text-sm text-gray-600">Pesanan #{booking.id}</p>
-                      <p className="font-medium text-gray-900 mt-1">Kamar {booking.kamarId}</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                        Pesanan #{booking.id}
+                      </p>
+                      <p className="text-lg font-semibold mt-1.5" style={{ color: colors.text_primary }}>
+                        Kamar {booking.kamarId}
+                      </p>
                     </div>
-                    {getBookingStatusBadge(booking.status)}
+                    {renderBookingStatusBadge(booking.status)}
                   </div>
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                      <p className="text-gray-600">Tanggal Masuk</p>
-                      <p className="font-medium text-gray-900">
-                        {new Date(booking.tanggalMasuk).toLocaleDateString('id-ID')}
+                      <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                        Tanggal Masuk
+                      </p>
+                      <p className="font-semibold mt-1" style={{ color: colors.text_primary }}>
+                        {new Date(booking.tanggalMasuk).toLocaleDateString("id-ID")}
                       </p>
                     </div>
                     <div>
-                      <p className="text-gray-600">Durasi</p>
-                      <p className="font-medium text-gray-900">{booking.durasiButlan} Bulan</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                        Durasi
+                      </p>
+                      <p className="font-semibold mt-1" style={{ color: colors.text_primary }}>
+                        {booking.durasiButlan} Bulan
+                      </p>
                     </div>
                   </div>
-                </div>
+                </Card>
               ))}
             </div>
           </div>

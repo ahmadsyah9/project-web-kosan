@@ -1,8 +1,18 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, AlertCircle, Upload, CheckCircle, Clock } from "lucide-react";
+import {
+  ArrowLeft,
+  AlertCircle,
+  Upload,
+  CheckCircle,
+  Clock,
+  XCircle,
+  ReceiptText,
+  History,
+} from "lucide-react";
 import { tagihanService, pembayaranService } from "../../services/tagihanService";
 import PaymentHistory from "../../components/PaymentHistory";
+import { Card, Button, Badge, Input } from "../../components/UI";
 
 interface Tagihan {
   id: number;
@@ -30,6 +40,16 @@ declare global {
     snap: any;
   }
 }
+
+const colors = {
+  pink_primary: "#E88BA8",
+  pink_soft: "#F8C8D8",
+  pink_light: "#FFF1F5",
+  pink_accent: "#D96B91",
+  text_primary: "#29232A",
+  text_secondary: "#77717A",
+  border_soft: "#F2DCE5",
+};
 
 export default function Tagihan() {
   const [tagihans, setTagihans] = useState<Tagihan[]>([]);
@@ -173,150 +193,224 @@ export default function Tagihan() {
     }
   };
 
+  const renderStatus = (tagihan: Tagihan) => {
+    const status = getTagihanStatus(tagihan);
+    const pembayaran = pembayaranMap[tagihan.id];
+    const hasPendingPayment = pembayaran?.status === "PENDING" && !pembayaran.buktiTransfer;
+
+    if (status === "LUNAS") {
+      return (
+        <Badge variant="success" size="sm">
+          <CheckCircle size={13} className="inline mr-1 -mt-0.5" />
+          Lunas
+        </Badge>
+      );
+    }
+    if (status === "MENUNGGU_VERIFIKASI") {
+      return (
+        <Badge variant="warning" size="sm">
+          <Clock size={13} className="inline mr-1 -mt-0.5" />
+          Menunggu Verifikasi
+        </Badge>
+      );
+    }
+    if (status === "DITOLAK") {
+      return (
+        <Badge variant="danger" size="sm">
+          <XCircle size={13} className="inline mr-1 -mt-0.5" />
+          Ditolak
+        </Badge>
+      );
+    }
+    return (
+      <Badge variant="info" size="sm">
+        <Clock size={13} className="inline mr-1 -mt-0.5" />
+        {hasPendingPayment ? "Menunggu Pembayaran" : "Belum Bayar"}
+      </Badge>
+    );
+  };
+
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-        <p className="text-center text-gray-600">Memuat...</p>
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+        <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
       </main>
     );
   }
 
+  const totalTagihan = tagihans.reduce((sum, t) => sum + t.jumlah, 0);
+  const totalLunas = tagihans
+    .filter((t) => getTagihanStatus(t) === "LUNAS")
+    .reduce((sum, t) => sum + t.jumlah, 0);
+  const belumLunas = tagihans.filter((t) => getTagihanStatus(t) !== "LUNAS").length;
+
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
       <div className="max-w-6xl mx-auto">
-        <div className="mb-6">
+        {/* Header */}
+        <div className="mb-8">
           <Link
             to="/dashboard"
-            className="inline-flex items-center gap-2 text-red-700 hover:text-red-800 mb-4"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold mb-4 rounded-lg px-2 py-1 transition"
+            style={{ color: colors.pink_accent }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_soft)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
           >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl font-semibold text-gray-900">Tagihan Saya</h1>
-          <p className="text-gray-600 text-sm mt-1">Kelola dan bayar tagihan sewa Anda</p>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+            Tagihan Saya
+          </h1>
+          <p className="text-sm" style={{ color: colors.text_secondary }}>
+            Kelola dan bayar tagihan sewa Anda
+          </p>
         </div>
 
         {error && (
-          <div className="mb-6 flex items-start gap-3 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+          <div
+            className="mb-6 flex items-start gap-3 rounded-xl px-4 py-3"
+            style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA" }}
+          >
             <AlertCircle className="text-red-600 mt-0.5 flex-shrink-0" size={20} />
             <p className="text-sm text-red-700">{error}</p>
           </div>
         )}
 
-        {tagihans.length > 0 ? (
-          <div className="bg-white rounded-lg shadow overflow-hidden">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                    Jenis
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                    Nominal
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                    Jatuh Tempo
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                    Aksi
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {tagihans.map((tagihan) => {
-                  const status = getTagihanStatus(tagihan);
-                  const pembayaran = pembayaranMap[tagihan.id];
-                  const hasPendingPayment =
-                    pembayaran?.status === "PENDING" && !pembayaran.buktiTransfer;
-
-                  return (
-                    <tr key={tagihan.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {tagihan.jenis}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        Rp {tagihan.jumlah.toLocaleString("id-ID")}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                        {new Date(tagihan.jatuhTempo).toLocaleDateString("id-ID")}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        <span
-                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${
-                            status === "LUNAS"
-                              ? "bg-green-100 text-green-800"
-                              : status === "MENUNGGU_VERIFIKASI"
-                              ? "bg-yellow-100 text-yellow-800"
-                              : status === "DITOLAK"
-                              ? "bg-red-100 text-red-800"
-                              : "bg-blue-100 text-blue-800"
-                          }`}
-                        >
-                          {status === "LUNAS" && <CheckCircle size={14} />}
-                          {status === "MENUNGGU_VERIFIKASI" && <Clock size={14} />}
-                          {status === "LUNAS"
-                            ? "Lunas"
-                            : status === "MENUNGGU_VERIFIKASI"
-                            ? "Menunggu Verifikasi"
-                            : status === "DITOLAK"
-                            ? "Ditolak"
-                            : hasPendingPayment
-                            ? "Menunggu Pembayaran"
-                            : "Belum Bayar"}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm space-x-2">
-                        {status === "BELUM_BAYAR" && hasPendingPayment ? (
-                          <button
-                            onClick={() => handleUploadProof(tagihan.id)}
-                            className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-3 py-1 rounded transition inline-flex items-center gap-1"
-                          >
-                            <Upload size={14} /> Upload Bukti
-                          </button>
-                        ) : status === "BELUM_BAYAR" ? (
-                          <button
-                            onClick={() => setSelectedTagihan(tagihan.id)}
-                            className="text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-1 rounded transition"
-                          >
-                            Bayar
-                          </button>
-                        ) : status === "MENUNGGU_VERIFIKASI" && pembayaran && !pembayaran.buktiTransfer ? (
-                          <button
-                            onClick={() => handleUploadProof(tagihan.id)}
-                            className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-3 py-1 rounded transition inline-flex items-center gap-1"
-                          >
-                            <Upload size={14} /> Bukti
-                          </button>
-                        ) : status === "LUNAS" ? (
-                          <span className="text-green-600 font-medium">✓ Lunas</span>
-                        ) : status === "DITOLAK" ? (
-                          <button
-                            onClick={() => setSelectedTagihan(tagihan.id)}
-                            className="text-orange-600 hover:text-orange-800 hover:bg-orange-50 px-3 py-1 rounded transition"
-                          >
-                            Bayar Ulang
-                          </button>
-                        ) : (
-                          <span className="text-gray-400">-</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg shadow p-8 text-center">
-            <p className="text-gray-600">Belum ada tagihan</p>
+        {/* Ringkasan */}
+        {tagihans.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <Card variant="elevated" padding="md">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium" style={{ color: colors.text_secondary }}>Total Tagihan</span>
+                <ReceiptText size={18} style={{ color: colors.pink_primary }} />
+              </div>
+              <p className="text-2xl font-semibold" style={{ color: colors.text_primary }}>
+                Rp {totalTagihan.toLocaleString("id-ID")}
+              </p>
+              <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>
+                {tagihans.length} tagihan
+              </p>
+            </Card>
+            <Card variant="elevated" padding="md">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium" style={{ color: colors.text_secondary }}>Sudah Lunas</span>
+                <CheckCircle size={18} style={{ color: "#10b981" }} />
+              </div>
+              <p className="text-2xl font-semibold" style={{ color: "#059669" }}>
+                Rp {totalLunas.toLocaleString("id-ID")}
+              </p>
+              <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>
+                Terverifikasi
+              </p>
+            </Card>
+            <Card variant="elevated" padding="md">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium" style={{ color: colors.text_secondary }}>Belum Lunas</span>
+                <Clock size={18} style={{ color: colors.pink_accent }} />
+              </div>
+              <p className="text-2xl font-semibold" style={{ color: colors.pink_accent }}>
+                {belumLunas} tagihan
+              </p>
+              <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>
+                Perlu diselesaikan
+              </p>
+            </Card>
           </div>
         )}
 
+        {/* Daftar Tagihan */}
+        {tagihans.length > 0 ? (
+          <Card variant="elevated" padding="none" className="overflow-hidden mb-8">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead style={{ backgroundColor: colors.pink_light, borderBottom: `2px solid ${colors.border_soft}` }}>
+                  <tr>
+                    {["Jenis", "Nominal", "Jatuh Tempo", "Status", "Aksi"].map((head) => (
+                      <th
+                        key={head}
+                        className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider"
+                        style={{ color: colors.text_secondary }}
+                      >
+                        {head}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {tagihans.map((tagihan, idx) => {
+                    const status = getTagihanStatus(tagihan);
+                    const pembayaran = pembayaranMap[tagihan.id];
+                    const hasPendingPayment =
+                      pembayaran?.status === "PENDING" && !pembayaran.buktiTransfer;
+
+                    return (
+                      <tr
+                        key={tagihan.id}
+                        style={{
+                          borderBottom: idx < tagihans.length - 1 ? `1px solid ${colors.border_soft}` : undefined,
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_light)}
+                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                      >
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium" style={{ color: colors.text_primary }}>
+                          {tagihan.jenis}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold" style={{ color: colors.text_primary }}>
+                          Rp {tagihan.jumlah.toLocaleString("id-ID")}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
+                          {new Date(tagihan.jatuhTempo).toLocaleDateString("id-ID")}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                          {renderStatus(tagihan)}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                          {status === "BELUM_BAYAR" && hasPendingPayment ? (
+                            <Button variant="secondary" size="sm" onClick={() => handleUploadProof(tagihan.id)}>
+                              <Upload size={14} /> Upload Bukti
+                            </Button>
+                          ) : status === "BELUM_BAYAR" ? (
+                            <Button variant="primary" size="sm" onClick={() => setSelectedTagihan(tagihan.id)}>
+                              Bayar
+                            </Button>
+                          ) : status === "MENUNGGU_VERIFIKASI" && pembayaran && !pembayaran.buktiTransfer ? (
+                            <Button variant="secondary" size="sm" onClick={() => handleUploadProof(tagihan.id)}>
+                              <Upload size={14} /> Upload Bukti
+                            </Button>
+                          ) : status === "LUNAS" ? (
+                            <span className="inline-flex items-center gap-1 font-medium" style={{ color: "#059669" }}>
+                              <CheckCircle size={14} /> Lunas
+                            </span>
+                          ) : status === "DITOLAK" ? (
+                            <Button variant="outline" size="sm" onClick={() => setSelectedTagihan(tagihan.id)}>
+                              Bayar Ulang
+                            </Button>
+                          ) : (
+                            <span style={{ color: colors.text_secondary }}>-</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        ) : (
+          <Card variant="elevated" padding="lg" className="text-center mb-8">
+            <ReceiptText size={40} className="mx-auto mb-3" style={{ color: colors.pink_primary }} />
+            <p style={{ color: colors.text_secondary }}>Belum ada tagihan</p>
+          </Card>
+        )}
+
         {/* Payment History Section */}
-        <div className="mt-8">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Riwayat Pembayaran</h2>
+        <div className="mt-10">
+          <div className="flex items-center gap-2 mb-4">
+            <History size={22} style={{ color: colors.pink_primary }} />
+            <h2 className="text-2xl font-semibold" style={{ color: colors.text_primary }}>
+              Riwayat Pembayaran
+            </h2>
+          </div>
           <PaymentHistory
             pembayaran={Object.values(pembayaranMap)}
             onProofUploaded={() => {
@@ -336,64 +430,77 @@ export default function Tagihan() {
 
       {/* Modal Pembayaran */}
       {selectedTagihan !== null && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Pembayaran Tagihan
-            </h3>
+        <div
+          className="fixed inset-0 flex items-center justify-center p-4 z-50"
+          style={{ backgroundColor: "rgba(41, 35, 42, 0.5)" }}
+          onClick={() => !submitting && setSelectedTagihan(null)}
+        >
+          <div className="w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+            <Card variant="elevated" padding="lg">
+              {(() => {
+                const tagihan = tagihans.find((t) => t.id === selectedTagihan);
+                if (!tagihan) return null;
 
-            {(() => {
-              const tagihan = tagihans.find((t) => t.id === selectedTagihan);
-              if (!tagihan) return null;
+                return (
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="text-xl font-semibold" style={{ color: colors.text_primary }}>
+                        Pembayaran Tagihan
+                      </h3>
+                      <p className="text-sm mt-1" style={{ color: colors.text_secondary }}>
+                        {tagihan.jenis}
+                      </p>
+                    </div>
 
-              return (
-                <div className="space-y-4">
-                  <div className="bg-gray-50 rounded p-4">
-                    <p className="text-sm text-gray-600">Jumlah Tagihan</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      Rp {tagihan.jumlah.toLocaleString("id-ID")}
-                    </p>
-                  </div>
+                    <div className="rounded-xl p-4" style={{ backgroundColor: colors.pink_light, border: `1px solid ${colors.border_soft}` }}>
+                      <p className="text-xs font-medium uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                        Jumlah Tagihan
+                      </p>
+                      <p className="text-2xl font-semibold mt-1" style={{ color: colors.pink_accent }}>
+                        Rp {tagihan.jumlah.toLocaleString("id-ID")}
+                      </p>
+                    </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Jumlah Pembayaran (Rp)
-                    </label>
-                    <input
+                    <Input
                       type="number"
+                      label="Jumlah Pembayaran (Rp)"
                       value={jumlahBayar}
                       onChange={(e) => setJumlahBayar(e.target.value)}
                       placeholder={String(tagihan.jumlah)}
                       min={tagihan.jumlah}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 text-sm"
+                      fullWidth
                     />
-                  </div>
 
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                    <p className="text-sm text-blue-800">
-                      <strong>Metode:</strong> Virtual Account (Transfer Bank) via Midtrans
-                    </p>
-                  </div>
+                    <div
+                      className="rounded-xl p-3 text-sm"
+                      style={{ backgroundColor: colors.pink_light, border: `1px solid ${colors.border_soft}`, color: colors.text_secondary }}
+                    >
+                      <strong style={{ color: colors.text_primary }}>Metode:</strong> Virtual Account (Transfer Bank) via Midtrans
+                    </div>
 
-                  <div className="flex gap-3 pt-4">
-                    <button
-                      onClick={() => setSelectedTagihan(null)}
-                      disabled={submitting}
-                      className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm transition-colors disabled:opacity-50"
-                    >
-                      Batal
-                    </button>
-                    <button
-                      onClick={() => handlePayment(tagihan)}
-                      disabled={submitting || !jumlahBayar}
-                      className="flex-1 px-4 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800 font-medium text-sm transition-colors disabled:bg-gray-400"
-                    >
-                      {submitting ? "Memproses..." : "Bayar"}
-                    </button>
+                    <div className="flex gap-3 pt-2">
+                      <Button
+                        variant="secondary"
+                        fullWidth
+                        onClick={() => setSelectedTagihan(null)}
+                        disabled={submitting}
+                      >
+                        Batal
+                      </Button>
+                      <Button
+                        variant="primary"
+                        fullWidth
+                        onClick={() => handlePayment(tagihan)}
+                        disabled={submitting || !jumlahBayar}
+                        loading={submitting}
+                      >
+                        {submitting ? "Memproses..." : "Bayar"}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              );
-            })()}
+                );
+              })()}
+            </Card>
           </div>
         </div>
       )}

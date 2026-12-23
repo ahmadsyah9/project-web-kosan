@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Upload, CheckCircle, XCircle, Clock, AlertCircle, Loader2 } from "lucide-react";
 import api from "../lib/api";
+import { Badge, Button } from "./UI";
 
 interface Pembayaran {
   id: number;
@@ -18,6 +19,16 @@ interface PaymentHistoryProps {
   pembayaran: Pembayaran[];
   onProofUploaded?: () => void;
 }
+
+const colors = {
+  pink_primary: "#E88BA8",
+  pink_soft: "#F8C8D8",
+  pink_light: "#FFF1F5",
+  pink_accent: "#D96B91",
+  text_primary: "#29232A",
+  text_secondary: "#77717A",
+  border_soft: "#F2DCE5",
+};
 
 // Kompres gambar di browser agar payload tidak terlalu besar (max 1280px, JPEG 75%)
 function compressImage(file: File): Promise<string> {
@@ -143,7 +154,16 @@ export default function PaymentHistory({
   };
 
   if (pembayaran.length === 0) {
-    return <p className="text-gray-500 text-sm">Belum ada riwayat pembayaran</p>;
+    return (
+      <div
+        className="rounded-xl p-8 text-center"
+        style={{ backgroundColor: "white", border: `2px dashed ${colors.border_soft}` }}
+      >
+        <p className="text-sm" style={{ color: colors.text_secondary }}>
+          Belum ada riwayat pembayaran
+        </p>
+      </div>
+    );
   }
 
   return (
@@ -157,49 +177,61 @@ export default function PaymentHistory({
           <div
             key={p.id}
             id={`pembayaran-${p.id}`}
-            className="border border-gray-200 rounded-lg p-4 space-y-3 scroll-mt-24"
+            className="rounded-xl p-5 space-y-3 scroll-mt-24 transition-shadow hover:shadow-md"
+            style={{
+              backgroundColor: "white",
+              border: `2px solid ${colors.border_soft}`,
+              boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
+            }}
           >
-            <div className="flex justify-between items-start">
+            <div className="flex justify-between items-start gap-3 flex-wrap">
               <div>
-                <p className="text-sm font-medium text-gray-900">
+                <p className="text-base font-semibold" style={{ color: colors.text_primary }}>
                   Rp {p.jumlah.toLocaleString("id-ID")}
                 </p>
-                <p className="text-xs text-gray-500">
-                  {new Date(p.createdAt).toLocaleDateString("id-ID")}
+                <p className="text-xs mt-0.5" style={{ color: colors.text_secondary }}>
+                  {new Date(p.createdAt).toLocaleDateString("id-ID", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 {p.status === "SUKSES" && (
-                  <div className="flex items-center gap-1 bg-green-100 text-green-700 px-2 py-1 rounded text-xs">
-                    <CheckCircle size={14} />
+                  <Badge variant="success" size="sm">
+                    <CheckCircle size={13} className="inline mr-1 -mt-0.5" />
                     Lunas
-                  </div>
+                  </Badge>
                 )}
                 {isPendingVerification && (
-                  <div className="flex items-center gap-1 bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs">
-                    <Clock size={14} />
+                  <Badge variant="warning" size="sm">
+                    <Clock size={13} className="inline mr-1 -mt-0.5" />
                     Menunggu Verifikasi
-                  </div>
+                  </Badge>
                 )}
                 {p.status === "PENDING" && !p.buktiTransfer && (
-                  <div className="flex items-center gap-1 bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs">
-                    <Clock size={14} />
+                  <Badge variant="info" size="sm">
+                    <Clock size={13} className="inline mr-1 -mt-0.5" />
                     Menunggu Pembayaran
-                  </div>
+                  </Badge>
                 )}
                 {p.status === "GAGAL" && (
-                  <div className="flex items-center gap-1 bg-red-100 text-red-700 px-2 py-1 rounded text-xs">
-                    <XCircle size={14} />
+                  <Badge variant="danger" size="sm">
+                    <XCircle size={13} className="inline mr-1 -mt-0.5" />
                     Ditolak
-                  </div>
+                  </Badge>
                 )}
               </div>
             </div>
 
             {/* Upload bukti untuk status PENDING */}
             {canUpload && (
-              <div className="border-t pt-3">
-                <label className="block text-xs font-medium text-gray-700 mb-2">
+              <div style={{ borderTop: `2px solid ${colors.border_soft}` }} className="pt-3">
+                <label
+                  className="block text-xs font-semibold mb-2"
+                  style={{ color: colors.text_primary }}
+                >
                   Upload Bukti Transfer
                 </label>
                 <div className="flex flex-wrap items-center gap-2">
@@ -208,12 +240,14 @@ export default function PaymentHistory({
                     accept="image/*"
                     onChange={(e) => handleFileSelect(p.id, e)}
                     disabled={uploading === p.id}
-                    className="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                    className="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:cursor-pointer disabled:opacity-50"
+                    style={{ color: colors.text_secondary }}
                   />
-                  <button
+                  <Button
+                    variant="primary"
+                    size="sm"
                     onClick={() => handleUpload(p.id)}
                     disabled={!selectedFile[p.id] || uploading === p.id}
-                    className="inline-flex items-center gap-1 bg-blue-600 text-white px-3 py-1.5 rounded text-xs hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
                   >
                     {uploading === p.id ? (
                       <>
@@ -226,12 +260,15 @@ export default function PaymentHistory({
                         Upload
                       </>
                     )}
-                  </button>
+                  </Button>
                 </div>
                 {selectedFile[p.id] && (
-                  <p className="text-xs text-gray-600 mt-2">
-                    File dipilih: <span className="font-medium">{selectedFile[p.id]?.name}</span> (
-                    {((selectedFile[p.id]?.size || 0) / 1024).toFixed(0)} KB)
+                  <p className="text-xs mt-2" style={{ color: colors.text_secondary }}>
+                    File dipilih:{" "}
+                    <span className="font-semibold" style={{ color: colors.text_primary }}>
+                      {selectedFile[p.id]?.name}
+                    </span>{" "}
+                    ({((selectedFile[p.id]?.size || 0) / 1024).toFixed(0)} KB)
                   </p>
                 )}
                 {errors[p.id] && (
@@ -251,22 +288,24 @@ export default function PaymentHistory({
 
             {/* Show bukti jika sudah upload */}
             {p.buktiTransfer && (
-              <div className="border-t pt-3">
-                <p className="text-xs font-medium text-gray-700 mb-2">
+              <div style={{ borderTop: `2px solid ${colors.border_soft}` }} className="pt-3">
+                <p className="text-xs font-semibold mb-2" style={{ color: colors.text_primary }}>
                   Bukti Transfer:
                 </p>
                 {p.buktiTransfer.startsWith("data:") ? (
                   <img
                     src={p.buktiTransfer}
                     alt="Bukti transfer"
-                    className="w-full h-40 object-cover rounded border"
+                    className="w-full h-40 object-cover rounded-lg"
+                    style={{ border: `2px solid ${colors.border_soft}` }}
                   />
                 ) : (
                   <a
                     href={p.buktiTransfer}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 text-xs underline"
+                    className="text-xs underline"
+                    style={{ color: colors.pink_accent }}
                   >
                     Lihat Bukti
                   </a>
@@ -276,13 +315,16 @@ export default function PaymentHistory({
 
             {/* Admin catatan jika ditolak */}
             {p.catatanAdmin && p.status === "GAGAL" && (
-              <div className="border-t pt-3 bg-red-50 p-2 rounded text-xs text-red-700">
+              <div
+                className="rounded-lg p-3 text-xs"
+                style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA", color: "#b91c1c" }}
+              >
                 <strong>Alasan penolakan:</strong> {p.catatanAdmin}
               </div>
             )}
 
             {/* Metode info */}
-            <div className="text-xs text-gray-600">
+            <div className="text-xs" style={{ color: colors.text_secondary }}>
               Metode: {p.metode === "TRANSFER_BANK" ? "Transfer Bank (VA)" : p.metode}
             </div>
           </div>

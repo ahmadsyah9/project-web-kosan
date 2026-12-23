@@ -1,11 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Home } from "lucide-react";
+import { ArrowLeft, Home, Zap, Calendar, MapPin } from "lucide-react";
 import api from "../../lib/api";
-
-interface KamarSayaProps {
-  accountId: string | number;
-}
+import { Card, Badge } from "../../components/UI";
 
 interface Sewa {
   id: number;
@@ -24,7 +21,17 @@ interface Kamar {
   status: string;
 }
 
-export default function KamarSaya({ accountId }: KamarSayaProps) {
+const colors = {
+  pink_primary: "#E88BA8",
+  pink_soft: "#F8C8D8",
+  pink_light: "#FFF1F5",
+  pink_accent: "#D96B91",
+  text_primary: "#29232A",
+  text_secondary: "#77717A",
+  border_soft: "#F2DCE5",
+};
+
+export default function KamarSaya() {
   const [sewa, setSewa] = useState<Sewa | null>(null);
   const [kamar, setKamar] = useState<Kamar | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,8 +45,8 @@ export default function KamarSaya({ accountId }: KamarSayaProps) {
         const sewas: Sewa[] = Array.isArray(rawSewa)
           ? rawSewa
           : rawSewa
-            ? [rawSewa]
-            : [];
+          ? [rawSewa]
+          : [];
         const activeSewa = sewas.find((s: Sewa) => s.status === "AKTIF");
         setSewa(activeSewa || null);
 
@@ -60,90 +67,159 @@ export default function KamarSaya({ accountId }: KamarSayaProps) {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-        <p className="text-center text-gray-600">Memuat...</p>
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+        <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
       <div className="max-w-2xl mx-auto">
-        <div className="mb-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-red-700 hover:text-red-800 mb-4">
+        {/* Header */}
+        <div className="mb-8">
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold mb-4 rounded-lg px-2 py-1 transition"
+            style={{ color: colors.pink_accent }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_soft)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+          >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl font-semibold text-gray-900">Kamar Saya</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+            Kamar Saya
+          </h1>
+          <p className="text-sm" style={{ color: colors.text_secondary }}>
+            Detail kamar yang sedang Anda tempati
+          </p>
         </div>
 
         {kamar && sewa ? (
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center gap-4 mb-6 pb-6 border-b">
-              <div className="p-4 bg-rose-100 rounded-lg">
-                <Home size={32} className="text-red-700" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900">Kamar {kamar.nomor}</h2>
-                <p className="text-gray-600">Status: {sewa.status}</p>
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              {/* Nomor Kamar */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Nomor Kamar
-                </label>
-                <p className="text-gray-900">{kamar.nomor}</p>
-              </div>
-
-              {/* Harga */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Harga Sewa
-                </label>
-                <p className="text-gray-900">Rp {kamar.harga?.toLocaleString("id-ID")} / bulan</p>
+          <div>
+            {/* Hero Card */}
+            <Card variant="elevated" padding="lg" className="mb-6">
+              <div className="flex items-center gap-4 mb-6 pb-6" style={{ borderBottom: `2px solid ${colors.border_soft}` }}>
+                <div className="p-4 rounded-xl" style={{ backgroundColor: colors.pink_light }}>
+                  <Home size={28} style={{ color: colors.pink_primary }} />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-semibold" style={{ color: colors.text_primary }}>
+                    Kamar {kamar.nomor}
+                  </h2>
+                  <div className="mt-2">
+                    <Badge variant="success" size="sm">
+                      {sewa.status}
+                    </Badge>
+                  </div>
+                </div>
               </div>
 
-              {/* Fasilitas */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Fasilitas
-                </label>
-                <p className="text-gray-900">{kamar.fasilitas || "Standar"}</p>
-              </div>
+              <div className="space-y-4">
+                {/* Nomor Kamar */}
+                <div className="flex items-start gap-3">
+                  <div className="p-2.5 rounded-lg" style={{ backgroundColor: colors.pink_light }}>
+                    <Home size={16} style={{ color: colors.pink_primary }} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                      Nomor Kamar
+                    </p>
+                    <p className="text-sm font-semibold mt-1" style={{ color: colors.text_primary }}>
+                      {kamar.nomor}
+                    </p>
+                  </div>
+                </div>
 
-              {/* Tanggal Mulai */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Tanggal Mulai
-                </label>
-                <p className="text-gray-900">
-                  {new Date(sewa.tanggalMulai).toLocaleDateString("id-ID")}
-                </p>
-              </div>
+                {/* Harga */}
+                <div className="flex items-start gap-3">
+                  <div className="p-2.5 rounded-lg" style={{ backgroundColor: colors.pink_light }}>
+                    <Zap size={16} style={{ color: colors.pink_primary }} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                      Harga Sewa
+                    </p>
+                    <p className="text-sm font-semibold mt-1" style={{ color: colors.text_primary }}>
+                      Rp {kamar.harga?.toLocaleString("id-ID")} / bulan
+                    </p>
+                  </div>
+                </div>
 
-              {/* Tanggal Selesai */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Tanggal Selesai
-                </label>
-                <p className="text-gray-900">
-                  {new Date(sewa.tanggalSelesai).toLocaleDateString("id-ID")}
-                </p>
+                {/* Fasilitas */}
+                <div className="flex items-start gap-3">
+                  <div className="p-2.5 rounded-lg" style={{ backgroundColor: colors.pink_light }}>
+                    <Zap size={16} style={{ color: colors.pink_primary }} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                      Fasilitas
+                    </p>
+                    <p className="text-sm font-semibold mt-1" style={{ color: colors.text_primary }}>
+                      {kamar.fasilitas || "Standar"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Tanggal Mulai */}
+                <div className="flex items-start gap-3">
+                  <div className="p-2.5 rounded-lg" style={{ backgroundColor: colors.pink_light }}>
+                    <Calendar size={16} style={{ color: colors.pink_primary }} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                      Tanggal Mulai
+                    </p>
+                    <p className="text-sm font-semibold mt-1" style={{ color: colors.text_primary }}>
+                      {new Date(sewa.tanggalMulai).toLocaleDateString("id-ID", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Tanggal Selesai */}
+                <div className="flex items-start gap-3">
+                  <div className="p-2.5 rounded-lg" style={{ backgroundColor: colors.pink_light }}>
+                    <Calendar size={16} style={{ color: colors.pink_primary }} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.text_secondary }}>
+                      Tanggal Selesai
+                    </p>
+                    <p className="text-sm font-semibold mt-1" style={{ color: colors.text_primary }}>
+                      {new Date(sewa.tanggalSelesai).toLocaleDateString("id-ID", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
+            </Card>
           </div>
         ) : (
-          <div className="bg-white rounded-lg shadow p-8 text-center">
-            <Home size={48} className="mx-auto mb-4 text-gray-400" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
+          <Card variant="elevated" padding="lg" className="text-center">
+            <Home size={48} className="mx-auto mb-4" style={{ color: colors.pink_primary, opacity: 0.3 }} />
+            <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary }}>
               Belum ada kamar
             </h2>
-            <p className="text-gray-600">
+            <p style={{ color: colors.text_secondary }} className="text-sm">
               Silakan pesan kamar untuk mulai menempati kosan.
             </p>
-          </div>
+            <Link
+              to="/pesan-kamar"
+              className="inline-block mt-4 px-4 py-2.5 rounded-lg text-sm font-semibold text-white transition"
+              style={{ backgroundColor: colors.pink_primary }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_accent)}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = colors.pink_primary)}
+            >
+              Pesan Kamar Sekarang
+            </Link>
+          </Card>
         )}
       </div>
     </main>
