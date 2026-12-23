@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import api from "../../lib/api";
 import StatCard from "./components/StatCard";
+import { Card } from "../../components/UI";
 
 interface Kamar {
   id: number;
@@ -28,6 +29,16 @@ interface Sewa {
   kamarId: number;
   status: string;
 }
+
+const colors = {
+  pink_primary: '#E88BA8',
+  pink_soft: '#F8C8D8',
+  pink_light: '#FFF1F5',
+  pink_accent: '#D96B91',
+  text_primary: '#29232A',
+  text_secondary: '#77717A',
+  border_soft: '#F2DCE5',
+};
 
 export default function DashboardAdmin() {
   const [kamars, setKamars] = useState<Kamar[]>([]);
@@ -62,8 +73,8 @@ export default function DashboardAdmin() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-        <p className="text-center text-gray-600">Memuat...</p>
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+        <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
       </main>
     );
   }
@@ -108,13 +119,13 @@ export default function DashboardAdmin() {
   ];
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-semibold text-gray-900">
+          <h1 className="text-3xl md:text-4xl font-semibold" style={{ color: colors.text_primary }}>
             Dashboard Admin
           </h1>
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-sm mt-1" style={{ color: colors.text_secondary }}>
             Kelola kamar, penyewa, dan pembayaran kosan.
           </p>
         </header>
@@ -128,64 +139,60 @@ export default function DashboardAdmin() {
 
         {/* Quick Links */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Link
-            to="/admin/kamar"
-            className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition border-l-4 border-blue-600"
-          >
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-blue-100 rounded-lg">
-                <BedDouble size={24} className="text-blue-600" />
+          <Link to="/admin/kamar">
+            <Card variant="elevated" padding="md" className="hover:shadow-lg transition h-full">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-lg" style={{ backgroundColor: colors.pink_soft }}>
+                  <BedDouble size={24} style={{ color: colors.pink_primary }} />
+                </div>
+                <div>
+                  <p className="text-sm" style={{ color: colors.text_secondary }}>Kelola Kamar</p>
+                  <p className="text-2xl font-bold" style={{ color: colors.text_primary }}>{totalKamar}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm text-gray-600">Kelola Kamar</p>
-                <p className="text-2xl font-bold text-gray-900">{totalKamar}</p>
-              </div>
-            </div>
+            </Card>
           </Link>
 
-          <Link
-            to="/admin/penyewa"
-            className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition border-l-4 border-purple-600"
-          >
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-purple-100 rounded-lg">
-                <UsersRound size={24} className="text-purple-600" />
+          <Link to="/admin/penyewa">
+            <Card variant="elevated" padding="md" className="hover:shadow-lg transition h-full">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-lg" style={{ backgroundColor: colors.pink_soft }}>
+                  <UsersRound size={24} style={{ color: colors.pink_primary }} />
+                </div>
+                <div>
+                  <p className="text-sm" style={{ color: colors.text_secondary }}>Data Penyewa</p>
+                  <p className="text-2xl font-bold" style={{ color: colors.text_primary }}>{totalPenyewa}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm text-gray-600">Data Penyewa</p>
-                <p className="text-2xl font-bold text-gray-900">{totalPenyewa}</p>
-              </div>
-            </div>
+            </Card>
           </Link>
 
-          <Link
-            to="/admin/pembayaran"
-            className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition border-l-4 border-green-600"
-          >
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-green-100 rounded-lg">
-                <CircleDollarSign size={24} className="text-green-600" />
+          <Link to="/admin/pembayaran">
+            <Card variant="elevated" padding="md" className="hover:shadow-lg transition h-full">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-lg" style={{ backgroundColor: colors.pink_soft }}>
+                  <CircleDollarSign size={24} style={{ color: colors.pink_primary }} />
+                </div>
+                <div>
+                  <p className="text-sm" style={{ color: colors.text_secondary }}>Pembayaran</p>
+                  <p className="text-2xl font-bold" style={{ color: colors.text_primary }}>-</p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm text-gray-600">Pembayaran</p>
-                <p className="text-2xl font-bold text-gray-900">-</p>
-              </div>
-            </div>
+            </Card>
           </Link>
 
-          <Link
-            to="/admin/laporan"
-            className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition border-l-4 border-orange-600"
-          >
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-orange-100 rounded-lg">
-                <ArrowUpRight size={24} className="text-orange-600" />
+          <Link to="/admin/laporan">
+            <Card variant="elevated" padding="md" className="hover:shadow-lg transition h-full">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-lg" style={{ backgroundColor: colors.pink_soft }}>
+                  <ArrowUpRight size={24} style={{ color: colors.pink_primary }} />
+                </div>
+                <div>
+                  <p className="text-sm" style={{ color: colors.text_secondary }}>Laporan</p>
+                  <p className="text-2xl font-bold" style={{ color: colors.text_primary }}>-</p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm text-gray-600">Laporan</p>
-                <p className="text-2xl font-bold text-gray-900">-</p>
-              </div>
-            </div>
+            </Card>
           </Link>
         </div>
       </div>
