@@ -2,6 +2,7 @@ import { ArrowUpRight, Home, AlertCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import api from "../../lib/api";
+import { Card, Badge } from "../../components/UI";
 
 interface DashboardPenyewaProps {
   accountId: string | number;
@@ -31,6 +32,16 @@ interface Tagihan {
   jatuhTempo: string;
   status: string;
 }
+
+const colors = {
+  pink_primary: '#E88BA8',
+  pink_soft: '#F8C8D8',
+  pink_light: '#FFF1F5',
+  pink_accent: '#D96B91',
+  text_primary: '#29232A',
+  text_secondary: '#77717A',
+  border_soft: '#F2DCE5',
+};
 
 export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
   const [sewa, setSewa] = useState<Sewa | null>(null);
@@ -95,9 +106,9 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
         <div className="max-w-6xl mx-auto">
-          <p className="text-center text-gray-600">Memuat...</p>
+          <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
         </div>
       </main>
     );
@@ -105,22 +116,22 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
 
   if (error) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
         <div className="max-w-6xl mx-auto">
-          <p className="text-center text-red-600">{error}</p>
+          <p className="text-center font-medium" style={{ color: '#DC2626' }}>{error}</p>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
       <div className="max-w-6xl mx-auto">
         <header className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-semibold text-gray-900">
+          <h1 className="text-3xl md:text-4xl font-semibold" style={{ color: colors.text_primary }}>
             Home
           </h1>
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-sm mt-1" style={{ color: colors.text_secondary }}>
             Kelola kamar, tagihan, dan profil Anda di sini.
           </p>
         </header>
@@ -128,11 +139,11 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
         {sewa && kamar ? (
           <>
             {/* Alert: Status */}
-            <div className="flex items-start gap-3 bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 mb-6">
-              <span className="text-blue-600 mt-0.5">
+            <div className="flex items-start gap-3 rounded-lg px-4 py-3 mb-6" style={{ backgroundColor: colors.pink_soft, border: `2px solid ${colors.border_soft}` }}>
+              <span className="mt-0.5" style={{ color: colors.pink_primary }}>
                 <AlertCircle size={18} />
               </span>
-              <p className="text-sm text-blue-700">
+              <p className="text-sm" style={{ color: colors.text_primary }}>
                 Anda sedang menempati <strong>Kamar {kamar.nomor}</strong>. Status: <strong>{sewa.status}</strong>
               </p>
             </div>
@@ -140,132 +151,131 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
             {/* Stats grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               {/* Card 1: Kamar */}
-              <div className="bg-white rounded-lg shadow p-6 border-l-4 border-red-700">
+              <Card variant="elevated" padding="md">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-sm text-gray-600 mb-1">Kamar Anda</p>
-                    <h3 className="text-2xl font-bold text-gray-900">
+                    <p className="text-sm mb-1" style={{ color: colors.text_secondary }}>Kamar Anda</p>
+                    <h3 className="text-2xl font-bold" style={{ color: colors.text_primary }}>
                       Kamar {kamar.nomor}
                     </h3>
                   </div>
-                  <div className="p-3 bg-rose-100 rounded-lg">
-                    <Home size={24} className="text-red-700" />
+                  <div className="p-3 rounded-lg" style={{ backgroundColor: colors.pink_soft }}>
+                    <Home size={24} style={{ color: colors.pink_primary }} />
                   </div>
                 </div>
-              </div>
+              </Card>
 
               {/* Card 2: Harga */}
-              <div className="bg-white rounded-lg shadow p-6 border-l-4 border-blue-600">
+              <Card variant="elevated" padding="md">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-sm text-gray-600 mb-1">Harga Sewa</p>
-                    <h3 className="text-2xl font-bold text-gray-900">
+                    <p className="text-sm mb-1" style={{ color: colors.text_secondary }}>Harga Sewa</p>
+                    <h3 className="text-2xl font-bold" style={{ color: colors.text_primary }}>
                       Rp {kamar.harga?.toLocaleString("id-ID")}
                     </h3>
-                    <p className="text-xs text-gray-500 mt-1">per bulan</p>
+                    <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>per bulan</p>
                   </div>
-                  <div className="p-3 bg-blue-100 rounded-lg">
-                    <ArrowUpRight size={24} className="text-blue-600" />
+                  <div className="p-3 rounded-lg" style={{ backgroundColor: colors.pink_soft }}>
+                    <ArrowUpRight size={24} style={{ color: colors.pink_primary }} />
                   </div>
                 </div>
-              </div>
+              </Card>
 
               {/* Card 3: Status */}
-              <div className="bg-white rounded-lg shadow p-6 border-l-4 border-green-600">
+              <Card variant="elevated" padding="md">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-sm text-gray-600 mb-1">Status Sewa</p>
-                    <h3 className="text-2xl font-bold text-gray-900">
+                    <p className="text-sm mb-1" style={{ color: colors.text_secondary }}>Status Sewa</p>
+                    <h3 className="text-2xl font-bold" style={{ color: colors.text_primary }}>
                       {sewa.status === "AKTIF" ? "✓ Aktif" : sewa.status}
                     </h3>
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>
                       Masuk: {new Date(sewa.tanggalMulai).toLocaleDateString("id-ID")}
                     </p>
                   </div>
-                  <div className="p-3 bg-green-100 rounded-lg">
-                    <ArrowUpRight size={24} className="text-green-600" />
+                  <div className="p-3 rounded-lg" style={{ backgroundColor: colors.pink_soft }}>
+                    <ArrowUpRight size={24} style={{ color: colors.pink_primary }} />
                   </div>
                 </div>
-              </div>
+              </Card>
             </div>
 
             {/* Quick Links */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
-              <Link
-                to="/profil"
-                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-red-700"
-              >
-                👤 Profil
+              <Link to="/profil">
+                <Card variant="default" padding="md" className="text-center hover:shadow-md transition h-full">
+                  <p className="text-2xl mb-2">👤</p>
+                  <p style={{ color: colors.text_primary }} className="font-semibold">Profil</p>
+                </Card>
               </Link>
-              <Link
-                to="/kamar-saya"
-                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-red-700"
-              >
-                🏠 Kamar Saya
+              <Link to="/kamar-saya">
+                <Card variant="default" padding="md" className="text-center hover:shadow-md transition h-full">
+                  <p className="text-2xl mb-2">🏠</p>
+                  <p style={{ color: colors.text_primary }} className="font-semibold">Kamar Saya</p>
+                </Card>
               </Link>
-              <Link
-                to="/tagihan"
-                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-red-700"
-              >
-                📝 Tagihan
+              <Link to="/tagihan">
+                <Card variant="default" padding="md" className="text-center hover:shadow-md transition h-full">
+                  <p className="text-2xl mb-2">📝</p>
+                  <p style={{ color: colors.text_primary }} className="font-semibold">Tagihan</p>
+                </Card>
               </Link>
-              <Link
-                to="/laporan-masalah"
-                className="bg-white rounded-lg shadow p-4 text-center hover:shadow-lg transition text-gray-700 hover:text-red-700"
-              >
-                ⚠️ Lapor Masalah
+              <Link to="/laporan-masalah">
+                <Card variant="default" padding="md" className="text-center hover:shadow-md transition h-full">
+                  <p className="text-2xl mb-2">⚠️</p>
+                  <p style={{ color: colors.text_primary }} className="font-semibold">Lapor Masalah</p>
+                </Card>
               </Link>
             </div>
 
             {/* Tagihan Section */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Tagihan Mendatang</h2>
+            <Card variant="elevated" padding="lg">
+              <h2 className="text-xl font-semibold mb-4" style={{ color: colors.text_primary }}>Tagihan Mendatang</h2>
               {tagihans.length > 0 ? (
                 <div className="space-y-3">
                   {tagihans.map((tagihan) => (
-                    <div key={tagihan.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                    <div key={tagihan.id} className="flex items-center justify-between p-4 rounded-lg" style={{ border: `2px solid ${colors.border_soft}`, backgroundColor: 'white' }}>
                       <div>
-                        <p className="font-medium text-gray-900">{tagihan.jenis}</p>
-                        <p className="text-sm text-gray-500">
+                        <p className="font-medium" style={{ color: colors.text_primary }}>{tagihan.jenis}</p>
+                        <p className="text-sm" style={{ color: colors.text_secondary }}>
                           Jatuh Tempo: {new Date(tagihan.jatuhTempo).toLocaleDateString("id-ID")}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold text-gray-900">
+                        <p className="font-semibold" style={{ color: colors.text_primary }}>
                           Rp {tagihan.jumlah.toLocaleString("id-ID")}
                         </p>
-                        <span className={`text-xs font-medium px-2 py-1 rounded ${
-                          tagihan.status === "BELUM_LUNAS"
-                            ? "bg-red-100 text-red-700"
-                            : "bg-green-100 text-green-700"
-                        }`}>
+                        <Badge variant={tagihan.status === "BELUM_LUNAS" ? "warning" : "success"} size="sm">
                           {tagihan.status === "BELUM_LUNAS" ? "Belum Lunas" : "Lunas"}
-                        </span>
+                        </Badge>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-500 text-center py-4">Tidak ada tagihan saat ini</p>
+                <p className="text-center py-4" style={{ color: colors.text_secondary }}>Tidak ada tagihan saat ini</p>
               )}
-            </div>
+            </Card>
           </>
         ) : (
-          <div className="bg-white rounded-lg shadow p-8 text-center">
-            <Home size={48} className="mx-auto mb-4 text-gray-400" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
+          <Card variant="elevated" padding="lg" className="text-center">
+            <Home size={48} className="mx-auto mb-4" style={{ color: colors.text_secondary }} />
+            <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary }}>
               Belum ada sewa aktif
             </h2>
-            <p className="text-gray-600 mb-6">
+            <p className="mb-6" style={{ color: colors.text_secondary }}>
               Silakan pesan kamar untuk mulai menempati kosan.
             </p>
             <Link
               to="/pesan-kamar"
-              className="inline-block px-6 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800"
+              className="inline-block px-6 py-2 text-white rounded-lg transition"
+              style={{ backgroundColor: colors.pink_primary }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.pink_accent}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.pink_primary}
             >
               Pesan Kamar
             </Link>
-          </div>
+          </Card>
         )}
       </div>
     </main>
