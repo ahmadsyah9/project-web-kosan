@@ -3,10 +3,21 @@ import { Eye, EyeOff, Mail } from "lucide-react";
 import { useState } from "react";
 import authServices from "../services/authServices";
 import type { AppUser } from "../types/auth";
+import { Button, Input } from "../components/UI";
 
 interface RegisterProps {
   onRegistered: (user: AppUser) => void;
 }
+
+const colors = {
+  pink_primary: '#E88BA8',
+  pink_soft: '#F8C8D8',
+  pink_light: '#FFF1F5',
+  pink_accent: '#D96B91',
+  text_primary: '#29232A',
+  text_secondary: '#77717A',
+  border_soft: '#F2DCE5',
+};
 
 export default function Register({ onRegistered }: RegisterProps) {
   const navigate = useNavigate();
@@ -74,24 +85,24 @@ export default function Register({ onRegistered }: RegisterProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-rose-50 flex flex-col">
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: colors.pink_light }}>
       {/* Header */}
       <div className="flex-1 flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-sm">
           {/* Logo & Title */}
           <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-rose-100 mb-4">
-              <span className="text-2xl font-bold text-red-700">KD</span>
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style={{ backgroundColor: colors.pink_soft }}>
+              <span className="text-2xl font-bold" style={{ color: colors.pink_primary }}>KD</span>
             </div>
-            <h1 className="text-3xl font-bold text-black">Daftar Akun</h1>
-            <p className="text-gray-600 mt-2 text-sm">Mulai kelola sewa kamar Anda</p>
+            <h1 className="text-3xl font-bold" style={{ color: colors.text_primary }}>Daftar Akun</h1>
+            <p className="mt-2 text-sm" style={{ color: colors.text_secondary }}>Mulai kelola sewa kamar Anda</p>
           </div>
 
           {/* Form Card */}
-          <form onSubmit={submit} className="space-y-5">
+          <form onSubmit={submit} className="space-y-5 bg-white rounded-2xl p-6 shadow-sm" style={{ borderTop: `4px solid ${colors.pink_primary}` }}>
             {/* Nama Input */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium mb-2" style={{ color: colors.text_primary }}>
                 Nama Lengkap
               </label>
               <input
@@ -99,30 +110,42 @@ export default function Register({ onRegistered }: RegisterProps) {
                 value={form.nama}
                 onChange={(e) => update("nama", e.target.value)}
                 placeholder="Nama sesuai identitas"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent bg-white hover:border-gray-300 transition"
+                className="w-full px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 transition bg-white hover:bg-white"
+                style={{
+                  border: `2px solid ${colors.border_soft}`,
+                  color: colors.text_primary,
+                }}
+                onFocus={(e) => e.target.style.borderColor = colors.pink_primary}
+                onBlur={(e) => e.target.style.borderColor = colors.border_soft}
               />
             </div>
 
             {/* Email Input */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium mb-2" style={{ color: colors.text_primary }}>
                 Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3.5 text-gray-400" size={20} />
+                <Mail className="absolute left-3 top-3.5" style={{ color: colors.text_secondary }} size={20} />
                 <input
                   type="email"
                   value={form.email}
                   onChange={(e) => update("email", e.target.value)}
                   placeholder="nama@email.com"
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent bg-white hover:border-gray-300 transition"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 transition bg-white hover:bg-white"
+                  style={{
+                    border: `2px solid ${colors.border_soft}`,
+                    color: colors.text_primary,
+                  }}
+                  onFocus={(e) => e.target.style.borderColor = colors.pink_primary}
+                  onBlur={(e) => e.target.style.borderColor = colors.border_soft}
                 />
               </div>
             </div>
 
             {/* Password Input */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium mb-2" style={{ color: colors.text_primary }}>
                 Password
               </label>
               <div className="relative">
@@ -131,12 +154,21 @@ export default function Register({ onRegistered }: RegisterProps) {
                   value={form.password}
                   onChange={(e) => update("password", e.target.value)}
                   placeholder="Minimal 6 karakter"
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent bg-white hover:border-gray-300 transition"
+                  className="w-full px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 transition bg-white hover:bg-white"
+                  style={{
+                    border: `2px solid ${colors.border_soft}`,
+                    color: colors.text_primary,
+                  }}
+                  onFocus={(e) => e.target.style.borderColor = colors.pink_primary}
+                  onBlur={(e) => e.target.style.borderColor = colors.border_soft}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 transition"
+                  className="absolute right-3 top-3 transition"
+                  style={{ color: colors.text_secondary }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = colors.text_primary}
+                  onMouseLeave={(e) => e.currentTarget.style.color = colors.text_secondary}
                 >
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
@@ -145,7 +177,7 @@ export default function Register({ onRegistered }: RegisterProps) {
 
             {/* Confirm Password Input */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium mb-2" style={{ color: colors.text_primary }}>
                 Ulangi Password
               </label>
               <input
@@ -153,14 +185,20 @@ export default function Register({ onRegistered }: RegisterProps) {
                 value={form.confirm}
                 onChange={(e) => update("confirm", e.target.value)}
                 placeholder="Ulangi password"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent bg-white hover:border-gray-300 transition"
+                className="w-full px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 transition bg-white hover:bg-white"
+                style={{
+                  border: `2px solid ${colors.border_soft}`,
+                  color: colors.text_primary,
+                }}
+                onFocus={(e) => e.target.style.borderColor = colors.pink_primary}
+                onBlur={(e) => e.target.style.borderColor = colors.border_soft}
               />
             </div>
 
             {/* Error Alert */}
             {error && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-sm text-red-700">{error}</p>
+              <div className="p-3 rounded-lg" style={{ backgroundColor: colors.pink_soft, border: `2px solid ${colors.border_soft}` }}>
+                <p className="text-sm" style={{ color: colors.pink_primary }}>{error}</p>
               </div>
             )}
 
@@ -168,7 +206,12 @@ export default function Register({ onRegistered }: RegisterProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 bg-red-700 hover:bg-red-800 disabled:bg-gray-300 text-white font-semibold rounded-lg transition duration-200"
+              className="w-full py-2.5 text-white font-semibold rounded-lg transition duration-200"
+              style={{
+                backgroundColor: loading ? '#ccc' : colors.pink_primary,
+              }}
+              onMouseEnter={(e) => !loading && (e.currentTarget.style.backgroundColor = colors.pink_accent)}
+              onMouseLeave={(e) => !loading && (e.currentTarget.style.backgroundColor = colors.pink_primary)}
             >
               {loading ? "Mendaftar..." : "Daftar Sekarang"}
             </button>
@@ -176,9 +219,9 @@ export default function Register({ onRegistered }: RegisterProps) {
 
           {/* Login Link */}
           <div className="text-center mt-8">
-            <p className="text-gray-600 text-sm">
+            <p className="text-sm" style={{ color: colors.text_secondary }}>
               Sudah punya akun?{" "}
-              <Link to="/login" className="text-red-700 hover:text-red-800 font-semibold">
+              <Link to="/login" className="font-semibold transition" style={{ color: colors.pink_primary }} onMouseEnter={(e) => e.currentTarget.style.color = colors.pink_accent} onMouseLeave={(e) => e.currentTarget.style.color = colors.pink_primary}>
                 Masuk di sini
               </Link>
             </p>
@@ -187,7 +230,7 @@ export default function Register({ onRegistered }: RegisterProps) {
       </div>
 
       {/* Decorative Bottom */}
-      <div className="h-16 bg-gradient-to-r from-rose-100 via-transparent to-rose-50"></div>
+      <div className="h-16" style={{ background: `linear-gradient(to right, ${colors.pink_soft} 0%, transparent 50%, ${colors.pink_soft} 100%)` }}></div>
     </div>
   );
 }
