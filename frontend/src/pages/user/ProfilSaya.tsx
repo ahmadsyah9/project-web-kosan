@@ -1,10 +1,11 @@
+import { Card, GlassPage } from "../../components/GlassPage";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, AlertCircle, CheckCircle, Clock, User, Mail, Phone, MapPin } from "lucide-react";
 import api from "../../lib/api";
 import userService from "../../services/userService";
 import bookingService from "../../services/bookingService";
-import { Card, Button, Badge } from "../../components/UI";
+import { Button, Badge } from "../../components/UI";
 import type { User as UserType, Booking } from "../../types/auth";
 
 const colors = {
@@ -46,17 +47,17 @@ export default function ProfilSaya() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+      <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
         <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
-      </main>
+      </GlassPage>
     );
   }
 
   if (!profile) {
     return (
-      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+      <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
         <p className="text-center text-red-600">Gagal memuat profil</p>
-      </main>
+      </GlassPage>
     );
   }
 
@@ -87,7 +88,7 @@ export default function ProfilSaya() {
   };
 
   return (
-    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+    <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -277,6 +278,6 @@ export default function ProfilSaya() {
           </div>
         )}
       </div>
-    </main>
+    </GlassPage>
   );
 }

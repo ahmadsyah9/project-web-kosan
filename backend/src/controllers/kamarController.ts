@@ -42,6 +42,11 @@ export class KamarController {
 
   async updateKamar(req: Request, res: Response, next: NextFunction) {
     try {
+      if (!req.user || req.user.role !== 'ADMIN') {
+        sendError(res, 403, 'Hanya admin yang bisa mengubah status kamar');
+        return;
+      }
+
       const { id } = req.params;
       
       // Validate input

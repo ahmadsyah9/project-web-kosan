@@ -4,14 +4,33 @@ import { useState } from "react";
 import { getUserDisplayName, getUserEmail } from "../types/auth";
 import type { AppUser } from "../types/auth";
 
-const adminLinks = [
-  ["Ringkasan", "/admin"],
-  ["Data Penyewa", "/admin/penyewa"],
-  ["Data Kamar", "/admin/kamar"],
-  ["Pembayaran", "/admin/pembayaran"],
-  ["Validasi Pembayaran", "/admin/pembayaran-validasi"],
-  ["Laporan", "/admin/laporan"],
-];
+// ── Token ──────────────────────────────────────────────
+const T = {
+  ink:       "#111111",
+  inkSoft:   "#3F3B42",
+  paper:     "#FFFFFF",
+  blush:     "#FFF6F9",
+  blushDeep: "#FBEDF3",
+  roseLine:  "#EFDAE6",
+  pinkVivid: "#E8215A",
+  pinkMid:   "#F19CBB",
+  textSub:   "#6E6672",
+  fontUi:    '"Manrope", system-ui, sans-serif',
+  fontDisp:  '"Playfair Display", Georgia, serif',
+};
+
+const css = `
+  .nb-link        { padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: background 150ms, color 150ms; color: ${T.inkSoft}; }
+  .nb-link:hover  { background: ${T.blush}; color: ${T.pinkVivid}; }
+  .nb-link.active { background: ${T.blushDeep}; color: ${T.pinkVivid}; }
+  .nb-drop        { display: block; width: 100%; text-align: left; padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; color: ${T.inkSoft}; transition: background 150ms, color 150ms; }
+  .nb-drop:hover  { background: ${T.blush}; color: ${T.pinkVivid}; }
+  .nb-drop.red    { color: #DC2626; }
+  .nb-drop.red:hover { background: #FFF1F2; color: #B91C1C; }
+`;
+
+const adminLinks  = [["Ringkasan","/admin"],["Data Penyewa","/admin/penyewa"],["Data Kamar","/admin/kamar"],["Pembayaran","/admin/pembayaran"],["Laporan","/admin/laporan"]];
+const tenantLinks = [["Home","/dashboard"],["Kamar Saya","/kamar-saya"],["Tagihan","/tagihan"]];
 
 interface NavbarProps {
   mode?: "admin" | "tenant";
@@ -21,330 +40,140 @@ interface NavbarProps {
   notificationCount?: number;
 }
 
-export default function Navbar({
-  mode = "tenant",
-  onLogout,
-  user,
-  notificationCount = 0,
-}: NavbarProps) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isProfileDropdown, setIsProfileDropdown] = useState(false);
+export default function Navbar({ mode = "tenant", onLogout, user, notificationCount = 0 }: NavbarProps) {
+  const [menuOpen, setMenuOpen]       = useState(false);
+  const [dropOpen, setDropOpen]       = useState(false);
+  const isAdmin   = mode === "admin";
+  const links     = isAdmin ? adminLinks : tenantLinks;
+  const home      = isAdmin ? "/admin" : "/dashboard";
+  const profileLinks = isAdmin
+    ? [["Dashboard","/admin"],["Laporan","/admin/laporan"]]
+    : [["Profil Saya","/profil"],["Laporan Masalah","/laporan-masalah"]];
+  const mobileLinks = [...links, ...(isAdmin ? [["Verifikasi Pesanan","/admin/booking-approval"]] : profileLinks)];
 
-  const tenantLinks = [
-    ["Home", "/dashboard"],
-    ["Kamar Saya", "/kamar-saya"],
-    ["Notifikasi", "/notifikasi"],
-    ["Tagihan", "/tagihan"],
-    ["Riwayat Pembayaran", "/riwayat"],
-    // ["Laporan Masalah", "/laporan-masalah"],
-  ];
+  const logout = () => { setMenuOpen(false); setDropOpen(false); onLogout?.(); };
 
-  const links = mode === "admin" ? adminLinks : tenantLinks;
-  const closeMenu = () => setIsMenuOpen(false);
-  const bookingNotifications = notificationCount;
-
-  if (mode === "admin") {
-    return (
-      <header className="sticky top-0 z-50 bg-white border-b border-rose-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Brand */}
-            <NavLink
-              to="/admin"
-              className="flex items-center gap-2 font-bold text-lg text-black hover:text-red-700 transition"
-              aria-label="Kosan H. Dadang admin"
-            >
-              <span className="text-red-700">Kosan</span> H. Dadang
-            </NavLink>
-
-            {/* Desktop Navigation */}
-            <nav
-              className="flex items-center gap-1 lg:gap-2"
-              aria-label="Navigasi admin"
-              style={{ display: "flex" }}
-            >
-              {links.map(([label, href]) => (
-                <NavLink
-                  key={href}
-                  to={href}
-                  end={href === "/admin"}
-                  className={({ isActive }) =>
-                    `px-3 py-2 rounded-lg text-sm font-medium transition ${
-                      isActive
-                        ? "bg-rose-100 text-red-700"
-                        : "text-gray-700 hover:bg-gray-100"
-                    }`
-                  }
-                >
-                  {label}
-                </NavLink>
-              ))}
-            </nav>
-
-            {/* Right Section: Notification Bell + Profile Dropdown */}
-            <div className="flex items-center gap-4">
-              {/* Notification Bell */}
-              <NavLink
-                to="/admin/booking-approval"
-                className="relative p-2 rounded-lg text-gray-700 hover:bg-gray-100 transition"
-                title="Verifikasi Pesanan"
-              >
-                <Bell size={20} strokeWidth={1.8} />
-                {bookingNotifications > 0 && (
-                  <div className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">
-                    {bookingNotifications}
-                  </div>
-                )}
-              </NavLink>
-
-              {/* Profile Dropdown */}
-              <div className="relative">
-                <button
-                  onClick={() => setIsProfileDropdown(!isProfileDropdown)}
-                  className="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 transition"
-                  aria-label="Profile menu"
-                >
-                  <div className="w-8 h-8 bg-gradient-to-br from-red-600 to-red-700 rounded-full flex items-center justify-center">
-                    <User size={16} className="text-white" strokeWidth={2.5} />
-                  </div>
-                </button>
-
-                {isProfileDropdown && (
-                  <div className="absolute right-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 py-2 w-48 z-50">
-                    <div className="px-4 py-2 border-b border-gray-100">
-                      <p className="text-sm font-medium text-gray-900">
-                        {getUserDisplayName(user, "Admin")}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {getUserEmail(user)}
-                      </p>
-                    </div>
-                    <NavLink
-                      to="/admin"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                      onClick={() => setIsProfileDropdown(false)}
-                    >
-                      Dashboard
-                    </NavLink>
-                    <NavLink
-                      to="/admin/laporan"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                      onClick={() => setIsProfileDropdown(false)}
-                    >
-                      Laporan
-                    </NavLink>
-                    <button
-                      onClick={() => {
-                        setIsProfileDropdown(false);
-                        onLogout?.();
-                      }}
-                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2 border-t border-gray-100"
-                    >
-                      <DoorOpen size={16} strokeWidth={1.8} />
-                      Logout
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Mobile: Hamburger Button */}
-            <button
-              className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle menu"
-              aria-expanded={isMenuOpen}
-            >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-
-          {/* Mobile: Dropdown Menu */}
-          {isMenuOpen && (
-            <nav
-              className="md:hidden border-t border-gray-200 py-4 space-y-2"
-              aria-label="Navigasi mobile admin"
-            >
-              {links.map(([label, href]) => (
-                <NavLink
-                  key={href}
-                  to={href}
-                  end={href === "/admin"}
-                  className={({ isActive }) =>
-                    `block px-4 py-2 rounded-lg text-sm font-medium transition ${
-                      isActive
-                        ? "bg-rose-100 text-red-700"
-                        : "text-gray-700 hover:bg-gray-100"
-                    }`
-                  }
-                  onClick={closeMenu}
-                >
-                  {label}
-                </NavLink>
-              ))}
-              <NavLink
-                to="/admin/booking-approval"
-                className="block px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100"
-                onClick={closeMenu}
-              >
-                Verifikasi Pesanan
-              </NavLink>
-              <button
-                className="w-full text-left px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 flex items-center gap-2 border-t border-gray-200 mt-2"
-                type="button"
-                onClick={() => {
-                  closeMenu();
-                  onLogout?.();
-                }}
-              >
-                <DoorOpen size={16} strokeWidth={1.8} />
-                Logout
-              </button>
-            </nav>
-          )}
-        </div>
-      </header>
-    );
-  }
-
-  // Tenant Navbar (unchanged)
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-rose-200 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <header style={{
+      position: "sticky", top: 0, zIndex: 50,
+      backgroundColor: "rgba(255,255,255,0.97)",
+      borderBottom: `1px solid ${T.roseLine}`,
+      backdropFilter: "blur(16px)",
+      fontFamily: T.fontUi,
+    }}>
+      <style>{css}</style>
+      <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
+
+        {/* Logo */}
+        <NavLink to={home} style={{ display: "flex", alignItems: "center", gap: 4, textDecoration: "none" }}>
+          <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.2rem", color: T.ink }}>Kosan</span>
+          <span style={{ fontFamily: T.fontDisp, fontWeight: 600, fontSize: "1.2rem", color: T.pinkVivid }}> H. Dadang</span>
+        </NavLink>
+
+        {/* Nav desktop */}
+        <nav style={{ display: "flex", alignItems: "center", gap: 4 }} className="hidden md:flex">
+          {links.map(([label, href]) => (
+            <NavLink key={href} to={href} end={href === home} className={({ isActive }) => `nb-link${isActive ? " active" : ""}`}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* Kanan */}
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {/* Bell */}
           <NavLink
-            to="/dashboard"
-            className="flex items-center gap-2 font-bold text-lg text-black hover:text-red-700 transition"
-            aria-label="Kosan H. Dadang dashboard"
+            to={isAdmin ? "/admin/booking-approval" : "/notifikasi"}
+            style={{ position: "relative", padding: 8, borderRadius: 8, color: T.textSub, display: "flex" }}
           >
-            <span className="text-red-700">Kosan</span> H. Dadang
+            <Bell size={20} strokeWidth={1.8} />
+            {notificationCount > 0 && (
+              <span style={{
+                position: "absolute", top: -2, right: -2,
+                backgroundColor: T.pinkVivid, color: "#fff",
+                borderRadius: "99px", width: 18, height: 18,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontSize: "0.68rem", fontWeight: 700,
+              }}>{notificationCount}</span>
+            )}
           </NavLink>
 
-          {/* Desktop Navigation */}
-          <nav
-            className="flex items-center gap-1 lg:gap-2"
-            aria-label="Navigasi penyewa"
-            style={{ display: "flex" }}
-          >
-            {links.map(([label, href]) => (
-              <NavLink
-                key={href}
-                to={href}
-                end={href === "/dashboard"}
-                className={({ isActive }) =>
-                  `px-3 py-2 rounded-lg text-sm font-medium transition ${
-                    isActive
-                      ? "bg-rose-100 text-red-700"
-                      : "text-gray-700 hover:bg-gray-100"
-                  }`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
-            <div className="relative">
-              <button
-                onClick={() => setIsProfileDropdown(!isProfileDropdown)}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 transition ml-2"
-                aria-label="Profile menu"
-              >
-                <div className="w-8 h-8 bg-gradient-to-br from-red-600 to-red-700 rounded-full flex items-center justify-center">
-                  <User size={16} className="text-white" strokeWidth={2.5} />
-                </div>
-              </button>
-
-              {isProfileDropdown && (
-                <div className="absolute right-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 py-2 w-48 z-50">
-                  <div className="px-4 py-2 border-b border-gray-100">
-                    <p className="text-sm font-medium text-gray-900">
-                      {getUserDisplayName(user, "Penyewa")}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {getUserEmail(user)}
-                    </p>
-                  </div>
-                  <NavLink
-                    to="/profil"
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    onClick={() => setIsProfileDropdown(false)}
-                  >
-                    Profil Saya
-                  </NavLink>
-                  <NavLink
-                    to="/laporan-masalah"
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    onClick={() => setIsProfileDropdown(false)}
-                  >
-                    Laporan Masalah
-                  </NavLink>
-                  <button
-                    onClick={() => {
-                      setIsProfileDropdown(false);
-                      onLogout?.();
-                    }}
-                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2 border-t border-gray-100"
-                  >
-                    <DoorOpen size={16} strokeWidth={1.8} />
-                    Logout
-                  </button>
-                </div>
-              )}
-            </div>
-          </nav>
-
-          <button
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
-            aria-expanded={isMenuOpen}
-          >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-
-        {isMenuOpen && (
-          <nav
-            className="md:hidden border-t border-gray-200 py-4 space-y-2"
-            aria-label="Navigasi mobile penyewa"
-          >
-            {links.map(([label, href]) => (
-              <NavLink
-                key={href}
-                to={href}
-                end={href === "/dashboard"}
-                className={({ isActive }) =>
-                  `block px-4 py-2 rounded-lg text-sm font-medium transition ${
-                    isActive
-                      ? "bg-rose-100 text-red-700"
-                      : "text-gray-700 hover:bg-gray-100"
-                  }`
-                }
-                onClick={closeMenu}
-              >
-                {label}
-              </NavLink>
-            ))}
-            <NavLink
-              to="/profil"
-              className="block px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100"
-              onClick={closeMenu}
-            >
-              Profil Saya
-            </NavLink>
+          {/* Profile dropdown desktop */}
+          <div style={{ position: "relative" }} className="hidden md:block">
             <button
-              className="w-full text-left px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 flex items-center gap-2 border-t border-gray-200 mt-2"
-              type="button"
-              onClick={() => {
-                closeMenu();
-                onLogout?.();
+              onClick={() => setDropOpen(!dropOpen)}
+              style={{
+                display: "flex", alignItems: "center", gap: 8,
+                padding: "4px 12px 4px 4px",
+                borderRadius: 99, border: `1px solid ${T.roseLine}`,
+                backgroundColor: T.paper, cursor: "pointer",
               }}
             >
-              <DoorOpen size={16} strokeWidth={1.8} />
-              Logout
+              <span style={{
+                width: 28, height: 28, borderRadius: "50%",
+                backgroundColor: T.pinkVivid,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}>
+                <User size={14} color="#fff" strokeWidth={2.5} />
+              </span>
+              <span style={{ fontSize: "0.82rem", fontWeight: 700, color: T.ink }}>
+                {getUserDisplayName(user, isAdmin ? "Admin" : "Penyewa")}
+              </span>
             </button>
-          </nav>
-        )}
+
+            {dropOpen && (
+              <div style={{
+                position: "absolute", right: 0, top: "calc(100% + 6px)", zIndex: 60,
+                width: 220, backgroundColor: T.paper,
+                border: `1px solid ${T.roseLine}`, borderRadius: 16,
+                boxShadow: "0 8px 24px rgba(0,0,0,0.10)", padding: 6,
+                fontFamily: T.fontUi,
+              }}>
+                <div style={{ padding: "10px 16px 10px", borderBottom: `1px solid ${T.roseLine}`, marginBottom: 4 }}>
+                  <p style={{ fontSize: "0.85rem", fontWeight: 700, color: T.ink, margin: 0 }}>
+                    {getUserDisplayName(user, isAdmin ? "Admin" : "Penyewa")}
+                  </p>
+                  <p style={{ fontSize: "0.75rem", color: T.textSub, margin: "2px 0 0" }}>{getUserEmail(user)}</p>
+                </div>
+                {profileLinks.map(([label, href]) => (
+                  <NavLink key={href} to={href} className="nb-drop" onClick={() => setDropOpen(false)}>
+                    {label}
+                  </NavLink>
+                ))}
+                <div style={{ borderTop: `1px solid ${T.roseLine}`, marginTop: 4, paddingTop: 4 }}>
+                  <button onClick={logout} className="nb-drop red" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <DoorOpen size={15} strokeWidth={1.8} /> Keluar
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Hamburger */}
+          <button
+            className="md:hidden"
+            onClick={() => setMenuOpen(!menuOpen)}
+            style={{ padding: 8, borderRadius: 8, color: T.inkSoft, cursor: "pointer", background: "none", border: "none" }}
+            aria-label="Buka menu"
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile menu */}
+      {menuOpen && (
+        <nav style={{ borderTop: `1px solid ${T.roseLine}`, padding: "8px 20px 12px", fontFamily: T.fontUi }}>
+          {mobileLinks.map(([label, href]) => (
+            <NavLink key={href} to={href} className="nb-drop" onClick={() => setMenuOpen(false)}>{label}</NavLink>
+          ))}
+          <div style={{ borderTop: `1px solid ${T.roseLine}`, marginTop: 4, paddingTop: 4 }}>
+            <button onClick={logout} className="nb-drop red" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <DoorOpen size={15} strokeWidth={1.8} /> Keluar
+            </button>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

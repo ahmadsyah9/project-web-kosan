@@ -13,7 +13,8 @@ export const bookingService = {
 
   async getUserBookings(): Promise<Booking[]> {
     const response = await api.get<any>('/booking/me');
-    return Array.isArray(response.data.data) ? response.data.data : [response.data.data];
+    const data = response.data.data;
+    return Array.isArray(data) ? data.filter(Boolean) : (data ? [data] : []);
   },
 
   async getPendingBookings(): Promise<Booking[]> {

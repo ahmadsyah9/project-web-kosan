@@ -5,22 +5,35 @@ interface PageHeaderProps {
   children?: React.ReactNode;
 }
 
-export default function PageHeader({
-  title,
-  subtitle,
-  eyebrow = "Pengelolaan kos",
-  children,
-}: PageHeaderProps) {
+export default function PageHeader({ title, subtitle, eyebrow, children }: PageHeaderProps) {
   return (
-    <header className="mb-8 flex flex-col md:flex-row md:justify-between md:items-end gap-4">
-      <div className="flex-1">
-        <p className="text-xs font-semibold text-red-600 uppercase tracking-wide mb-2">
-          {eyebrow}
-        </p>
-        <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-1">
+    <header style={{
+      marginBottom: 32,
+      display: "flex",
+      flexDirection: "column",
+      fontFamily: '"Manrope", system-ui, sans-serif',
+    }}
+    className="md:flex-row md:justify-between md:items-end md:gap-4"
+    >
+      <div style={{ flex: 1 }}>
+        {eyebrow && (
+          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "#E8215A", letterSpacing: "0.08em", marginBottom: 8 }}>
+            {eyebrow}
+          </p>
+        )}
+        <h1 style={{
+          fontSize: "clamp(1.7rem, 4vw, 2.3rem)",
+          fontWeight: 600,
+          color: "#111111",
+          margin: 0,
+          lineHeight: 1.15,
+          fontFamily: '"Playfair Display", Georgia, serif',
+        }}>
           {title}
         </h1>
-        {subtitle && <p className="text-sm text-gray-600">{subtitle}</p>}
+        {subtitle && (
+          <p style={{ fontSize: "0.85rem", color: "#6E6672", marginTop: 6 }}>{subtitle}</p>
+        )}
       </div>
       {children}
     </header>

@@ -1,8 +1,9 @@
+import { Card, GlassPage } from "../../components/GlassPage";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, CheckCircle } from "lucide-react";
 import api from "../../lib/api";
-import { Card, Button, Input } from "../../components/UI";
+import { Button, Input } from "../../components/UI";
 
 const colors = {
   pink_primary: "#E88BA8",
@@ -93,15 +94,15 @@ export default function EditProfile() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+      <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
         <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
-      </main>
+      </GlassPage>
     );
   }
 
   if (success) {
     return (
-      <main className="min-h-screen p-4 flex items-center justify-center" style={{ backgroundColor: colors.pink_light }}>
+      <GlassPage className="min-h-screen p-4 flex items-center justify-center">
         <Card variant="elevated" padding="lg" className="text-center max-w-sm">
           <div
             className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4"
@@ -116,12 +117,12 @@ export default function EditProfile() {
             Mengalihkan ke profil...
           </p>
         </Card>
-      </main>
+      </GlassPage>
     );
   }
 
   return (
-    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+    <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -267,6 +268,6 @@ export default function EditProfile() {
           </form>
         </Card>
       </div>
-    </main>
+    </GlassPage>
   );
 }

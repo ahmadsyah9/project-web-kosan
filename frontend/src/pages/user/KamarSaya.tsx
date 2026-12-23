@@ -1,8 +1,9 @@
+import { Card, GlassPage } from "../../components/GlassPage";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Home, Zap, Calendar, MapPin } from "lucide-react";
 import api from "../../lib/api";
-import { Card, Badge } from "../../components/UI";
+import { Badge } from "../../components/UI";
 
 interface Sewa {
   id: number;
@@ -67,14 +68,14 @@ export default function KamarSaya() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+      <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
         <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
-      </main>
+      </GlassPage>
     );
   }
 
   return (
-    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+    <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -222,6 +223,6 @@ export default function KamarSaya() {
           </Card>
         )}
       </div>
-    </main>
+    </GlassPage>
   );
 }

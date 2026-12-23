@@ -3,57 +3,53 @@ import { Eye, EyeOff, Mail } from "lucide-react";
 import { useState } from "react";
 import authServices from "../services/authServices";
 import type { AppUser } from "../types/auth";
-import { Button, Input, Card } from "../components/UI";
+import { Button, Input } from "../components/UI";
 
 interface LoginProps {
   onLogin: (user: AppUser) => void;
 }
 
-const colors = {
-  pink_primary: '#E88BA8',
-  pink_soft: '#F8C8D8',
-  pink_light: '#FFF1F5',
-  pink_accent: '#D96B91',
-  text_primary: '#29232A',
-  text_secondary: '#77717A',
-  border_soft: '#F2DCE5',
+const T = {
+  ink:       "#111111",
+  paper:     "#FFFFFF",
+  blush:     "#FFF6F9",
+  blushDeep: "#FBEDF3",
+  roseLine:  "#EFDAE6",
+  pinkVivid: "#E8215A",
+  textSub:   "#6E6672",
+  fontUi:    '"Manrope", system-ui, sans-serif',
+  fontDisp:  '"Playfair Display", Georgia, serif',
 };
 
+const css = `
+  .login-input { width:100%; padding:10px 14px; border-radius:10px; border:1px solid ${T.roseLine}; background:#fff; font-size:.88rem; color:${T.ink}; font-family:${T.fontUi}; transition:border-color 160ms, box-shadow 160ms; }
+  .login-input:focus { outline:none; border-color:${T.pinkVivid}; box-shadow:0 0 0 3px rgba(232,33,90,.12); }
+  .login-input::placeholder { color:#a09aa0; }
+  .btn-blk  { display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 20px;border-radius:10px;background:${T.ink};color:#fff;font-weight:700;font-size:.88rem;border:none;cursor:pointer;font-family:${T.fontUi}; }
+  .btn-blk:hover { background:#2a2a2a;transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.2); }
+  .btn-blk:disabled { opacity:.6;cursor:not-allowed;transform:none;box-shadow:none; }
+  .btn-out  { display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 20px;border-radius:10px;background:transparent;color:${T.ink};font-weight:700;font-size:.88rem;border:1.5px solid ${T.roseLine};cursor:pointer;font-family:${T.fontUi};text-decoration:none; }
+  .btn-out:hover { border-color:${T.pinkVivid};color:${T.pinkVivid}; }
+`;
+
 export default function Login({ onLogin }: LoginProps) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email,        setEmail]        = useState("");
+  const [password,     setPassword]     = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [error,        setError]        = useState("");
+  const [loading,      setLoading]      = useState(false);
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setError("");
+    if (!email.trim() || !password.trim()) { setError("Email dan password harus diisi"); return; }
     setLoading(true);
-
     try {
-      if (!email.trim() || !password.trim()) {
-        setError("Email dan password harus diisi");
-        setLoading(false);
-        return;
-      }
-
       const response = await authServices.login(email, password);
-      authServices.saveToken(response.token, {
-        id: response.user.id,
-        email: response.user.email,
-        role: response.user.role,
-        nama: response.user.nama,
-      });
-
-      onLogin({
-        id: response.user.id,
-        email: response.user.email,
-        role: response.user.role,
-        nama: response.user.nama,
-      });
+      const user = { id: response.user.id, email: response.user.email, role: response.user.role, nama: response.user.nama };
+      authServices.saveToken(response.token, user);
+      onLogin(user);
     } catch (err: any) {
-      console.error("Login error:", err);
       setError(err.response?.data?.message || "Email atau password salah");
     } finally {
       setLoading(false);
@@ -61,127 +57,108 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: colors.pink_light }}>
-      {/* Main Content */}
-      <div className="flex-1 flex items-center justify-center px-4 py-8">
-        <div className="w-full max-w-sm">
-          {/* Logo & Title */}
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style={{ backgroundColor: colors.pink_soft }}>
-              <span className="text-2xl font-bold" style={{ color: colors.pink_primary }}>KD</span>
+    <div style={{ minHeight: "100vh", display: "flex", fontFamily: T.fontUi, backgroundColor: T.blush }}>
+      <style>{css}</style>
+
+      {/* Panel kiri dekoratif */}
+      <div
+        className="hidden md:flex"
+        style={{ width: 400, flexShrink: 0, backgroundColor: T.ink, flexDirection: "column", justifyContent: "space-between", padding: "40px 44px" }}
+      >
+        <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.2rem" }}>
+          <span style={{ color: "#fff" }}>Kosan</span>
+          <span style={{ color: T.pinkVivid }}> H. Dadang</span>
+        </span>
+        <div>
+          <blockquote style={{ fontFamily: T.fontDisp, fontStyle: "italic", fontSize: "1.5rem", color: "rgba(255,255,255,0.8)", lineHeight: 1.4, marginBottom: 16 }}>
+            "Rumah kedua yang terasa seperti rumah pertama."
+          </blockquote>
+          <p style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.35)" }}>— Kosan H. Dadang, sejak 2018</p>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ height: 4, width: 48, borderRadius: 99, backgroundColor: T.pinkVivid }} />
+          <div style={{ height: 4, width: 24, borderRadius: 99, backgroundColor: "rgba(255,255,255,0.2)" }} />
+          <div style={{ height: 4, width: 12, borderRadius: 99, backgroundColor: "rgba(255,255,255,0.1)" }} />
+        </div>
+      </div>
+
+      {/* Form */}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px 20px" }}>
+        {/* Mobile logo */}
+        <div className="md:hidden" style={{ marginBottom: 32, textAlign: "center" }}>
+          <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.5rem" }}>
+            <span style={{ color: T.ink }}>Kosan</span>
+            <span style={{ color: T.pinkVivid }}> H. Dadang</span>
+          </span>
+        </div>
+
+        <div style={{ width: "100%", maxWidth: 360 }}>
+          <h2 style={{ fontFamily: T.fontDisp, fontSize: "2rem", fontWeight: 600, color: T.ink, marginBottom: 6 }}>Selamat datang</h2>
+          <p style={{ fontSize: "0.88rem", color: T.textSub, marginBottom: 32 }}>Masuk ke akun Anda untuk melanjutkan.</p>
+
+          <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+            {/* Email */}
+            <div>
+              <label style={{ fontSize: "0.82rem", fontWeight: 700, color: T.ink, display: "block", marginBottom: 6 }}>Email</label>
+              <div style={{ position: "relative" }}>
+                <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: T.textSub }}>
+                  <Mail size={16} />
+                </span>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => { setEmail(e.target.value); setError(""); }}
+                  placeholder="nama@email.com"
+                  className="login-input"
+                  style={{ paddingLeft: 38 }}
+                />
+              </div>
             </div>
-            <h1 className="text-3xl font-bold" style={{ color: colors.text_primary }}>
-              Kosan H. Dadang
-            </h1>
-            <p className="mt-2 text-sm" style={{ color: colors.text_secondary }}>
-              Kelola sewa dan kamar Anda
-            </p>
-          </div>
 
-          {/* Form Card */}
-          <Card variant="default" padding="lg">
-            <form onSubmit={submit} className="space-y-5">
-              {/* Email Input */}
-              <Input
-                label="Email"
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setError("");
-                }}
-                placeholder="nama@email.com"
-                icon={<Mail size={18} />}
-                fullWidth
-              />
-
-              {/* Password Input */}
-              <div>
-                <label className="text-sm font-semibold block mb-2" style={{ color: colors.text_primary }}>
-                  Password <span style={{ color: '#EF4444' }}>*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      setError("");
-                    }}
-                    placeholder="Masukkan password"
-                    className="w-full px-3 py-2 text-base outline-none rounded-lg"
-                    style={{
-                      border: `2px solid ${colors.border_soft}`,
-                      backgroundColor: 'white',
-                      color: colors.text_primary,
-                      fontFamily: 'inherit',
-                    }}
-                    onFocus={(e) => {
-                      e.currentTarget.style.borderColor = colors.pink_primary;
-                      e.currentTarget.style.boxShadow = `0 0 0 3px rgba(232, 139, 168, 0.1)`;
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.style.borderColor = colors.border_soft;
-                      e.currentTarget.style.boxShadow = 'none';
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 transition"
-                    style={{ color: colors.text_secondary }}
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
+            {/* Password */}
+            <div>
+              <label style={{ fontSize: "0.82rem", fontWeight: 700, color: T.ink, display: "block", marginBottom: 6 }}>Password</label>
+              <div style={{ position: "relative" }}>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => { setPassword(e.target.value); setError(""); }}
+                  placeholder="Masukkan password"
+                  className="login-input"
+                  style={{ paddingRight: 42 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Sembunyikan" : "Tampilkan"}
+                  style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: T.textSub, background: "none", border: "none", cursor: "pointer", display: "flex" }}
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
               </div>
+            </div>
 
-              {/* Error Alert */}
-              {error && (
-                <div className="p-3 rounded-lg" style={{ backgroundColor: '#FEE2E2', border: '1px solid #FECACA' }}>
-                  <p className="text-sm font-medium" style={{ color: '#DC2626' }}>
-                    {error}
-                  </p>
-                </div>
-              )}
-
-              {/* Login Button */}
-              <Button
-                type="submit"
-                variant="primary"
-                size="md"
-                fullWidth
-                loading={loading}
-              >
-                {loading ? "Memproses..." : "Masuk"}
-              </Button>
-
-              {/* Divider */}
-              <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full" style={{ borderTop: `1px solid ${colors.border_soft}` }}></div>
-                </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className="px-2" style={{ backgroundColor: 'white', color: colors.text_secondary }}>
-                    atau
-                  </span>
-                </div>
+            {error && (
+              <div style={{ padding: "10px 14px", borderRadius: 10, backgroundColor: "#FFF1F2", border: "1px solid #FECDD3" }}>
+                <p style={{ fontSize: "0.82rem", fontWeight: 600, color: "#BE123C" }}>{error}</p>
               </div>
+            )}
 
-              {/* Register Link */}
-              <Link to="/register">
-                <Button variant="outline" size="md" fullWidth>
-                  Daftar Akun Baru
-                </Button>
-              </Link>
-            </form>
-          </Card>
+            <button type="submit" className="btn-blk" disabled={loading}>
+              {loading ? "Memproses…" : "Masuk"}
+            </button>
 
-          {/* Footer Link */}
-          <div className="text-center mt-8">
-            <Link to="/" className="text-sm font-medium transition" style={{ color: colors.text_secondary }}>
-              ← Kembali ke beranda
-            </Link>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: "0.75rem", color: T.textSub }}>
+              <div style={{ flex: 1, borderTop: `1px solid ${T.roseLine}` }} />
+              atau
+              <div style={{ flex: 1, borderTop: `1px solid ${T.roseLine}` }} />
+            </div>
+
+            <Link to="/register" className="btn-out">Daftar Akun Baru</Link>
+          </form>
+
+          <div style={{ textAlign: "center", marginTop: 28 }}>
+            <Link to="/" style={{ fontSize: "0.78rem", fontWeight: 500, color: T.textSub }}>← Kembali ke beranda</Link>
           </div>
         </div>
       </div>

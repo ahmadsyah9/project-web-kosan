@@ -1,3 +1,4 @@
+import { GlassPage } from "../../components/GlassPage";
 import {
   ArrowLeft,
   CheckCircle,
@@ -155,15 +156,15 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
   if (loading) {
     return (
-      <main style={{ minHeight: "100vh", backgroundColor: "#FFF1F5" }} className="p-4 flex items-center justify-center">
+      <GlassPage className="p-4 flex items-center justify-center">
         <p style={{ color: "#77717A" }}>Memuat data...</p>
-      </main>
+      </GlassPage>
     );
   }
 
   if (success) {
     return (
-      <main style={{ minHeight: "100vh", backgroundColor: "#FFF1F5" }} className="p-4 flex items-center justify-center">
+      <GlassPage className="p-4 flex items-center justify-center">
         <div className="max-w-sm text-center">
           <div style={{ backgroundColor: "#F8C8D8" }} className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4">
             <CheckCircle style={{ color: "#E88BA8" }} size={32} />
@@ -178,12 +179,12 @@ export default function BookingWizard({ user }: BookingWizardProps) {
             </Button>
           </Link>
         </div>
-      </main>
+      </GlassPage>
     );
   }
 
   return (
-    <main style={{ minHeight: "100vh", backgroundColor: "#FFF1F5" }} className="p-4 md:p-6">
+    <GlassPage className="p-4 md:p-6">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -508,6 +509,6 @@ export default function BookingWizard({ user }: BookingWizardProps) {
           </div>
         )}
       </div>
-    </main>
+    </GlassPage>
   );
 }

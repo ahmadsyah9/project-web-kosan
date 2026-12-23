@@ -1,3 +1,4 @@
+import { Card, GlassPage } from "../../components/GlassPage";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -12,7 +13,7 @@ import {
 } from "lucide-react";
 import { tagihanService, pembayaranService } from "../../services/tagihanService";
 import PaymentHistory from "../../components/PaymentHistory";
-import { Card, Button, Badge, Input } from "../../components/UI";
+import { Button, Badge, Input } from "../../components/UI";
 
 interface Tagihan {
   id: number;
@@ -232,9 +233,9 @@ export default function Tagihan() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+      <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
         <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
-      </main>
+      </GlassPage>
     );
   }
 
@@ -245,7 +246,7 @@ export default function Tagihan() {
   const belumLunas = tagihans.filter((t) => getTagihanStatus(t) !== "LUNAS").length;
 
   return (
-    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+    <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -504,6 +505,6 @@ export default function Tagihan() {
           </div>
         </div>
       )}
-    </main>
+    </GlassPage>
   );
 }

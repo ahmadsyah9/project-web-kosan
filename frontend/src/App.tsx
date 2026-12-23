@@ -15,7 +15,6 @@ import DashboardAdmin from "./pages/admin/DashboardAdmin";
 import DataPenyewa from "./pages/admin/DataPenyewa";
 import DataKamar from "./pages/admin/DataKamar";
 import Pembayaran from "./pages/admin/Pembayaran";
-import PembayaranValidasi from "./pages/admin/PembayaranValidasi";
 import Laporan from "./pages/admin/Laporan";
 import BookingApprovalDashboard from "./pages/admin/BookingApprovalDashboard";
 import TambahKamar from "./pages/admin/TambahKamar";
@@ -25,7 +24,6 @@ import DashboardPenyewa from "./pages/user/DashboardPenyewa";
 import ProfilSaya from "./pages/user/ProfilSaya";
 import KamarSaya from "./pages/user/KamarSaya";
 import Tagihan from "./pages/user/Tagihan";
-import RiwayatPembayaran from "./pages/user/RiwayatPembayaran";
 import EditProfile from "./pages/user/EditProfile";
 import LaporanMasalah from "./pages/user/LaporanMasalah";
 import BookingWizard from "./pages/user/BookingWizard";
@@ -34,12 +32,14 @@ import NotifikasiACC from "./pages/user/NotifikasiACC";
 import authService from "./services/authServices";
 import bookingService from "./services/bookingService";
 import type { AppUser } from "./types/auth";
+import { getUserDisplayName } from "./types/auth";
 
 export default function App() {
   const navigate = useNavigate();
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [notificationCount, setNotificationCount] = useState(0);
+  const [tenantNotificationCount, setTenantNotificationCount] = useState(0);
 
   // Load user dari localStorage
   useEffect(() => {
@@ -47,6 +47,16 @@ export default function App() {
     if (currentUser) setUser(currentUser);
     setLoading(false);
   }, []);
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setUser(null);
+      navigate("/login", { replace: true });
+    };
+
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, [navigate]);
 
   // Fetch notification count untuk admin dengan polling
   useEffect(() => {
@@ -65,6 +75,27 @@ export default function App() {
 
       // Then poll setiap 10 detik untuk updates tanpa page reload
       const interval = setInterval(fetchNotificationCount, 10000);
+      return () => clearInterval(interval);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    const fetchTenantNotificationCount = async () => {
+      try {
+        const bookings = await bookingService.getUserBookings();
+        const pendingCount = (bookings || []).filter((booking) =>
+          booking?.status &&
+          ["APPROVED", "REJECTED", "CANCELLED"].includes(booking.status.toUpperCase())
+        ).length;
+        setTenantNotificationCount(pendingCount);
+      } catch (err) {
+        console.error("Error fetching tenant notification count:", err);
+      }
+    };
+
+    if (user && user.role !== "ADMIN" && user.role !== "admin") {
+      fetchTenantNotificationCount();
+      const interval = setInterval(fetchTenantNotificationCount, 15000);
       return () => clearInterval(interval);
     }
   }, [user]);
@@ -115,7 +146,6 @@ export default function App() {
           <Route path="/admin/kamar" element={<DataKamar />} />
           <Route path="/admin/kamar/tambah" element={<TambahKamar />} />
           <Route path="/admin/pembayaran" element={<Pembayaran />} />
-          <Route path="/admin/pembayaran-validasi" element={<PembayaranValidasi />} />
           <Route path="/admin/laporan" element={<Laporan />} />
           <Route path="/admin/booking-approval" element={<BookingApprovalDashboard />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
@@ -127,17 +157,29 @@ export default function App() {
   // Rute penyewa (non-admin)
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar mode="tenant" onLogout={handleLogout} user={user} />
+      <Navbar
+        mode="tenant"
+        onLogout={handleLogout}
+        user={user}
+        notificationCount={tenantNotificationCount}
+      />
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/dashboard" element={<DashboardPenyewa accountId={user.id} />} />
+        <Route
+          path="/dashboard"
+          element={
+            <DashboardPenyewa
+              accountId={user.id}
+              tenantName={getUserDisplayName(user, "Penyewa")}
+            />
+          }
+        />
         <Route path="/profil" element={<ProfilSaya accountId={user.id} />} />
         <Route path="/profil/edit" element={<EditProfile accountId={user.id} />} />
         <Route path="/pesan-kamar" element={<BookingWizard user={user as any} />} />
         <Route path="/kamar-saya" element={<KamarSaya accountId={user.id} />} />
         <Route path="/notifikasi" element={<NotifikasiACC accountId={user.id} />} />
         <Route path="/tagihan" element={<Tagihan accountId={user.id} />} />
-        <Route path="/riwayat" element={<RiwayatPembayaran accountId={user.id} />} />
         <Route path="/laporan-masalah" element={<LaporanMasalah accountId={user.id} />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>

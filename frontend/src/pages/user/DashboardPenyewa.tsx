@@ -1,11 +1,13 @@
+import { Card, GlassPage } from "../../components/GlassPage";
 import { ArrowUpRight, Home, AlertCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import api from "../../lib/api";
-import { Card, Badge } from "../../components/UI";
+import { Badge } from "../../components/UI";
 
 interface DashboardPenyewaProps {
   accountId: string | number;
+  tenantName?: string;
 }
 
 interface Sewa {
@@ -43,7 +45,7 @@ const colors = {
   border_soft: '#F2DCE5',
 };
 
-export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
+export default function DashboardPenyewa({ accountId, tenantName }: DashboardPenyewaProps) {
   const [sewa, setSewa] = useState<Sewa | null>(null);
   const [kamar, setKamar] = useState<Kamar | null>(null);
   const [tagihans, setTagihans] = useState<Tagihan[]>([]);
@@ -106,30 +108,30 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+      <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
         <div className="max-w-6xl mx-auto">
           <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
         </div>
-      </main>
+      </GlassPage>
     );
   }
 
   if (error) {
     return (
-      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+      <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
         <div className="max-w-6xl mx-auto">
           <p className="text-center font-medium" style={{ color: '#DC2626' }}>{error}</p>
         </div>
-      </main>
+      </GlassPage>
     );
   }
 
   return (
-    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+    <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto">
         <header className="mb-8">
           <h1 className="text-3xl md:text-4xl font-semibold" style={{ color: colors.text_primary }}>
-            Home
+            Halo, {tenantName?.trim() || "Penyewa"}
           </h1>
           <p className="text-sm mt-1" style={{ color: colors.text_secondary }}>
             Kelola kamar, tagihan, dan profil Anda di sini.
@@ -222,8 +224,12 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
               </Link>
               <Link to="/laporan-masalah">
                 <Card variant="default" padding="md" className="text-center hover:shadow-md transition h-full">
-                  <p className="text-2xl mb-2">⚠️</p>
-                  <p style={{ color: colors.text_primary }} className="font-semibold">Lapor Masalah</p>
+                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-full mb-2" style={{ backgroundColor: "#25D366", color: "white" }}>
+                    <svg viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true">
+                      <path d="M16.01 3.2A12.74 12.74 0 0 0 5.2 22.16L3.5 28.43l6.42-1.68A12.73 12.73 0 1 0 16.01 3.2Zm0 23.3a10.58 10.58 0 0 1-5.39-1.47l-.39-.23-3.81 1 1.02-3.72-.25-.38A10.58 10.58 0 1 1 16 26.5Zm5.8-7.92c-.32-.16-1.88-.93-2.17-1.04-.29-.1-.5-.16-.71.16-.21.32-.82 1.04-1 1.25-.18.21-.37.24-.69.08-.32-.16-1.34-.49-2.55-1.57-.94-.84-1.58-1.87-1.76-2.19-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.55.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.55-.08-.16-.71-1.71-.97-2.34-.26-.61-.52-.53-.71-.54h-.61c-.21 0-.55.08-.84.4-.29.32-1.1 1.08-1.1 2.63s1.13 3.05 1.29 3.26c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.51 1.79.66.75.24 1.44.21 1.98.13.6-.09 1.88-.77 2.14-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37Z" />
+                    </svg>
+                  </div>
+                  <p style={{ color: colors.text_primary }} className="font-semibold">Laporan Masalah</p>
                 </Card>
               </Link>
             </div>
@@ -278,6 +284,6 @@ export default function DashboardPenyewa({ accountId }: DashboardPenyewaProps) {
           </Card>
         )}
       </div>
-    </main>
+    </GlassPage>
   );
 }

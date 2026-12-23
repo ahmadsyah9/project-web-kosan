@@ -1,14 +1,9 @@
-import { ArrowLeft, Send, AlertCircle, CheckCircle } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { Card, Button, Input } from "../../components/UI";
+import { Card, GlassPage } from "../../components/GlassPage";
+import { ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 
-interface LaporanForm {
-  kategori: "kerusakan" | "fasilitas" | "kebersihan" | "lainnya";
-  judul: string;
-  deskripsi: string;
-  prioritas: "rendah" | "sedang" | "tinggi";
-}
+// Isi nomor dengan format internasional, contoh: "628123456789"
+const WHATSAPP_NUMBER = "";
 
 const colors = {
   pink_primary: "#E88BA8",
@@ -21,59 +16,12 @@ const colors = {
 };
 
 export default function LaporanMasalah() {
-  const navigate = useNavigate();
-  const [form, setForm] = useState<LaporanForm>({
-    kategori: "kerusakan",
-    judul: "",
-    deskripsi: "",
-    prioritas: "sedang",
-  });
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
-
-  function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-
-    if (!form.judul.trim() || !form.deskripsi.trim()) {
-      return setError("Judul dan deskripsi harus diisi.");
-    }
-
-    console.log("Laporan masalah:", {
-      ...form,
-      createdAt: new Date().toISOString(),
-    });
-
-    setSuccess(true);
-    setError("");
-
-    setTimeout(() => {
-      navigate("/dashboard", { replace: true });
-    }, 2000);
-  }
-
-  if (success) {
-    return (
-      <main className="min-h-screen p-4 flex items-center justify-center" style={{ backgroundColor: colors.pink_light }}>
-        <Card variant="elevated" padding="lg" className="text-center max-w-sm">
-          <div
-            className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4"
-            style={{ backgroundColor: "#D1FAE5" }}
-          >
-            <CheckCircle className="text-green-600" size={32} />
-          </div>
-          <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary }}>
-            Laporan dikirim!
-          </h2>
-          <p style={{ color: colors.text_secondary }} className="text-sm">
-            Terima kasih telah melaporkan masalah. Pemilik kos akan segera meninjau laporan Anda.
-          </p>
-        </Card>
-      </main>
-    );
-  }
+  const whatsappUrl = WHATSAPP_NUMBER
+    ? `https://wa.me/${WHATSAPP_NUMBER}`
+    : "https://wa.me/";
 
   return (
-    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+    <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -87,125 +35,28 @@ export default function LaporanMasalah() {
             <ArrowLeft size={16} /> Kembali
           </Link>
           <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
-            Laporkan Masalah
+            Hubungi Pemilik Kos
           </h1>
           <p className="text-sm" style={{ color: colors.text_secondary }}>
-            Laporkan kerusakan, masalah fasilitas, atau kebersihan kamar Anda kepada pemilik kos.
+            Sampaikan kerusakan atau masalah kamar melalui WhatsApp.
           </p>
         </div>
 
-        {/* Form Card */}
-        <Card variant="elevated" padding="lg">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Kategori */}
-            <div>
-              <label className="block text-sm font-semibold mb-1.5" style={{ color: colors.text_primary }}>
-                Kategori Masalah <span style={{ color: "#ef4444" }}>*</span>
-              </label>
-              <select
-                value={form.kategori}
-                onChange={(e) => setForm({ ...form, kategori: e.target.value as any })}
-                className="w-full px-3 py-2 rounded-lg border-2 focus:outline-none text-sm"
-                style={{
-                  borderColor: colors.border_soft,
-                  backgroundColor: "white",
-                  color: colors.text_primary,
-                }}
-              >
-                <option value="kerusakan">Kerusakan barang/fasilitas</option>
-                <option value="fasilitas">Masalah fasilitas (air, listrik, dll)</option>
-                <option value="kebersihan">Kebersihan kamar</option>
-                <option value="lainnya">Lainnya</option>
-              </select>
-            </div>
-
-            {/* Judul */}
-            <Input
-              label="Judul Laporan"
-              value={form.judul}
-              onChange={(e) => {
-                setForm({ ...form, judul: e.target.value });
-                setError("");
-              }}
-              placeholder="Contoh: Keran air bocor di kamar mandi"
-              required
-              fullWidth
-            />
-
-            {/* Deskripsi */}
-            <div>
-              <label className="block text-sm font-semibold mb-1.5" style={{ color: colors.text_primary }}>
-                Deskripsi Detail <span style={{ color: "#ef4444" }}>*</span>
-              </label>
-              <textarea
-                value={form.deskripsi}
-                onChange={(e) => {
-                  setForm({ ...form, deskripsi: e.target.value });
-                  setError("");
-                }}
-                placeholder="Jelaskan masalah secara detail agar pemilik kos dapat menindaklanjuti dengan baik."
-                rows={5}
-                className="w-full px-3 py-2 rounded-lg border-2 focus:outline-none resize-none text-sm"
-                style={{
-                  borderColor: colors.border_soft,
-                  backgroundColor: "white",
-                  color: colors.text_primary,
-                }}
-                required
-              />
-            </div>
-
-            {/* Prioritas */}
-            <div>
-              <label className="block text-sm font-semibold mb-2.5" style={{ color: colors.text_primary }}>
-                Tingkat Prioritas
-              </label>
-              <div className="flex gap-3">
-                {(["rendah", "sedang", "tinggi"] as const).map((level) => (
-                  <label key={level} className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="prioritas"
-                      value={level}
-                      checked={form.prioritas === level}
-                      onChange={(e) => setForm({ ...form, prioritas: e.target.value as any })}
-                      className="w-4 h-4"
-                      style={{ accentColor: colors.pink_primary }}
-                    />
-                    <span className="text-sm font-medium capitalize" style={{ color: colors.text_primary }}>
-                      {level === "rendah" ? "Rendah" : level === "sedang" ? "Sedang" : "Tinggi"}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* Error Message */}
-            {error && (
-              <div className="flex items-start gap-3 rounded-lg px-4 py-3" style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA" }}>
-                <AlertCircle size={18} className="text-red-600 mt-0.5 flex-shrink-0" />
-                <p className="text-sm text-red-700">{error}</p>
-              </div>
-            )}
-
-            {/* Info Box */}
-            <div
-              className="flex items-start gap-3 rounded-lg px-4 py-3"
-              style={{ backgroundColor: colors.pink_light, border: `1px solid ${colors.border_soft}` }}
-            >
-              <AlertCircle size={18} className="mt-0.5 flex-shrink-0" style={{ color: colors.pink_primary }} />
-              <p className="text-sm" style={{ color: colors.text_primary }}>
-                Pemilik kos akan menerima notifikasi laporan Anda dan akan menghubungi untuk penyelesaian masalah.
-              </p>
-            </div>
-
-            {/* Submit Button */}
-            <Button variant="primary" fullWidth type="submit">
-              <Send size={16} /> Kirim Laporan
-            </Button>
-          </form>
+        <Card variant="elevated" padding="lg" className="text-center">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center w-20 h-20 rounded-full transition hover:scale-105"
+            style={{ backgroundColor: "#25D366", color: "white" }}
+            aria-label="Buka WhatsApp"
+          >
+            <svg viewBox="0 0 32 32" width="44" height="44" fill="currentColor" aria-hidden="true">
+              <path d="M16.01 3.2A12.74 12.74 0 0 0 5.2 22.16L3.5 28.43l6.42-1.68A12.73 12.73 0 1 0 16.01 3.2Zm0 23.3a10.58 10.58 0 0 1-5.39-1.47l-.39-.23-3.81 1 1.02-3.72-.25-.38A10.58 10.58 0 1 1 16 26.5Zm5.8-7.92c-.32-.16-1.88-.93-2.17-1.04-.29-.1-.5-.16-.71.16-.21.32-.82 1.04-1 1.25-.18.21-.37.24-.69.08-.32-.16-1.34-.49-2.55-1.57-.94-.84-1.58-1.87-1.76-2.19-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.55.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.55-.08-.16-.71-1.71-.97-2.34-.26-.61-.52-.53-.71-.54h-.61c-.21 0-.55.08-.84.4-.29.32-1.1 1.08-1.1 2.63s1.13 3.05 1.29 3.26c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.51 1.79.66.75.24 1.44.21 1.98.13.6-.09 1.88-.77 2.14-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37Z" />
+            </svg>
+          </a>
         </Card>
       </div>
-    </main>
+    </GlassPage>
   );
 }

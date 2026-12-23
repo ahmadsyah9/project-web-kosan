@@ -7,20 +7,27 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Poppins", "sans-serif"],
+        sans: ["Manrope", "system-ui", "sans-serif"],
+        display: ["'Playfair Display'", "Georgia", "serif"],
       },
       colors: {
-        'kosan-pink-primary': '#E88BA8',
-        'kosan-pink-soft': '#F8C8D8',
-        'kosan-pink-light': '#FFF1F5',
-        'kosan-pink-accent': '#D96B91',
-        'kosan-text-primary': '#29232A',
-        'kosan-text-secondary': '#77717A',
-        'kosan-border-soft': '#F2DCE5',
+        // Inti brand: putih bersih, hitam tegas, pink berani
+        'ink': '#111111',
+        'ink-soft': '#3F3B42',
+        'paper': '#FFFFFF',
+        'blush': '#FFF6F9',        // latar halaman, nyaris putih
+        'blush-deep': '#FBEDF3',   // blok lembut
+        'rose-line': '#EFDAE6',    // garis / border halus
+        'pink-mid': '#F19CBB',
+        'pink-vivid': '#E8215A',   // aksen utama yang pop
+        'pink-deep': '#C4174A',
+        'text-main': '#16121A',
+        'text-sub': '#6E6672',
+      },
+      letterSpacing: {
+        tightest: '-0.04em',
       },
     },
   },
   plugins: [],
 }
-
-

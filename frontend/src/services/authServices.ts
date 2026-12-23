@@ -6,7 +6,10 @@ export const authServices = {
     // Normalize: unwrap data wrapper
     const data = response.data.data || response.data;
     return {
-      user: data.user,
+      user: {
+        ...data.user,
+        role: String(data.user.role).toUpperCase(),
+      },
       token: data.token,
     };
   },
@@ -15,7 +18,10 @@ export const authServices = {
     const response = await api.post<any>('/user/register', { nama, email, password });
     const data = response.data.data || response.data;
     return {
-      user: data.user,
+      user: {
+        ...data.user,
+        role: String(data.user.role).toUpperCase(),
+      },
       token: data.token,
     };
   },
@@ -30,8 +36,24 @@ export const authServices = {
   },
 
   getUser() {
+    const token = localStorage.getItem('token');
+    if (!token) return null;
+
     const user = localStorage.getItem('user');
-    return user ? JSON.parse(user) : null;
+    if (!user) return null;
+
+    try {
+      const parsedUser = JSON.parse(user);
+      if (!parsedUser?.id || !parsedUser?.role) return null;
+      return {
+        ...parsedUser,
+        role: String(parsedUser.role).toUpperCase(),
+      };
+    } catch {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      return null;
+    }
   },
 
   logout() {

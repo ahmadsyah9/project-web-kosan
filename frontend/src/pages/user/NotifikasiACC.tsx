@@ -1,8 +1,9 @@
+import { Card, GlassPage } from "../../components/GlassPage";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Clock, CheckCircle, XCircle, Bell } from "lucide-react";
 import bookingService from "../../services/bookingService";
-import { Card, Badge } from "../../components/UI";
+import { Badge } from "../../components/UI";
 import type { Booking } from "../../types/auth";
 
 const colors = {
@@ -56,14 +57,14 @@ export default function NotifikasiACC() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+      <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
         <p className="text-center" style={{ color: colors.text_secondary }}>Memuat notifikasi...</p>
-      </main>
+      </GlassPage>
     );
   }
 
   return (
-    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+    <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -196,6 +197,6 @@ export default function NotifikasiACC() {
           </Card>
         )}
       </div>
-    </main>
+    </GlassPage>
   );
 }
