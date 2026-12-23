@@ -11,6 +11,7 @@ import { useState, useEffect } from "react";
 import api from "../../lib/api";
 import userService from "../../services/userService";
 import bookingService from "../../services/bookingService";
+import { Button } from "../../components/UI";
 import type { User } from "../../types/auth";
 
 interface KamarData {
@@ -154,28 +155,27 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 flex items-center justify-center">
-        <p className="text-gray-600">Memuat data...</p>
+      <main style={{ minHeight: "100vh", backgroundColor: "#FFF1F5" }} className="p-4 flex items-center justify-center">
+        <p style={{ color: "#77717A" }}>Memuat data...</p>
       </main>
     );
   }
 
   if (success) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 flex items-center justify-center">
+      <main style={{ minHeight: "100vh", backgroundColor: "#FFF1F5" }} className="p-4 flex items-center justify-center">
         <div className="max-w-sm text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
-            <CheckCircle className="text-green-600" size={32} />
+          <div style={{ backgroundColor: "#F8C8D8" }} className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4">
+            <CheckCircle style={{ color: "#E88BA8" }} size={32} />
           </div>
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Pesanan Berhasil!</h2>
-          <p className="text-gray-600 text-sm mb-6">
+          <h2 style={{ color: "#29232A" }} className="text-xl font-bold mb-2">Pesanan Berhasil!</h2>
+          <p style={{ color: "#77717A" }} className="text-sm mb-6">
             Admin akan memeriksa pesanan Anda segera. Cek halaman notifikasi untuk melihat status.
           </p>
-          <Link
-            to="/notifikasi"
-            className="inline-block px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium"
-          >
-            Lihat Notifikasi
+          <Link to="/notifikasi">
+            <Button style={{ backgroundColor: "#E88BA8", color: "white" }}>
+              Lihat Notifikasi
+            </Button>
           </Link>
         </div>
       </main>
@@ -183,15 +183,15 @@ export default function BookingWizard({ user }: BookingWizardProps) {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6">
+    <main style={{ minHeight: "100vh", backgroundColor: "#FFF1F5" }} className="p-4 md:p-6">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 text-red-700 hover:text-red-800 mb-4 font-medium text-sm">
+          <Link to="/" style={{ color: "#E88BA8" }} className="inline-flex items-center gap-2 hover:opacity-80 mb-4 font-medium text-sm transition">
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Pesan Kamar</h1>
-          <p className="text-gray-600 mt-2">Step {currentStep} dari 3</p>
+          <h1 style={{ color: "#29232A" }} className="text-2xl md:text-3xl font-bold">Pesan Kamar</h1>
+          <p style={{ color: "#77717A" }} className="mt-2">Step {currentStep} dari 3</p>
         </div>
 
         {/* Progress Bar */}
@@ -200,25 +200,26 @@ export default function BookingWizard({ user }: BookingWizardProps) {
             {[1, 2, 3].map((step) => (
               <div key={step} className="flex items-center flex-1">
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm ${
-                    step <= currentStep
-                      ? "bg-red-700 text-white"
-                      : "bg-gray-200 text-gray-600"
-                  }`}
+                  style={{
+                    backgroundColor: step <= currentStep ? "#E88BA8" : "#F2DCE5",
+                    color: step <= currentStep ? "white" : "#77717A",
+                  }}
+                  className="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm"
                 >
                   {step}
                 </div>
                 {step < 3 && (
                   <div
-                    className={`flex-1 h-1 mx-2 ${
-                      step < currentStep ? "bg-red-700" : "bg-gray-200"
-                    }`}
+                    style={{
+                      backgroundColor: step < currentStep ? "#E88BA8" : "#F2DCE5",
+                    }}
+                    className="flex-1 h-1 mx-2"
                   />
                 )}
               </div>
             ))}
           </div>
-          <div className="flex justify-between text-xs text-gray-600">
+          <div style={{ color: "#77717A" }} className="flex justify-between text-xs">
             <span>Data Diri</span>
             <span>Pilih Kamar</span>
             <span>Pembayaran</span>
@@ -227,105 +228,109 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
         {/* Error Message */}
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
-            <AlertCircle className="text-red-600 flex-shrink-0 mt-0.5" size={18} />
-            <p className="text-sm text-red-700">{error}</p>
+          <div style={{ backgroundColor: "#FFEBEE", borderColor: "#FFCDD2", color: "#C62828" }} className="mb-6 p-4 border rounded-lg flex items-start gap-3">
+            <AlertCircle className="flex-shrink-0 mt-0.5" size={18} />
+            <p className="text-sm">{error}</p>
           </div>
         )}
 
         {/* STEP 1: DATA DIRI */}
         {currentStep === 1 && (
-          <form onSubmit={(e) => { e.preventDefault(); handleStep1Submit(); }} className="bg-white rounded-lg p-6 md:p-8 space-y-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6">Lengkapi Data Diri</h2>
+          <div style={{ backgroundColor: "white", borderRadius: "0.5rem" }} className="p-6 md:p-8 space-y-6">
+            <h2 style={{ color: "#29232A" }} className="text-xl font-semibold mb-6">Lengkapi Data Diri</h2>
 
             {/* Nama */}
             <div>
-              <label className="block text-sm font-semibold text-gray-900 mb-2">
-                Nama <span className="text-red-500">*</span>
+              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+                Nama <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <input
                 type="text"
                 value={formDataDiri.nama}
                 onChange={(e) => setFormDataDiri({ ...formDataDiri, nama: e.target.value })}
                 placeholder="Nama lengkap"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700"
+                style={{ borderColor: "#F2DCE5", outlineColor: "#E88BA8" }}
+                className="w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2"
                 required
               />
             </div>
 
             {/* Nomor HP */}
             <div>
-              <label className="block text-sm font-semibold text-gray-900 mb-2">
-                Nomor HP <span className="text-red-500">*</span>
+              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+                Nomor HP <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <input
                 type="tel"
                 value={formDataDiri.noHp}
                 onChange={(e) => setFormDataDiri({ ...formDataDiri, noHp: e.target.value })}
                 placeholder="08xx-xxxx-xxxx"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700"
+                style={{ borderColor: "#F2DCE5", outlineColor: "#E88BA8" }}
+                className="w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2"
                 required
               />
             </div>
 
             {/* Nomor KTP */}
             <div>
-              <label className="block text-sm font-semibold text-gray-900 mb-2">
-                Nomor KTP <span className="text-red-500">*</span>
+              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+                Nomor KTP <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <input
                 type="text"
                 value={formDataDiri.noKtp}
                 onChange={(e) => setFormDataDiri({ ...formDataDiri, noKtp: e.target.value })}
                 placeholder="Nomor identitas"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700"
+                style={{ borderColor: "#F2DCE5", outlineColor: "#E88BA8" }}
+                className="w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2"
                 required
               />
             </div>
 
             {/* Alamat */}
             <div>
-              <label className="block text-sm font-semibold text-gray-900 mb-2">
-                Alamat <span className="text-red-500">*</span>
+              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+                Alamat <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <textarea
                 value={formDataDiri.alamat}
                 onChange={(e) => setFormDataDiri({ ...formDataDiri, alamat: e.target.value })}
                 placeholder="Jalan, nomor, kota, provinsi"
                 rows={3}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700 resize-none"
+                style={{ borderColor: "#F2DCE5", outlineColor: "#E88BA8" }}
+                className="w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 resize-none"
                 required
               />
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 pt-4 border-t">
-              <Link
-                to="/"
-                className="px-6 py-2.5 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
-              >
-                Batal
+            <div style={{ borderColor: "#F2DCE5" }} className="flex gap-3 pt-4 border-t">
+              <Link to="/" className="flex-1">
+                <Button variant="secondary" className="w-full">
+                  Batal
+                </Button>
               </Link>
-              <button
-                type="submit"
+              <Button
+                onClick={handleStep1Submit}
                 disabled={submitting}
-                className="flex-1 px-6 py-2.5 bg-red-700 hover:bg-red-800 disabled:bg-gray-300 text-white rounded-lg font-medium flex items-center justify-center gap-2"
+                className="flex-1 flex items-center justify-center gap-2"
+                style={{ backgroundColor: "#E88BA8", color: "white" }}
               >
                 Lanjut <ChevronRight size={18} />
-              </button>
+              </Button>
             </div>
-          </form>
+          </div>
         )}
 
         {/* STEP 2: PILIH KAMAR */}
         {currentStep === 2 && (
-          <form onSubmit={(e) => { e.preventDefault(); handleStep2Submit(); }} className="bg-white rounded-lg p-6 md:p-8 space-y-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6">Pilih Kamar & Durasi</h2>
+          <div style={{ backgroundColor: "white", borderRadius: "0.5rem" }} className="p-6 md:p-8 space-y-6">
+            <h2 style={{ color: "#29232A" }} className="text-xl font-semibold mb-6">Pilih Kamar & Durasi</h2>
 
             {/* Pilih Kamar */}
             <div>
-              <label className="block text-sm font-semibold text-gray-900 mb-3">
-                Pilih Kamar <span className="text-red-500">*</span>
+              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-3">
+                Pilih Kamar <span style={{ color: "#D96B91" }}>*</span>
               </label>
               {kamarList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -334,58 +339,60 @@ export default function BookingWizard({ user }: BookingWizardProps) {
                       key={kamar.id}
                       type="button"
                       onClick={() => setSelectedRoomId(kamar.id)}
-                      className={`p-4 border-2 rounded-lg text-left transition ${
-                        selectedRoomId === kamar.id
-                          ? "border-red-700 bg-rose-50"
-                          : "border-gray-200 hover:border-gray-300"
-                      }`}
+                      style={{
+                        borderColor: selectedRoomId === kamar.id ? "#E88BA8" : "#F2DCE5",
+                        backgroundColor: selectedRoomId === kamar.id ? "#F8C8D8" : "white",
+                      }}
+                      className="p-4 border-2 rounded-lg text-left transition"
                     >
                       <div className="flex items-start justify-between">
                         <div>
-                          <p className="font-semibold text-gray-900">Kamar {kamar.nomor}</p>
-                          <p className="text-xs text-gray-600 mt-1">{kamar.fasilitas || "Standar"}</p>
-                          <p className="text-sm font-medium text-red-700 mt-2">
+                          <p style={{ color: "#29232A" }} className="font-semibold">Kamar {kamar.nomor}</p>
+                          <p style={{ color: "#77717A" }} className="text-xs mt-1">{kamar.fasilitas || "Standar"}</p>
+                          <p style={{ color: "#E88BA8" }} className="text-sm font-medium mt-2">
                             Rp {kamar.harga.toLocaleString('id-ID')}
                           </p>
                         </div>
                         {selectedRoomId === kamar.id && (
-                          <CheckCircle className="text-red-700" size={20} />
+                          <CheckCircle style={{ color: "#E88BA8" }} size={20} />
                         )}
                       </div>
                     </button>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 bg-gray-50 rounded-lg border border-gray-200">
-                  <BedDouble className="mx-auto text-gray-400 mb-2" size={32} />
-                  <p className="text-gray-600 text-sm">Belum ada kamar kosong</p>
+                <div style={{ backgroundColor: "#F8C8D8", borderColor: "#F2DCE5" }} className="text-center py-8 rounded-lg border">
+                  <BedDouble style={{ color: "#F2DCE5" }} className="mx-auto mb-2" size={32} />
+                  <p style={{ color: "#77717A" }} className="text-sm">Belum ada kamar kosong</p>
                 </div>
               )}
             </div>
 
             {/* Tanggal Masuk */}
             <div>
-              <label className="block text-sm font-semibold text-gray-900 mb-2">
-                Tanggal Masuk <span className="text-red-500">*</span>
+              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+                Tanggal Masuk <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <input
                 type="date"
                 value={moveInDate}
                 onChange={(e) => setMoveInDate(e.target.value)}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700"
+                style={{ borderColor: "#F2DCE5", outlineColor: "#E88BA8" }}
+                className="w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2"
                 required
               />
             </div>
 
             {/* Durasi */}
             <div>
-              <label className="block text-sm font-semibold text-gray-900 mb-2">
-                Durasi Sewa <span className="text-red-500">*</span>
+              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+                Durasi Sewa <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <select
                 value={durasiButlan}
                 onChange={(e) => setDurasiButlan(e.target.value)}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700"
+                style={{ borderColor: "#F2DCE5", outlineColor: "#E88BA8" }}
+                className="w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2"
               >
                 <option value="1">1 Bulan</option>
                 <option value="3">3 Bulan</option>
@@ -393,50 +400,52 @@ export default function BookingWizard({ user }: BookingWizardProps) {
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 pt-4 border-t">
-              <button
+            <div style={{ borderColor: "#F2DCE5" }} className="flex gap-3 pt-4 border-t">
+              <Button
                 type="button"
                 onClick={() => setCurrentStep(1)}
-                className="px-6 py-2.5 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+                variant="secondary"
+                className="flex-1"
               >
                 Kembali
-              </button>
-              <button
-                type="submit"
-                className="flex-1 px-6 py-2.5 bg-red-700 hover:bg-red-800 text-white rounded-lg font-medium flex items-center justify-center gap-2"
+              </Button>
+              <Button
+                onClick={handleStep2Submit}
+                className="flex-1 flex items-center justify-center gap-2"
+                style={{ backgroundColor: "#E88BA8", color: "white" }}
               >
                 Lanjut <ChevronRight size={18} />
-              </button>
+              </Button>
             </div>
-          </form>
+          </div>
         )}
 
         {/* STEP 3: PEMBAYARAN */}
         {currentStep === 3 && (
-          <div className="bg-white rounded-lg p-6 md:p-8 space-y-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6">Konfirmasi Pembayaran</h2>
+          <div style={{ backgroundColor: "white", borderRadius: "0.5rem" }} className="p-6 md:p-8 space-y-6">
+            <h2 style={{ color: "#29232A" }} className="text-xl font-semibold mb-6">Konfirmasi Pembayaran</h2>
 
             {/* Summary */}
-            <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+            <div style={{ backgroundColor: "#F8C8D8" }} className="rounded-lg p-4 space-y-3">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Kamar:</span>
-                <span className="font-semibold text-gray-900">
+                <span style={{ color: "#77717A" }}>Kamar:</span>
+                <span style={{ color: "#29232A" }} className="font-semibold">
                   Kamar {kamarList.find(k => k.id === selectedRoomId)?.nomor}
                 </span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Harga:</span>
-                <span className="font-semibold text-gray-900">
+                <span style={{ color: "#77717A" }}>Harga:</span>
+                <span style={{ color: "#29232A" }} className="font-semibold">
                   Rp {(kamarList.find(k => k.id === selectedRoomId)?.harga || 0).toLocaleString('id-ID')} / bulan
                 </span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Durasi:</span>
-                <span className="font-semibold text-gray-900">{durasiButlan} Bulan</span>
+                <span style={{ color: "#77717A" }}>Durasi:</span>
+                <span style={{ color: "#29232A" }} className="font-semibold">{durasiButlan} Bulan</span>
               </div>
-              <div className="flex justify-between text-sm border-t pt-3">
-                <span className="text-gray-600">Total:</span>
-                <span className="font-semibold text-red-700 text-lg">
+              <div style={{ borderColor: "#F2DCE5" }} className="flex justify-between text-sm border-t pt-3">
+                <span style={{ color: "#77717A" }}>Total:</span>
+                <span style={{ color: "#E88BA8" }} className="font-semibold text-lg">
                   Rp {((kamarList.find(k => k.id === selectedRoomId)?.harga || 0) * parseInt(durasiButlan)).toLocaleString('id-ID')}
                 </span>
               </div>
@@ -444,8 +453,8 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
             {/* Metode Pembayaran */}
             <div>
-              <label className="block text-sm font-semibold text-gray-900 mb-3">
-                Metode Pembayaran <span className="text-red-500">*</span>
+              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-3">
+                Metode Pembayaran <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <div className="space-y-2">
                 {[
@@ -454,37 +463,47 @@ export default function BookingWizard({ user }: BookingWizardProps) {
                   { value: 'QRIS', label: '📲 QRIS' },
                   { value: 'TUNAI', label: '💵 Tunai' },
                 ].map((method) => (
-                  <label key={method.value} className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
+                  <label
+                    key={method.value}
+                    style={{
+                      borderColor: "#F2DCE5",
+                      backgroundColor: metodePayment === method.value ? "#F8C8D8" : "white",
+                    }}
+                    className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition"
+                  >
                     <input
                       type="radio"
                       name="metode"
                       value={method.value}
                       checked={metodePayment === method.value}
                       onChange={(e) => setMetodePayment(e.target.value)}
-                      className="w-4 h-4 text-red-700"
+                      style={{ accentColor: "#E88BA8" }}
+                      className="w-4 h-4"
                     />
-                    <span className="text-sm font-medium text-gray-900">{method.label}</span>
+                    <span style={{ color: "#29232A" }} className="text-sm font-medium">{method.label}</span>
                   </label>
                 ))}
               </div>
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 pt-4 border-t">
-              <button
+            <div style={{ borderColor: "#F2DCE5" }} className="flex gap-3 pt-4 border-t">
+              <Button
                 type="button"
                 onClick={() => setCurrentStep(2)}
-                className="px-6 py-2.5 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+                variant="secondary"
+                className="flex-1"
               >
                 Kembali
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleStep3Submit}
                 disabled={submitting}
-                className="flex-1 px-6 py-2.5 bg-red-700 hover:bg-red-800 disabled:bg-gray-300 text-white rounded-lg font-medium"
+                className="flex-1"
+                style={{ backgroundColor: "#E88BA8", color: "white" }}
               >
                 {submitting ? "Memproses..." : "Konfirmasi Pesanan"}
-              </button>
+              </Button>
             </div>
           </div>
         )}
