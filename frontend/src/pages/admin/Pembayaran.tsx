@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Search, FileText } from "lucide-react";
 import PageHeader from "./components/PageHeader";
 import api from "../../lib/api";
+import { Card, Badge } from "../../components/UI";
 
 interface Pembayaran {
   id: number;
@@ -16,11 +17,21 @@ interface Pembayaran {
   catatanAdmin?: string;
 }
 
+const colors = {
+  pink_primary: '#E88BA8',
+  pink_soft: '#F8C8D8',
+  pink_light: '#FFF1F5',
+  pink_accent: '#D96B91',
+  text_primary: '#29232A',
+  text_secondary: '#77717A',
+  border_soft: '#F2DCE5',
+};
+
 export default function Pembayaran() {
   const [pembayaran, setPembayaran] = useState<Pembayaran[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<"ALL" | "SUKSES" | "PENDING" | "GAGAL">("SUKSES");
+  const [filter, setFilter] = useState<"ALL" | "SUKSES" | "PENDING" | "GAGAL" | "MENUNGGU_VERIFIKASI">("ALL");
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -50,16 +61,17 @@ export default function Pembayaran() {
     return () => clearInterval(interval);
   }, []);
 
-  const getStatusColor = (status: string) => {
+  const getStatusVariant = (status: string) => {
     switch (status) {
       case "SUKSES":
-        return "bg-green-100 text-green-800";
+        return "success";
       case "PENDING":
-        return "bg-yellow-100 text-yellow-800";
+      case "MENUNGGU_VERIFIKASI":
+        return "warning";
       case "GAGAL":
-        return "bg-red-100 text-red-800";
+        return "danger";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "default";
     }
   };
 
@@ -68,6 +80,8 @@ export default function Pembayaran() {
       case "SUKSES":
         return "Lunas";
       case "PENDING":
+        return "Pending";
+      case "MENUNGGU_VERIFIKASI":
         return "Menunggu Verifikasi";
       case "GAGAL":
         return "Ditolak";
@@ -87,7 +101,7 @@ export default function Pembayaran() {
   const stats = {
     total: pembayaran.length,
     sukses: pembayaran.filter(p => p.status === "SUKSES").length,
-    pending: pembayaran.filter(p => p.status === "PENDING").length,
+    pending: pembayaran.filter(p => p.status === "PENDING" || p.status === "MENUNGGU_VERIFIKASI").length,
     gagal: pembayaran.filter(p => p.status === "GAGAL").length,
     totalValue: pembayaran
       .filter(p => p.status === "SUKSES")
@@ -96,14 +110,14 @@ export default function Pembayaran() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
-        <p className="text-center text-gray-600">Memuat...</p>
+      <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
+        <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-6 lg:p-8">
+    <main className="min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
       <div className="max-w-7xl mx-auto">
         <PageHeader
           title="Riwayat Pembayaran"
@@ -112,24 +126,24 @@ export default function Pembayaran() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white rounded-lg shadow p-6">
-            <p className="text-sm text-gray-600">Total Transaksi</p>
-            <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-          </div>
-          <div className="bg-green-50 rounded-lg shadow p-6 border border-green-200">
-            <p className="text-sm text-green-700 font-medium">Total Lunas</p>
-            <p className="text-2xl font-bold text-green-700">
+          <Card variant="elevated" padding="md">
+            <p className="text-sm mb-2" style={{ color: colors.text_secondary }}>Total Transaksi</p>
+            <p className="text-2xl font-bold" style={{ color: colors.text_primary }}>{stats.total}</p>
+          </Card>
+          <Card variant="elevated" padding="md" className="border-2" style={{ borderColor: '#10b981' }}>
+            <p className="text-sm font-medium mb-2" style={{ color: '#10b981' }}>Total Lunas</p>
+            <p className="text-2xl font-bold" style={{ color: '#10b981' }}>
               Rp {stats.totalValue.toLocaleString("id-ID")}
             </p>
-          </div>
-          <div className="bg-yellow-50 rounded-lg shadow p-6 border border-yellow-200">
-            <p className="text-sm text-yellow-700 font-medium">Menunggu</p>
-            <p className="text-2xl font-bold text-yellow-700">{stats.pending}</p>
-          </div>
-          <div className="bg-red-50 rounded-lg shadow p-6 border border-red-200">
-            <p className="text-sm text-red-700 font-medium">Ditolak</p>
-            <p className="text-2xl font-bold text-red-700">{stats.gagal}</p>
-          </div>
+          </Card>
+          <Card variant="elevated" padding="md" className="border-2" style={{ borderColor: '#f59e0b' }}>
+            <p className="text-sm font-medium mb-2" style={{ color: '#f59e0b' }}>Menunggu</p>
+            <p className="text-2xl font-bold" style={{ color: '#f59e0b' }}>{stats.pending}</p>
+          </Card>
+          <Card variant="elevated" padding="md" className="border-2" style={{ borderColor: '#ef4444' }}>
+            <p className="text-sm font-medium mb-2" style={{ color: '#ef4444' }}>Ditolak</p>
+            <p className="text-2xl font-bold" style={{ color: '#ef4444' }}>{stats.gagal}</p>
+          </Card>
         </div>
 
         {/* Search & Filter */}
@@ -137,33 +151,43 @@ export default function Pembayaran() {
           <div className="relative flex-1">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2"
+              style={{ color: colors.text_secondary }}
             />
             <input
               type="text"
               placeholder="Cari pembayaran..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+              className="w-full pl-10 pr-4 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 transition"
+              style={{
+                border: `2px solid ${colors.border_soft}`,
+                color: colors.text_primary,
+              }}
+              onFocus={(e) => e.currentTarget.style.borderColor = colors.pink_primary}
+              onBlur={(e) => e.currentTarget.style.borderColor = colors.border_soft}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <div className="flex gap-2">
-            {(["ALL", "SUKSES", "PENDING", "GAGAL"] as const).map((f) => (
+          <div className="flex gap-2 flex-wrap">
+            {(["ALL", "SUKSES", "PENDING", "MENUNGGU_VERIFIKASI", "GAGAL"] as const).map((f) => (
               <button
                 key={f}
                 onClick={() => setFilter(f)}
-                className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
-                  filter === f
-                    ? "bg-red-700 text-white"
-                    : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
-                }`}
+                className="px-4 py-2 rounded-lg font-medium text-sm transition"
+                style={{
+                  backgroundColor: filter === f ? colors.pink_primary : 'white',
+                  color: filter === f ? 'white' : colors.text_primary,
+                  border: `2px solid ${filter === f ? colors.pink_primary : colors.border_soft}`,
+                }}
               >
                 {f === "ALL"
                   ? "Semua"
                   : f === "SUKSES"
                   ? "Lunas"
                   : f === "PENDING"
-                  ? "Menunggu"
+                  ? "Pending"
+                  : f === "MENUNGGU_VERIFIKASI"
+                  ? "Verifikasi"
                   : "Ditolak"}
               </button>
             ))}
@@ -172,56 +196,59 @@ export default function Pembayaran() {
 
         {/* Table */}
         {filteredPembayaran.length > 0 ? (
-          <div className="bg-white rounded-lg shadow overflow-hidden">
+          <Card variant="elevated" padding="none" className="overflow-hidden">
             <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+              <thead style={{ backgroundColor: colors.pink_soft, borderBottom: `2px solid ${colors.border_soft}` }}>
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style={{ color: colors.text_primary }}>
                     No
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style={{ color: colors.text_primary }}>
                     Tanggal
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style={{ color: colors.text_primary }}>
                     Nominal
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style={{ color: colors.text_primary }}>
                     Metode
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style={{ color: colors.text_primary }}>
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style={{ color: colors.text_primary }}>
                     Aksi
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody style={{ borderColor: colors.border_soft }}>
                 {filteredPembayaran.map((item, index) => (
-                  <tr key={item.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <tr key={item.id} className="hover:bg-pink-50 transition" style={{ borderBottom: `1px solid ${colors.border_soft}` }}>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_primary }}>
                       {String(index + 1).padStart(2, "0")}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_primary }}>
                       {item.tanggalBayar
                         ? new Date(item.tanggalBayar).toLocaleDateString("id-ID")
                         : new Date(item.createdAt).toLocaleDateString("id-ID")}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium" style={{ color: colors.text_primary }}>
                       Rp {item.jumlah.toLocaleString("id-ID")}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
                       {item.metode === "TRANSFER_BANK" ? "Transfer Bank" : item.metode}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(item.status)}`}>
+                      <Badge variant={getStatusVariant(item.status)} size="sm">
                         {getStatusLabel(item.status)}
-                      </span>
+                      </Badge>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                       <button
                         onClick={() => setSelectedId(selectedId === item.id ? null : item.id)}
-                        className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-3 py-1 rounded transition inline-flex items-center gap-1"
+                        className="transition inline-flex items-center gap-1 px-3 py-1 rounded"
+                        style={{ color: colors.pink_primary }}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.pink_soft}
+                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                       >
                         <FileText size={14} /> {selectedId === item.id ? "Tutup" : "Detail"}
                       </button>
@@ -233,45 +260,45 @@ export default function Pembayaran() {
 
             {/* Detail Rows */}
             {selectedId !== null && (
-              <div className="bg-gray-50 border-t p-6">
+              <div style={{ backgroundColor: colors.pink_soft, borderTop: `2px solid ${colors.border_soft}` }} className="p-6">
                 {(() => {
                   const p = filteredPembayaran.find(item => item.id === selectedId);
                   if (!p) return null;
 
                   return (
                     <div className="max-w-4xl">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                      <h3 className="text-lg font-semibold mb-4" style={{ color: colors.text_primary }}>
                         Detail Pembayaran #{p.id}
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                          <p className="text-sm text-gray-600">Tagihan ID</p>
-                          <p className="text-lg font-semibold text-gray-900">#{p.tagihanId}</p>
+                          <p className="text-sm mb-1" style={{ color: colors.text_secondary }}>Tagihan ID</p>
+                          <p className="text-lg font-semibold" style={{ color: colors.text_primary }}>#{p.tagihanId}</p>
                         </div>
                         <div>
-                          <p className="text-sm text-gray-600">Nominal</p>
-                          <p className="text-lg font-semibold text-gray-900">
+                          <p className="text-sm mb-1" style={{ color: colors.text_secondary }}>Nominal</p>
+                          <p className="text-lg font-semibold" style={{ color: colors.text_primary }}>
                             Rp {p.jumlah.toLocaleString("id-ID")}
                           </p>
                         </div>
                         <div>
-                          <p className="text-sm text-gray-600">Tanggal Pembayaran</p>
-                          <p className="text-lg font-semibold text-gray-900">
+                          <p className="text-sm mb-1" style={{ color: colors.text_secondary }}>Tanggal Pembayaran</p>
+                          <p className="text-lg font-semibold" style={{ color: colors.text_primary }}>
                             {p.tanggalBayar
                               ? new Date(p.tanggalBayar).toLocaleDateString("id-ID")
                               : "-"}
                           </p>
                         </div>
                         <div>
-                          <p className="text-sm text-gray-600">Metode</p>
-                          <p className="text-lg font-semibold text-gray-900">{p.metode}</p>
+                          <p className="text-sm mb-1" style={{ color: colors.text_secondary }}>Metode</p>
+                          <p className="text-lg font-semibold" style={{ color: colors.text_primary }}>{p.metode}</p>
                         </div>
                       </div>
 
                       {p.catatanAdmin && (
-                        <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded">
-                          <p className="text-sm font-medium text-blue-900">Catatan Admin:</p>
-                          <p className="text-sm text-blue-700 mt-1">{p.catatanAdmin}</p>
+                        <div className="mt-4 p-4 rounded" style={{ backgroundColor: colors.pink_light, border: `2px solid ${colors.border_soft}` }}>
+                          <p className="text-sm font-medium mb-1" style={{ color: colors.pink_primary }}>Catatan Admin:</p>
+                          <p className="text-sm" style={{ color: colors.text_secondary }}>{p.catatanAdmin}</p>
                         </div>
                       )}
                     </div>
@@ -279,11 +306,11 @@ export default function Pembayaran() {
                 })()}
               </div>
             )}
-          </div>
+          </Card>
         ) : (
-          <div className="bg-white rounded-lg shadow p-8 text-center">
-            <p className="text-gray-600">Tidak ada pembayaran dengan filter ini</p>
-          </div>
+          <Card variant="elevated" padding="lg" className="text-center">
+            <p style={{ color: colors.text_secondary }}>Tidak ada pembayaran dengan filter ini</p>
+          </Card>
         )}
       </div>
     </main>
