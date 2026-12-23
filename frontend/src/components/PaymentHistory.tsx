@@ -156,7 +156,8 @@ export default function PaymentHistory({
         return (
           <div
             key={p.id}
-            className="border border-gray-200 rounded-lg p-4 space-y-3"
+            id={`pembayaran-${p.id}`}
+            className="border border-gray-200 rounded-lg p-4 space-y-3 scroll-mt-24"
           >
             <div className="flex justify-between items-start">
               <div>

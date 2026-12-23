@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'102e9ba13a97f4cd7a5c1394991b2f0e55ac0491002c3cedb2a3b748b9aec8a3'>;
+  StorageHashBase<'bbe9d14979ae5323027013dc595142ba846337a52dc494c9bc99a50ed7491f9c'>;
 export type ExecutionHash =
   ExecutionHashBase<'c4c5e9ad398e9aaefd0e56e8e088b15334abe795aff357e429cd186ace8b2581'>;
 export type ProfileHash =
@@ -291,8 +291,8 @@ type FieldTypeOverrides = {
           readonly input: 'TRANSFER_BANK' | 'E_WALLET' | 'QRIS' | 'TUNAI';
         };
         readonly status: {
-          readonly output: 'PENDING' | 'SUKSES' | 'GAGAL';
-          readonly input: 'PENDING' | 'SUKSES' | 'GAGAL';
+          readonly output: 'PENDING' | 'MENUNGGU_VERIFIKASI' | 'SUKSES' | 'GAGAL';
+          readonly input: 'PENDING' | 'MENUNGGU_VERIFIKASI' | 'SUKSES' | 'GAGAL';
         };
       };
       readonly Sewa: {
@@ -356,8 +356,8 @@ type ColumnTypeOverrides = {
         readonly input: 'TRANSFER_BANK' | 'E_WALLET' | 'QRIS' | 'TUNAI';
       };
       readonly status: {
-        readonly output: 'PENDING' | 'SUKSES' | 'GAGAL';
-        readonly input: 'PENDING' | 'SUKSES' | 'GAGAL';
+        readonly output: 'PENDING' | 'MENUNGGU_VERIFIKASI' | 'SUKSES' | 'GAGAL';
+        readonly input: 'PENDING' | 'MENUNGGU_VERIFIKASI' | 'SUKSES' | 'GAGAL';
       };
     };
     readonly Sewa: {
@@ -1144,7 +1144,7 @@ type ContractBase = Omit<
             };
             readonly StatusPembayaran: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['PENDING', 'SUKSES', 'GAGAL'];
+              readonly values: readonly ['PENDING', 'MENUNGGU_VERIFIKASI', 'SUKSES', 'GAGAL'];
             };
             readonly StatusSewa: {
               readonly kind: 'valueSet';
@@ -1794,6 +1794,7 @@ type ContractBase = Omit<
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
               { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'MENUNGGU_VERIFIKASI'; readonly value: 'MENUNGGU_VERIFIKASI' },
               { readonly name: 'SUKSES'; readonly value: 'SUKSES' },
               { readonly name: 'GAGAL'; readonly value: 'GAGAL' },
             ];
@@ -1845,6 +1846,7 @@ type ContractBase = Omit<
           ];
           readonly StatusPembayaran: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
+            { readonly name: 'MENUNGGU_VERIFIKASI'; readonly value: 'MENUNGGU_VERIFIKASI' },
             { readonly name: 'SUKSES'; readonly value: 'SUKSES' },
             { readonly name: 'GAGAL'; readonly value: 'GAGAL' },
           ];

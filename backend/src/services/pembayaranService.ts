@@ -155,6 +155,7 @@ export class PembayaranService {
       return Array.isArray(updatedArray) ? updatedArray[0] : updatedArray;
     } catch (error) {
       if (error instanceof AppError) throw error;
+      console.error('Gagal mengupdate bukti transfer:', error);
       throw new AppError(500, 'Gagal mengupdate bukti transfer');
     }
   }
@@ -192,6 +193,7 @@ export class PembayaranService {
       return Array.isArray(updatedArray) ? updatedArray[0] : updatedArray;
     } catch (error) {
       if (error instanceof AppError) throw error;
+      console.error('Gagal approve pembayaran:', error);
       throw new AppError(500, 'Gagal approve pembayaran');
     }
   }
@@ -223,6 +225,7 @@ export class PembayaranService {
       return Array.isArray(updatedArray) ? updatedArray[0] : updatedArray;
     } catch (error) {
       if (error instanceof AppError) throw error;
+      console.error('Gagal reject pembayaran:', error);
       throw new AppError(500, 'Gagal reject pembayaran');
     }
   }

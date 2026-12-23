@@ -166,8 +166,11 @@ export default function Tagihan() {
   const handleUploadProof = (tagihanId: number) => {
     const pembayaran = pembayaranMap[tagihanId];
     if (!pembayaran) return;
-    // This will be handled by PaymentHistory component
-    alert("Bukti pembayaran dapat diupload melalui riwayat pembayaran");
+    // Arahkan ke form upload bukti di bagian Riwayat Pembayaran
+    const el = document.getElementById(`pembayaran-${pembayaran.id}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   };
 
   if (loading) {
@@ -225,6 +228,8 @@ export default function Tagihan() {
                 {tagihans.map((tagihan) => {
                   const status = getTagihanStatus(tagihan);
                   const pembayaran = pembayaranMap[tagihan.id];
+                  const hasPendingPayment =
+                    pembayaran?.status === "PENDING" && !pembayaran.buktiTransfer;
 
                   return (
                     <tr key={tagihan.id} className="hover:bg-gray-50">
@@ -257,11 +262,20 @@ export default function Tagihan() {
                             ? "Menunggu Verifikasi"
                             : status === "DITOLAK"
                             ? "Ditolak"
+                            : hasPendingPayment
+                            ? "Menunggu Pembayaran"
                             : "Belum Bayar"}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm space-x-2">
-                        {status === "BELUM_BAYAR" ? (
+                        {status === "BELUM_BAYAR" && hasPendingPayment ? (
+                          <button
+                            onClick={() => handleUploadProof(tagihan.id)}
+                            className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-3 py-1 rounded transition inline-flex items-center gap-1"
+                          >
+                            <Upload size={14} /> Upload Bukti
+                          </button>
+                        ) : status === "BELUM_BAYAR" ? (
                           <button
                             onClick={() => setSelectedTagihan(tagihan.id)}
                             className="text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-1 rounded transition"

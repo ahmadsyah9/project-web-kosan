@@ -109,6 +109,10 @@
                 "value": "PENDING"
               },
               {
+                "name": "MENUNGGU_VERIFIKASI",
+                "value": "MENUNGGU_VERIFIKASI"
+              },
+              {
                 "name": "SUKSES",
                 "value": "SUKSES"
               },
@@ -1422,8 +1426,8 @@
                   "prefix": "Pembayaran_metode_check"
                 },
                 {
-                  "expression": "\"status\" IN ('PENDING', 'SUKSES', 'GAGAL')",
-                  "name": "Pembayaran_status_check_99f80fc8",
+                  "expression": "\"status\" IN ('PENDING', 'MENUNGGU_VERIFIKASI', 'SUKSES', 'GAGAL')",
+                  "name": "Pembayaran_status_check_aaac619b",
                   "prefix": "Pembayaran_status_check"
                 }
               ],
@@ -1973,6 +1977,7 @@
               "kind": "valueSet",
               "values": [
                 "PENDING",
+                "MENUNGGU_VERIFIKASI",
                 "SUKSES",
                 "GAGAL"
               ]
@@ -2006,7 +2011,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "102e9ba13a97f4cd7a5c1394991b2f0e55ac0491002c3cedb2a3b748b9aec8a3"
+    "storageHash": "bbe9d14979ae5323027013dc595142ba846337a52dc494c9bc99a50ed7491f9c"
   },
   "execution": {
     "executionHash": "c4c5e9ad398e9aaefd0e56e8e088b15334abe795aff357e429cd186ace8b2581",
