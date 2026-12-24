@@ -84,11 +84,11 @@ export default function Register({ onRegistered }: RegisterProps) {
         className="reg-panel hidden md:flex"
         style={{ width: 400, flexShrink: 0, flexDirection: "column", justifyContent: "space-between", padding: "40px 44px" }}
       >
-        <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.2rem", color: "#ffffff" }}>
+        <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.2rem", color: "rgba(20,5,30,0.9)" }}>
           Kosan<span style={{ color: "rgba(20,5,30,0.9)" }}> H. Dadang</span>
         </span>
         <div>
-          <blockquote style={{ fontFamily: T.fontDisp, fontStyle: "italic", fontSize: "1.5rem", color: "#ffffff", lineHeight: 1.4, marginBottom: 16 }}>
+          <blockquote style={{ fontFamily: T.fontDisp, fontStyle: "italic", fontSize: "1.5rem", color: "rgba(20,5,30,0.9)", lineHeight: 1.4, marginBottom: 16 }}>
             "Daftarkan diri Anda dan mulai kelola sewa kamar dengan mudah."
           </blockquote>
           <p style={{ fontSize: "0.8rem", color: "rgba(60,10,40,0.65)" }}>— Kosan H. Dadang</p>
@@ -103,19 +103,19 @@ export default function Register({ onRegistered }: RegisterProps) {
       {/* Form */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px 20px" }}>
         <div className="md:hidden" style={{ marginBottom: 32, textAlign: "center" }}>
-          <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.5rem", color: "#ffffff" }}>
+          <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.5rem", color: "rgba(20,5,30,0.9)" }}>
             Kosan<span style={{ color: "rgba(20,5,30,0.9)" }}> H. Dadang</span>
           </span>
         </div>
 
         <div className="reg-form-wrap" style={{ width: "100%", maxWidth: 400, padding: "36px 32px" }}>
-          <h2 style={{ fontFamily: T.fontDisp, fontSize: "2rem", fontWeight: 600, color: "#ffffff", marginBottom: 6 }}>Buat Akun</h2>
+          <h2 style={{ fontFamily: T.fontDisp, fontSize: "2rem", fontWeight: 600, color: "rgba(20,5,30,0.9)", marginBottom: 6 }}>Buat Akun</h2>
           <p style={{ fontSize: "0.88rem", color: "rgba(60,10,40,0.65)", marginBottom: 28 }}>Isi data di bawah untuk mendaftar.</p>
 
           <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {fields.map(({ name, label, type, placeholder, hasIcon, hasToggle }) => (
               <div key={name}>
-                <label style={{ fontSize: "0.82rem", fontWeight: 700, color: "#ffffff", display: "block", marginBottom: 6 }}>{label}</label>
+                <label style={{ fontSize: "0.82rem", fontWeight: 700, color: "rgba(20,5,30,0.9)", display: "block", marginBottom: 6 }}>{label}</label>
                 <div style={{ position: "relative" }}>
                   {hasIcon && (
                     <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(255,255,255,0.6)", pointerEvents: "none" }}>

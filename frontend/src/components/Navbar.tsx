@@ -67,7 +67,7 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
 
         {/* Logo */}
         <NavLink to={home} style={{ display: "flex", alignItems: "center", gap: 4, textDecoration: "none" }}>
-          <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.2rem", color: "#ffffff" }}>Kosan</span>
+          <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.2rem", color: T.ink }}>Kosan</span>
           <span style={{ fontFamily: T.fontDisp, fontWeight: 600, fontSize: "1.2rem", color: "rgba(20,5,30,0.9)" }}> H. Dadang</span>
         </NavLink>
 
@@ -120,7 +120,7 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
               }}>
                 <User size={14} color="#fff" strokeWidth={2.5} />
               </span>
-              <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#ffffff" }}>
+              <span style={{ fontSize: "0.82rem", fontWeight: 700, color: T.ink }}>
                 {getUserDisplayName(user, isAdmin ? "Admin" : "Penyewa")}
               </span>
             </button>
@@ -137,7 +137,7 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
                 padding: 6, fontFamily: T.fontUi,
               }}>
                 <div style={{ padding: "10px 16px 10px", borderBottom: "1px solid rgba(255,255,255,0.55)", marginBottom: 4 }}>
-                  <p style={{ fontSize: "0.85rem", fontWeight: 700, color: "#ffffff", margin: 0 }}>
+                  <p style={{ fontSize: "0.85rem", fontWeight: 700, color: T.ink, margin: 0 }}>
                     {getUserDisplayName(user, isAdmin ? "Admin" : "Penyewa")}
                   </p>
                   <p style={{ fontSize: "0.75rem", color: "rgba(60,10,40,0.65)", margin: "2px 0 0" }}>{getUserEmail(user)}</p>

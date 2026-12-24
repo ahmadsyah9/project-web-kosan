@@ -17,7 +17,7 @@ const css = `
   .ln-err { padding:10px 14px;border-radius:11px;background:rgba(220,38,38,0.15);border:1px solid rgba(220,38,38,0.3);backdrop-filter:blur(8px); }
 `;
 
-const ink    = "#ffffff";
+const ink    = "rgba(20,5,30,0.9)";
 const inkSub = "rgba(60,10,40,0.65)";
 const fontD  = '"Poppins", system-ui, sans-serif';
 const fontU  = '"Poppins", system-ui, sans-serif';
