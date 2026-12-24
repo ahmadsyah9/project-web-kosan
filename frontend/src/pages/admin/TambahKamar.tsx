@@ -2,57 +2,49 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, CheckCircle } from "lucide-react";
 import api from "../../lib/api";
-import { Button, Input } from "../../components/UI";
+import { Input } from "../../components/UI";
 
-const colors = {
-  pink_primary: "#E88BA8",
-  pink_soft: "#F8C8D8",
-  pink_light: "#FFF1F5",
-  pink_accent: "#D96B91",
-  text_primary: "#29232A",
-  text_secondary: "#77717A",
-  border_soft: "#F2DCE5",
+const T = {
+  ink:     "rgba(20,5,30,0.9)",
+  inkSoft: "rgba(40,10,25,0.75)",
+  textSub: "rgba(60,10,40,0.65)",
+  blush:   "#ff7eb6",
+  fontUi:  '"Poppins", system-ui, sans-serif',
+  fontDisp:'"Poppins", system-ui, sans-serif',
 };
 
-const glassStyles = `
-  .lg-glass {
-    border-radius: 24px;
-    background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.02) 55%, rgba(255,255,255,.12));
-    -webkit-backdrop-filter: blur(4px) saturate(180%);
-    backdrop-filter: blur(4px) saturate(180%);
-    border: 1px solid rgba(255,255,255,.7);
-    box-shadow:
-      0 10px 30px rgba(217,107,145,.18),
-      inset 0 1px 1px rgba(255,255,255,.95),
-      inset 0 -8px 20px rgba(255,255,255,.12);
+const css = `
+  .tk-card { background:rgba(255,255,255,0.55); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.5); border-radius:20px; box-shadow:0 4px 24px rgba(180,60,100,0.12),inset 0 1px 0 rgba(255,255,255,0.7); }
+  .tk-input input, .tk-textarea {
+    background:rgba(255,255,255,0.2) !important;
+    backdrop-filter:blur(12px) !important;
+    border:1px solid rgba(255,255,255,0.55) !important;
+    border-radius:12px !important;
+    color:#1a0a12 !important;
+    font-family:${T.fontUi} !important;
+    box-shadow:inset 0 1px 2px rgba(255,255,255,0.4) !important;
+    transition:border-color 160ms, box-shadow 160ms !important;
   }
-  .lg-form input, .lg-form textarea {
-    background: rgba(255,255,255,.2) !important;
-    border: 1px solid rgba(255,255,255,.8) !important;
-    border-radius: 16px !important;
-    box-shadow: 0 6px 20px rgba(217,107,145,.14), inset 0 1px 1px rgba(255,255,255,.95);
+  .tk-input input:focus, .tk-textarea:focus {
+    outline:none !important;
+    border-color:rgba(20,5,30,0.88) !important;
+    box-shadow:0 0 0 3px rgba(255,255,255,0.25), inset 0 1px 2px rgba(255,255,255,0.4) !important;
   }
-  .lg-form input:focus, .lg-form textarea:focus { outline: 2px solid #E88BA8; outline-offset: 1px; }
+  .tk-back { display:inline-flex; align-items:center; gap:6px; font-size:.82rem; font-weight:700; color:${T.ink}; padding:5px 12px; border-radius:8px; margin-bottom:20px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.35); text-decoration:none; transition:background 150ms; }
+  .tk-back:hover { background:rgba(255,255,255,0.35); }
+  .tk-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 22px; border-radius:10px; background:rgba(20,5,15,0.78); color:#fff; font-weight:700; font-size:.85rem; font-family:${T.fontUi}; border:1px solid rgba(255,255,255,0.12); cursor:pointer; backdrop-filter:blur(12px); transition:background 160ms,transform 160ms; }
+  .tk-btn-primary:hover { background:rgba(40,10,25,0.9); transform:translateY(-1px); box-shadow:0 4px 14px rgba(20,5,15,0.3); }
+  .tk-btn-primary:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+  .tk-btn-sec { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 22px; border-radius:10px; background:rgba(255,255,255,0.15); color:${T.inkSoft}; font-weight:600; font-size:.85rem; font-family:${T.fontUi}; border:1.5px solid rgba(255,255,255,0.45); cursor:pointer; transition:all 160ms; text-decoration:none; }
+  .tk-btn-sec:hover { background:rgba(255,255,255,0.35); border-color:rgba(60,10,40,0.65); }
 `;
-
-const blobs = [
-  { color: colors.pink_primary, className: "w-96 h-96 -top-24 -left-20" },
-  { color: colors.pink_soft, className: "w-[30rem] h-[30rem] top-1/3 -right-32" },
-  { color: colors.pink_accent, className: "w-72 h-72 top-52 left-1/3 opacity-50" },
-  { color: colors.pink_soft, className: "w-96 h-96 -bottom-24 left-10" },
-];
 
 // Latar halaman bersama untuk tampilan form dan sukses
 function Page({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative isolate min-h-screen p-4 md:p-6" style={{ backgroundColor: colors.pink_light }}>
-      <style>{glassStyles}</style>
-      <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
-        {blobs.map((blob, i) => (
-          <div key={i} className={`absolute rounded-full blur-2xl ${blob.className}`} style={{ backgroundColor: blob.color }} />
-        ))}
-      </div>
-      <div className="relative max-w-2xl mx-auto">{children}</div>
+    <main style={{ minHeight:"100vh", backgroundColor:T.blush, padding:"28px 20px", fontFamily:T.fontUi }}>
+      <style>{css}</style>
+      <div style={{ maxWidth:640, margin:"0 auto" }}>{children}</div>
     </main>
   );
 }
@@ -103,15 +95,15 @@ export default function TambahKamar() {
   if (success) {
     return (
       <Page>
-        <div className="lg-glass p-8 text-center max-w-sm mx-auto mt-24">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style={{ backgroundColor: "#D1FAE5" }}>
-            <CheckCircle className="text-green-600" size={32} />
+        <div className="tk-card" style={{ padding:40, textAlign:"center", marginTop:64 }}>
+          <div style={{ width:64, height:64, borderRadius:"50%", background:"rgba(21,128,61,0.15)", border:"1.5px solid rgba(21,128,61,0.4)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px" }}>
+            <CheckCircle size={30} color="#15803D" />
           </div>
-          <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary }}>
+          <h2 style={{ fontFamily:T.fontDisp, fontSize:"1.35rem", fontWeight:700, color:T.ink, margin:"0 0 8px" }}>
             Kamar berhasil ditambahkan!
           </h2>
-          <p style={{ color: colors.text_secondary }} className="text-sm">
-            Mengalihkan ke daftar kamar...
+          <p style={{ fontSize:".88rem", color:T.textSub, margin:0 }}>
+            Mengalihkan ke daftar kamar…
           </p>
         </div>
       </Page>
@@ -121,25 +113,24 @@ export default function TambahKamar() {
   return (
     <Page>
       {/* Header */}
-      <div className="mb-8">
-        <Link
-          to="/admin/kamar"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold mb-4 rounded-xl px-2 py-1 hover:bg-white/50 transition"
-          style={{ color: colors.pink_accent }}
-        >
-          <ArrowLeft size={16} /> Kembali
+      <header style={{ marginBottom:28 }}>
+        <Link to="/admin/kamar" className="tk-back">
+          <ArrowLeft size={15} /> Kembali
         </Link>
-        <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
-          Tambah Kamar Baru
+        <p style={{ fontSize:".72rem", fontWeight:700, color:T.textSub, letterSpacing:".08em", marginBottom:6 }}>
+          ADMIN PANEL
+        </p>
+        <h1 style={{ fontFamily:T.fontDisp, fontSize:"clamp(1.7rem,4vw,2.3rem)", fontWeight:700, color:T.ink, margin:0, lineHeight:1.15 }}>
+          Tambah Kamar
         </h1>
-        <p className="text-sm" style={{ color: colors.text_secondary }}>
+        <p style={{ fontSize:".85rem", color:T.textSub, marginTop:6 }}>
           Isi informasi kamar untuk menambahkan ke sistem
         </p>
-      </div>
+      </header>
 
       {/* Form */}
-      <div className="lg-glass p-6 md:p-8">
-        <form onSubmit={handleSubmit} className="lg-form space-y-6">
+      <div className="tk-card" style={{ padding:"28px 26px" }}>
+        <form onSubmit={handleSubmit} className="tk-input" style={{ display:"flex", flexDirection:"column", gap:18 }}>
           <Input
             label="Nomor Kamar"
             name="nomor"
@@ -163,8 +154,8 @@ export default function TambahKamar() {
           />
 
           <div>
-            <label className="block text-sm font-semibold mb-1.5" style={{ color: colors.text_primary }}>
-              Fasilitas <span style={{ color: colors.text_secondary }}>(Opsional)</span>
+            <label style={{ display:"block", fontSize:".85rem", fontWeight:600, color:T.ink, marginBottom:6 }}>
+              Fasilitas <span style={{ color:T.textSub, fontWeight:400 }}>(Opsional)</span>
             </label>
             <textarea
               name="fasilitas"
@@ -172,31 +163,22 @@ export default function TambahKamar() {
               onChange={handleChange}
               rows={3}
               placeholder="Contoh: AC, Kasur, Lemari, WiFi, Kamar mandi pribadi"
-              className="w-full px-3 py-2 resize-none text-sm"
-              style={{ color: colors.text_primary }}
+              className="tk-textarea"
+              style={{ width:"100%", padding:"10px 14px", resize:"none", fontSize:".88rem" }}
             />
           </div>
 
           {error && (
-            <div
-              className="p-3 rounded-2xl text-sm"
-              style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA", color: "#b91c1c" }}
-            >
+            <div style={{ background:"rgba(220,38,38,0.1)", border:"1.5px solid rgba(220,38,38,0.35)", color:"#DC2626", borderRadius:12, padding:"12px 16px", fontSize:".85rem", fontWeight:600 }}>
               {error}
             </div>
           )}
 
-          <div className="flex gap-3 pt-4" style={{ borderTop: `2px solid ${colors.border_soft}` }}>
-            <Link
-              to="/admin/kamar"
-              className="flex-1 px-4 py-2.5 text-center rounded-2xl text-sm font-semibold border border-white/80 bg-white/20 hover:bg-white/50 transition"
-              style={{ color: colors.text_primary }}
-            >
-              Batal
-            </Link>
-            <Button variant="primary" fullWidth type="submit" disabled={loading} loading={loading}>
-              {loading ? "Menyimpan..." : "Tambah Kamar"}
-            </Button>
+          <div style={{ display:"flex", gap:12, paddingTop:18, borderTop:"1px solid rgba(255,255,255,0.45)" }}>
+            <Link to="/admin/kamar" className="tk-btn-sec" style={{ flex:1 }}>Batal</Link>
+            <button type="submit" disabled={loading} className="tk-btn-primary" style={{ flex:1 }}>
+              {loading ? "Menyimpan…" : "Tambah Kamar"}
+            </button>
           </div>
         </form>
       </div>

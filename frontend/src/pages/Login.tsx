@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 import { useState } from "react";
 import authServices from "../services/authServices";
@@ -25,7 +25,6 @@ const fontU  = '"Poppins", system-ui, sans-serif';
 interface LoginProps { onLogin: (user: AppUser) => void; }
 
 export default function Login({ onLogin }: LoginProps) {
-  const navigate = useNavigate();
   const [email,       setEmail]       = useState("");
   const [password,    setPassword]    = useState("");
   const [showPwd,     setShowPwd]     = useState(false);
@@ -41,7 +40,6 @@ export default function Login({ onLogin }: LoginProps) {
       const user: AppUser = { id: res.user.id, email: res.user.email, role: res.user.role, nama: res.user.nama };
       authServices.saveToken(res.token, user);
       onLogin(user);
-      navigate(user.role === "ADMIN" ? "/dashboard/admin" : "/dashboard/penyewa", { replace: true });
     } catch (err: any) {
       setError(err.response?.data?.message || "Login gagal. Periksa email dan password Anda.");
     } finally {
