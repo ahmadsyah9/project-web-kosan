@@ -6,7 +6,7 @@ import type { AppUser } from "../types/auth";
 
 // ── Token ──────────────────────────────────────────────
 const T = {
-  ink:       "#ffffff",
+  ink:       "rgba(20,5,30,0.9)",
   inkSoft:   "rgba(20,5,30,0.88)",
   paper:     "#FFFFFF",
   blush:     "rgba(255,255,255,0.1)",

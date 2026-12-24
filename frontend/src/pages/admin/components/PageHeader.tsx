@@ -24,7 +24,7 @@ export default function PageHeader({ title, subtitle, eyebrow, children }: PageH
         <h1 style={{
           fontSize: "clamp(1.7rem, 4vw, 2.3rem)",
           fontWeight: 700,
-          color: "#ffffff",
+          color: "rgba(20,5,30,0.9)",
           margin: 0,
           lineHeight: 1.15,
           fontFamily: '"Poppins", system-ui, sans-serif',

@@ -9,7 +9,7 @@ interface User   { id: number; nama: string; role: string; }
 interface Sewa   { id: number; userId: number; kamarId: number; status: string; }
 
 const T = {
-  ink:      "#ffffff",
+  ink:      "rgba(20,5,30,0.9)",
   textSub:  "rgba(60,10,40,0.65)",
   fontUi:    '"Poppins", system-ui, sans-serif',
   fontDisp:  '"Poppins", system-ui, sans-serif',

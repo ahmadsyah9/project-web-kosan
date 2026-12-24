@@ -49,7 +49,7 @@ export default function StatCard({ title, value, note, icon: Icon, color = "pink
       </div>
       <strong style={{
         fontSize: "2rem", fontWeight: 700, lineHeight: 1,
-        color: "#ffffff", fontFamily: fontDisp,
+        color: "rgba(20,5,30,0.9)", fontFamily: fontDisp,
       }}>
         {value}
       </strong>

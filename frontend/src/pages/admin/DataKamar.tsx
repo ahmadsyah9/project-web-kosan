@@ -13,7 +13,7 @@ interface Kamar {
 }
 
 const T = {
-  ink: "#ffffff", inkSoft: "rgba(20,5,30,0.88)",
+  ink: "rgba(20,5,30,0.9)", inkSoft: "rgba(20,5,30,0.88)",
   blush: "#ff7eb6", blushDeep: "rgba(255,255,255,0.55)", roseLine: "rgba(255,255,255,0.35)",
   pinkVivid: "rgba(20,5,30,0.9)", textSub: "rgba(60,10,40,0.65)",
   fontUi: '"Poppins", system-ui, sans-serif',

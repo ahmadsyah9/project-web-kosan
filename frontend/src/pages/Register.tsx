@@ -9,7 +9,7 @@ interface RegisterProps {
 }
 
 const T = {
-  ink:       "#ffffff",
+  ink:       "rgba(20,5,30,0.9)",
   paper:     "#FFFFFF",
   blush:     "rgba(255,255,255,0.1)",
   blushDeep: "rgba(255,255,255,0.1)",

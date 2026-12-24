@@ -14,7 +14,7 @@ interface LaporanMasalah {
 }
 
 const T = {
-  ink: "#ffffff", textSub: "rgba(60,10,40,0.65)",
+  ink: "rgba(20,5,30,0.9)", textSub: "rgba(60,10,40,0.65)",
   blush: "#ff7eb6", blushDeep: "rgba(255,255,255,0.55)",
   pinkVivid: "rgba(20,5,30,0.9)",
   fontUi: '"Poppins", system-ui, sans-serif',
