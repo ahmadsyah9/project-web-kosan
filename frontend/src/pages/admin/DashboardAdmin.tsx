@@ -9,20 +9,15 @@ interface User   { id: number; nama: string; role: string; }
 interface Sewa   { id: number; userId: number; kamarId: number; status: string; }
 
 const T = {
-  ink:       "#111111",
-  paper:     "#FFFFFF",
-  blush:     "#FFF6F9",
-  blushDeep: "#FBEDF3",
-  roseLine:  "#EFDAE6",
-  pinkVivid: "#E8215A",
-  textSub:   "#6E6672",
-  fontUi:    '"Manrope", system-ui, sans-serif',
-  fontDisp:  '"Playfair Display", Georgia, serif',
+  ink:      "#ffffff",
+  textSub:  "rgba(60,10,40,0.65)",
+  fontUi:    '"Poppins", system-ui, sans-serif',
+  fontDisp:  '"Poppins", system-ui, sans-serif',
 };
 
 const css = `
-  .dash-ql        { background:#fff; border:1px solid #EFDAE6; border-radius:18px; padding:20px; display:flex; align-items:center; gap:16px; text-decoration:none; transition:box-shadow 160ms; }
-  .dash-ql:hover  { box-shadow:0 6px 24px rgba(0,0,0,.09); }
+  .dash-ql        { background:rgba(255,255,255,0.55); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.5); border-radius:18px; padding:20px; display:flex; align-items:center; gap:16px; text-decoration:none; transition:box-shadow 160ms, transform 160ms; box-shadow:0 4px 20px rgba(180,60,100,0.1), inset 0 1px 0 rgba(60,10,40,0.5); }
+  .dash-ql:hover  { box-shadow:0 10px 32px rgba(180,60,100,0.18), inset 0 1px 0 rgba(60,10,40,0.65); transform:translateY(-2px); }
 `;
 
 export default function DashboardAdmin() {
@@ -53,7 +48,7 @@ export default function DashboardAdmin() {
 
   if (loading) {
     return (
-      <main style={{ minHeight: "100vh", padding: "32px 24px", backgroundColor: T.blush, fontFamily: T.fontUi }}>
+      <main style={{ minHeight: "100vh", padding: "32px 24px", backgroundColor: "#ff7eb6", fontFamily: T.fontUi }}>
         <p style={{ textAlign: "center", fontSize: "0.88rem", color: T.textSub }}>Memuat data…</p>
       </main>
     );
@@ -81,7 +76,7 @@ export default function DashboardAdmin() {
   ];
 
   return (
-    <main style={{ minHeight: "100vh", backgroundColor: T.blush, padding: "28px 20px", fontFamily: T.fontUi }}>
+    <main style={{ minHeight: "100vh", backgroundColor: "#ff7eb6", padding: "28px 20px", fontFamily: T.fontUi }}>
       <style>{css}</style>
       <div style={{ maxWidth: 1280, margin: "0 auto" }}>
 
@@ -105,8 +100,8 @@ export default function DashboardAdmin() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14 }}>
           {quickLinks.map(({ to, label, value, icon: Icon }) => (
             <Link key={to} to={to} className="dash-ql">
-              <div style={{ width: 44, height: 44, borderRadius: 11, backgroundColor: T.blushDeep, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <Icon size={21} color={T.pinkVivid} />
+              <div style={{ width: 44, height: 44, borderRadius: 11, backgroundColor: "rgba(255,255,255,0.55)", border: "1px solid rgba(255,255,255,0.4)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <Icon size={21} color="rgba(20,5,30,0.9)" />
               </div>
               <div style={{ minWidth: 0 }}>
                 <p style={{ fontSize: "0.78rem", color: T.textSub, marginBottom: 2 }}>{label}</p>

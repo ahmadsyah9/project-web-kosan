@@ -157,7 +157,7 @@ export default function PaymentHistory({
     return (
       <div
         className="rounded-xl p-8 text-center"
-        style={{ backgroundColor: "white", border: `2px dashed ${colors.border_soft}` }}
+        style={{ backgroundColor: "rgba(255,255,255,0.55)", border: `2px dashed ${colors.border_soft}` }}
       >
         <p className="text-sm" style={{ color: colors.text_secondary }}>
           Belum ada riwayat pembayaran
@@ -179,7 +179,7 @@ export default function PaymentHistory({
             id={`pembayaran-${p.id}`}
             className="rounded-xl p-5 space-y-3 scroll-mt-24 transition-shadow hover:shadow-md"
             style={{
-              backgroundColor: "white",
+              backgroundColor: "rgba(255,255,255,0.55)",
               border: `2px solid ${colors.border_soft}`,
               boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
             }}

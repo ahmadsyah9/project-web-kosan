@@ -37,62 +37,27 @@ const colors = {
   border_soft: "#F2DCE5",
 };
 
-const glassStyles = `
-  .lg-glass {
-    border-radius: 24px;
-    background: linear-gradient(135deg, rgba(255,255,255,.0), rgba(255,255,255,.0) 55%, rgba(255,255,255,.0));
-    -webkit-backdrop-filter: blur(1px) saturate(180%);
-    backdrop-filter: blur(4px) saturate(180%);
-    border: 1px solid rgba(255,255,255,.7);
-    box-shadow:
-      0 10px 30px rgba(217,107,145,.18),
-      inset 0 1px 1px rgba(255,255,255,.95),
-      inset 0 -8px 20px rgba(255,255,255,.12);
-  }
-  .lg-input input {
-    background: rgba(255,255,255,.2) !important;
-    -webkit-backdrop-filter: blur(4px) saturate(180%);
-    backdrop-filter: blur(4px) saturate(180%);
-    border-color: rgba(255,255,255,.8) !important;
-    border-radius: 16px !important;
-    box-shadow: 0 6px 20px rgba(217,107,145,.14), inset 0 1px 1px rgba(255,255,255,.95);
-  }
-  .lg-row { transition: background-color .2s ease; }
-  .lg-row:hover { background-color: rgba(255,255,255,.3); }
+const T = {
+  ink: "#ffffff", inkSoft: "rgba(20,5,30,0.88)",
+  blush: "#ff7eb6", blushDeep: "rgba(255,255,255,0.55)", roseLine: "rgba(255,255,255,0.35)",
+  pinkVivid: "rgba(20,5,30,0.9)", textSub: "rgba(60,10,40,0.65)",
+  fontUi: '"Poppins", system-ui, sans-serif',
+  fontDisp: '"Poppins", system-ui, sans-serif',
+};
+
+const css = `
+  .dp-card { background:rgba(255,255,255,0.55); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.5); border-radius:16px; box-shadow:0 4px 20px rgba(180,60,100,0.1),inset 0 1px 0 rgba(60,10,40,0.5); }
+  .dp-input input { background:rgba(255,255,255,0.55) !important; backdrop-filter:blur(10px) !important; border:1px solid rgba(255,255,255,0.5) !important; border-radius:12px !important; color:#ffffff !important; font-family:${T.fontUi} !important; }
+  .dp-row { transition:background-color .15s; }
+  .dp-row:hover { background-color:rgba(255,255,255,0.12) !important; }
+  .dp-modal { background:rgba(255,255,255,0.55); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.55); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.18),inset 0 1px 0 rgba(255,255,255,0.7); }
 `;
 
-// Bola warna di belakang kaca, supaya efek tembusnya terlihat
-function Background() {
-  const blobs = [
-    { color: colors.pink_primary, className: "w-96 h-96 -top-24 -left-20" },
-    { color: colors.pink_soft, className: "w-[30rem] h-[30rem] top-1/3 -right-32" },
-    { color: colors.pink_accent, className: "w-72 h-72 top-52 left-1/3 opacity-50" },
-    { color: colors.pink_soft, className: "w-96 h-96 -bottom-24 left-10" },
-  ];
-
-  return (
-    <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
-      {blobs.map((blob, i) => (
-        <div
-          key={i}
-          className={`absolute rounded-full blur-2xl ${blob.className}`}
-          style={{ backgroundColor: blob.color }}
-        />
-      ))}
-    </div>
-  );
-}
-
-// Latar halaman bersama untuk tampilan loading, error, dan utama
 function Page({ children }: { children: React.ReactNode }) {
   return (
-    <main
-      className="relative isolate min-h-screen p-4 md:p-6 lg:p-8"
-      style={{ backgroundColor: colors.pink_light }}
-    >
-      <style>{glassStyles}</style>
-      <Background />
-      <div className="relative max-w-7xl mx-auto">{children}</div>
+    <main style={{ minHeight:"100vh", backgroundColor:T.blush, padding:"24px 20px", fontFamily:T.fontUi }}>
+      <style>{css}</style>
+      <div style={{ maxWidth:1280, margin:"0 auto" }}>{children}</div>
     </main>
   );
 }
@@ -191,97 +156,50 @@ export default function DataPenyewa() {
     });
 
   if (loading) {
-    return (
-      <Page>
-        <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
-      </Page>
-    );
+    return <Page><p style={{ textAlign:"center", fontSize:"0.88rem", color:T.textSub }}>Memuat…</p></Page>;
   }
 
   if (error) {
-    return (
-      <Page>
-        <div className="lg-glass p-8 text-center">
-          <p className="text-red-600 bg-red-50/60 p-4 rounded-2xl">{error}</p>
-        </div>
-      </Page>
-    );
+    return <Page><div className="dp-card" style={{ padding:32, textAlign:"center" }}><p style={{ color:"#BE123C" }}>{error}</p></div></Page>;
   }
 
   return (
     <Page>
-      <PageHeader title="Data penyewa" subtitle="Kelola identitas dan kamar yang ditempati.">
+      <PageHeader title="Data Penyewa" subtitle="Kelola identitas dan kamar yang ditempati.">
         <Button variant="primary" size="sm" className="self-start md:self-auto">
-          <Plus size={16} /> Tambah penyewa
+          <Plus size={16} /> Tambah Penyewa
         </Button>
       </PageHeader>
 
-      <div className="lg-input mb-5">
-        <Input
-          placeholder="Cari penyewa..."
-          icon={<Search size={16} />}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          fullWidth
-        />
+      <div className="dp-input" style={{ marginBottom:20 }}>
+        <Input placeholder="Cari penyewa..." icon={<Search size={16} />} value={query} onChange={(e) => setQuery(e.target.value)} fullWidth />
       </div>
 
-      <div className="lg-glass overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead
-              style={{
-                backgroundColor: "rgba(255,241,245,.35)",
-                borderBottom: `2px solid ${colors.border_soft}`,
-              }}
-            >
+      <div className="dp-card" style={{ overflow:"hidden", padding:0 }}>
+        <div style={{ overflowX:"auto" }}>
+          <table style={{ width:"100%", borderCollapse:"collapse" }}>
+            <thead style={{ backgroundColor:T.blushDeep, borderBottom:`1px solid ${T.roseLine}` }}>
               <tr>
-                {["No", "Nama", "HP", "KTP", "Kamar", "Status", "Aksi"].map((head) => (
-                  <th
-                    key={head}
-                    className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider"
-                    style={{ color: colors.text_secondary }}
-                  >
-                    {head}
-                  </th>
+                {["No","Nama","HP","KTP","Kamar","Status","Aksi"].map((h) => (
+                  <th key={h} style={{ padding:"12px 20px", textAlign:"left", fontSize:"0.75rem", fontWeight:700, color:T.textSub, letterSpacing:"0.06em" }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {rows.length > 0 ? (
-                rows.map((row, idx) => (
-                  <tr
-                    key={row.id}
-                    className="lg-row"
-                    style={{
-                      borderBottom:
-                        idx < rows.length - 1 ? `1px solid ${colors.border_soft}` : undefined,
-                    }}
-                  >
-                    <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
-                      {row.no}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium" style={{ color: colors.text_primary }}>
-                      {row.name}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
-                      {row.phone}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
-                      {row.ktp}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium" style={{ color: colors.text_primary }}>
-                      {row.room}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <Status status={row.status} />
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                rows.map((row) => (
+                  <tr key={row.id} className="dp-row" style={{ borderBottom:`1px solid ${T.roseLine}` }}>
+                    <td style={{ padding:"13px 20px", fontSize:"0.82rem", color:T.textSub }}>{row.no}</td>
+                    <td style={{ padding:"13px 20px", fontSize:"0.88rem", fontWeight:700, color:T.ink }}>{row.name}</td>
+                    <td style={{ padding:"13px 20px", fontSize:"0.85rem", color:T.textSub }}>{row.phone}</td>
+                    <td style={{ padding:"13px 20px", fontSize:"0.85rem", color:T.textSub }}>{row.ktp}</td>
+                    <td style={{ padding:"13px 20px", fontSize:"0.88rem", fontWeight:600, color:T.ink }}>{row.room}</td>
+                    <td style={{ padding:"13px 20px" }}><Status status={row.status} /></td>
+                    <td style={{ padding:"13px 20px" }}>
                       <button
                         onClick={() => setShowDeleteDialog(row.id)}
                         disabled={deleting === row.id}
-                        className="p-2 rounded-xl transition hover:bg-red-100/70 disabled:opacity-50"
-                        style={{ color: "#dc2626" }}
+                        style={{ padding:7, borderRadius:8, color:"#DC2626", background:"none", border:"none", cursor:"pointer", display:"flex" }}
                         title="Hapus penyewa"
                         aria-label={`Hapus ${row.name}`}
                       >
@@ -292,11 +210,9 @@ export default function DataPenyewa() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={7} className="px-6 py-10 text-center">
-                    <Users size={36} className="mx-auto mb-2" style={{ color: colors.pink_primary }} />
-                    <span className="text-sm" style={{ color: colors.text_secondary }}>
-                      Belum ada penyewa
-                    </span>
+                  <td colSpan={7} style={{ padding:"40px 20px", textAlign:"center" }}>
+                    <Users size={36} style={{ margin:"0 auto 8px", color:T.pinkVivid, opacity:0.3 }} />
+                    <span style={{ fontSize:"0.88rem", color:T.textSub }}>Belum ada penyewa</span>
                   </td>
                 </tr>
               )}
@@ -305,43 +221,20 @@ export default function DataPenyewa() {
         </div>
       </div>
 
-      {/* Delete Confirmation Dialog */}
       {showDeleteDialog && (
         <div
-          className="fixed inset-0 flex items-center justify-center p-4 z-50"
-          style={{ backgroundColor: "rgba(41, 35, 42, 0.3)" }}
+          style={{ position:"fixed", inset:0, display:"flex", alignItems:"center", justifyContent:"center", padding:16, zIndex:50, backgroundColor:"rgba(17,17,17,0.5)" }}
           onClick={() => deleting === null && setShowDeleteDialog(null)}
         >
-          {/* Kaca dialog lebih pekat supaya peringatannya tetap terbaca */}
-          <div
-            className="lg-glass w-full max-w-sm p-6"
-            style={{ background: "rgba(255,255,255,.75)", backdropFilter: "blur(16px)" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="text-lg font-semibold mb-2" style={{ color: colors.text_primary }}>
-              Hapus Penyewa?
-            </h3>
-            <p className="text-sm mb-6" style={{ color: colors.text_secondary }}>
+          <div className="dp-modal" style={{ width:"100%", maxWidth:400, padding:24 }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ fontFamily:T.fontDisp, fontSize:"1.3rem", fontWeight:600, color:T.ink, marginBottom:8 }}>Hapus Penyewa?</h3>
+            <p style={{ fontSize:"0.88rem", color:T.textSub, marginBottom:24, lineHeight:1.65 }}>
               Penyewa dan semua data terkait (booking, sewa, tagihan) akan dihapus. Tindakan ini tidak bisa dibatalkan.
             </p>
-            <div className="flex gap-3">
-              <Button
-                variant="secondary"
-                fullWidth
-                onClick={() => setShowDeleteDialog(null)}
-                disabled={deleting !== null}
-              >
-                Batal
-              </Button>
-              <Button
-                variant="primary"
-                fullWidth
-                onClick={() => handleDeleteUser(showDeleteDialog)}
-                disabled={deleting !== null}
-                loading={deleting === showDeleteDialog}
-                className="!bg-red-600 hover:!bg-red-700"
-              >
-                {deleting === showDeleteDialog ? "Menghapus..." : "Hapus"}
+            <div style={{ display:"flex", gap:12 }}>
+              <Button variant="secondary" fullWidth onClick={() => setShowDeleteDialog(null)} disabled={deleting !== null}>Batal</Button>
+              <Button variant="primary" fullWidth onClick={() => handleDeleteUser(showDeleteDialog)} disabled={deleting !== null} loading={deleting === showDeleteDialog} className="!bg-red-600 hover:!bg-red-700">
+                {deleting === showDeleteDialog ? "Menghapus…" : "Hapus"}
               </Button>
             </div>
           </div>

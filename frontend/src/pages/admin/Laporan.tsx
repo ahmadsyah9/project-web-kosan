@@ -13,66 +13,37 @@ interface LaporanMasalah {
   createdAt?: string;
 }
 
-const colors = {
-  pink_primary: "#E88BA8",
-  pink_soft: "#F8C8D8",
-  pink_light: "#FFF1F5",
-  pink_accent: "#D96B91",
-  text_primary: "#29232A",
-  text_secondary: "#77717A",
-  border_soft: "#F2DCE5",
+const T = {
+  ink: "#ffffff", textSub: "rgba(60,10,40,0.65)",
+  blush: "#ff7eb6", blushDeep: "rgba(255,255,255,0.55)",
+  pinkVivid: "rgba(20,5,30,0.9)",
+  fontUi: '"Poppins", system-ui, sans-serif',
+  fontDisp: '"Poppins", system-ui, sans-serif',
 };
 
-const glassStyles = `
-  .lg-glass {
-    border-radius: 24px;
-    background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.02) 55%, rgba(255,255,255,.12));
-    -webkit-backdrop-filter: blur(4px) saturate(180%);
-    backdrop-filter: blur(4px) saturate(180%);
-    border: 1px solid rgba(255,255,255,.7);
-    box-shadow:
-      0 10px 30px rgba(217,107,145,.18),
-      inset 0 1px 1px rgba(255,255,255,.95),
-      inset 0 -8px 20px rgba(255,255,255,.12);
-  }
-  .lg-input input, .lg-pill {
-    background: rgba(255,255,255,.2);
-    -webkit-backdrop-filter: blur(4px) saturate(180%);
-    backdrop-filter: blur(4px) saturate(180%);
-    border: 1px solid rgba(255,255,255,.8);
-    box-shadow: 0 6px 20px rgba(217,107,145,.14), inset 0 1px 1px rgba(255,255,255,.95);
-  }
-  .lg-input input { background: rgba(255,255,255,.2) !important; border-color: rgba(255,255,255,.8) !important; border-radius: 16px !important; }
-  .lg-row { transition: background-color .2s ease; }
-  .lg-row:hover { background-color: rgba(255,255,255,.3); }
+const css = `
+  .lp-card { background:rgba(255,255,255,0.55); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.5); border-radius:16px; box-shadow:0 4px 20px rgba(180,60,100,0.1),inset 0 1px 0 rgba(60,10,40,0.5); }
+  .lp-input input { background:rgba(255,255,255,0.55) !important; backdrop-filter:blur(10px) !important; border:1px solid rgba(255,255,255,0.5) !important; border-radius:12px !important; color:#ffffff !important; font-family:${T.fontUi} !important; }
+  .lp-pill { padding:6px 14px; border-radius:99px; font-size:.8rem; font-weight:600; border:1.5px solid rgba(255,255,255,0.45); background:rgba(255,255,255,0.55); color:rgba(20,5,30,0.88); cursor:pointer; transition:all 150ms; backdrop-filter:blur(8px); }
+  .lp-pill.active { background:rgba(255,255,255,0.2); color:#fff; border-color:rgba(255,255,255,0.5); }
+  .lp-pill:not(.active):hover { border-color:rgba(60,10,40,0.65); background:rgba(255,255,255,0.55); }
+  .lp-row { transition:background-color .15s; }
+  .lp-row:hover { background-color:rgba(255,255,255,0.12) !important; }
 `;
 
-const blobs = [
-  { color: colors.pink_primary, className: "w-96 h-96 -top-24 -left-20" },
-  { color: colors.pink_soft, className: "w-[30rem] h-[30rem] top-1/3 -right-32" },
-  { color: colors.pink_accent, className: "w-72 h-72 top-52 left-1/3 opacity-50" },
-  { color: colors.pink_soft, className: "w-96 h-96 -bottom-24 left-10" },
-];
-
-// Latar halaman bersama untuk tampilan loading dan utama
 function Page({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative isolate min-h-screen p-4 md:p-6 lg:p-8" style={{ backgroundColor: colors.pink_light }}>
-      <style>{glassStyles}</style>
-      <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
-        {blobs.map((blob, i) => (
-          <div key={i} className={`absolute rounded-full blur-2xl ${blob.className}`} style={{ backgroundColor: blob.color }} />
-        ))}
-      </div>
-      <div className="relative max-w-7xl mx-auto">{children}</div>
+    <main style={{ minHeight:"100vh", backgroundColor:T.blush, padding:"24px 20px", fontFamily:T.fontUi }}>
+      <style>{css}</style>
+      <div style={{ maxWidth:1280, margin:"0 auto" }}>{children}</div>
     </main>
   );
 }
 
-const prioritasStyle: Record<string, { backgroundColor: string; color: string }> = {
-  TINGGI: { backgroundColor: "#F8C8D8", color: "#29232A" },
-  SEDANG: { backgroundColor: "#FFF1F5", color: "#D96B91" },
-  RENDAH: { backgroundColor: "#F8C8D8", color: "#29232A" },
+const prioritasStyle: Record<string, { bg: string; color: string }> = {
+  TINGGI: { bg: "rgba(244,63,94,0.15)",  color: "rgba(20,5,30,0.9)" },
+  SEDANG: { bg: "rgba(249,115,22,0.15)", color: "rgba(20,5,30,0.9)" },
+  RENDAH: { bg: "rgba(34,197,94,0.15)",  color: "rgba(20,5,30,0.9)" },
 };
 
 export default function Laporan() {
@@ -123,11 +94,7 @@ export default function Laporan() {
   ];
 
   if (loading) {
-    return (
-      <Page>
-        <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
-      </Page>
-    );
+    return <Page><p style={{ textAlign:"center", fontSize:"0.88rem", color:T.textSub }}>Memuat…</p></Page>;
   }
 
   return (
@@ -135,40 +102,27 @@ export default function Laporan() {
       <PageHeader title="Laporan Masalah" subtitle="Kelola laporan masalah dari penyewa." />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        {stats.map(({ label, value, note, Icon, icon, text }) => (
-          <div key={label} className="lg-glass p-5">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium" style={{ color: colors.text_secondary }}>{label}</span>
-              <Icon size={18} style={{ color: icon }} />
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))", gap:16, marginBottom:24 }}>
+        {stats.map(({ label, value, note, Icon }) => (
+          <div key={label} className="lp-card" style={{ padding:"18px 20px" }}>
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:8 }}>
+              <span style={{ fontSize:"0.82rem", fontWeight:600, color:T.textSub }}>{label}</span>
+              <Icon size={16} color={T.pinkVivid} />
             </div>
-            <p className="text-2xl font-semibold" style={{ color: text }}>{value}</p>
-            <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>{note}</p>
+            <p style={{ fontFamily:T.fontDisp, fontSize:"2rem", fontWeight:700, color:T.ink, lineHeight:1 }}>{value}</p>
+            <p style={{ fontSize:"0.75rem", color:T.textSub, marginTop:6 }}>{note}</p>
           </div>
         ))}
       </div>
 
       {/* Filter & Search */}
-      <div className="mb-5 flex flex-col md:flex-row gap-3">
-        <div className="lg-input flex-1">
-          <Input
-            placeholder="Cari laporan..."
-            icon={<Search size={16} />}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            fullWidth
-          />
+      <div style={{ display:"flex", flexWrap:"wrap", gap:12, marginBottom:20, alignItems:"center" }}>
+        <div className="lp-input" style={{ flex:1, minWidth:200 }}>
+          <Input placeholder="Cari laporan..." icon={<Search size={16} />} value={query} onChange={(e) => setQuery(e.target.value)} fullWidth />
         </div>
-        <div className="flex gap-2 flex-wrap">
-          {(["ALL", "TINGGI", "SEDANG", "RENDAH"] as const).map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilterPrioritas(f)}
-              className="lg-pill px-4 py-2 rounded-full font-semibold text-xs transition whitespace-nowrap"
-              style={filterPrioritas === f
-                ? { backgroundColor: colors.pink_primary, color: "white" }
-                : { color: colors.text_primary }}
-            >
+        <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+          {(["ALL","TINGGI","SEDANG","RENDAH"] as const).map((f) => (
+            <button key={f} onClick={() => setFilterPrioritas(f)} className={`lp-pill${filterPrioritas===f?" active":""}`}>
               {f === "ALL" ? "Semua" : f}
             </button>
           ))}
@@ -176,46 +130,31 @@ export default function Laporan() {
       </div>
 
       {/* Table */}
-      <div className="lg-glass overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead style={{ backgroundColor: "rgba(255,241,245,.35)", borderBottom: `2px solid ${colors.border_soft}` }}>
+      <div className="lp-card" style={{ overflow:"hidden", padding:0 }}>
+        <div style={{ overflowX:"auto" }}>
+          <table style={{ width:"100%", borderCollapse:"collapse" }}>
+            <thead style={{ backgroundColor:T.blushDeep, borderBottom:`1px solid ${T.roseLine}` }}>
               <tr>
-                {["No", "Judul", "Kategori", "Prioritas", "Tanggal", "Status"].map((head) => (
-                  <th key={head} className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider" style={{ color: colors.text_secondary }}>
-                    {head}
-                  </th>
+                {["No","Judul","Kategori","Prioritas","Tanggal","Status"].map((h) => (
+                  <th key={h} style={{ padding:"12px 20px", textAlign:"left", fontSize:"0.75rem", fontWeight:700, color:T.textSub, letterSpacing:"0.06em" }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {rows.length > 0 ? (
-                rows.map((row, idx) => (
-                  <tr
-                    key={row.id}
-                    className="lg-row text-sm whitespace-nowrap"
-                    style={{
-                      borderBottom: idx < rows.length - 1 ? `1px solid ${colors.border_soft}` : undefined,
-                      color: colors.text_secondary,
-                    }}
-                  >
-                    <td className="px-6 py-4">{row.no}</td>
-                    <td className="px-6 py-4 font-medium" style={{ color: colors.text_primary }}>{row.judul}</td>
-                    <td className="px-6 py-4">{row.kategori}</td>
-                    <td className="px-6 py-4">
-                      <span
-                        className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold border border-white/70"
-                        style={prioritasStyle[row.prioritas] ?? prioritasStyle.RENDAH}
-                      >
+                rows.map((row) => (
+                  <tr key={row.id} className="lp-row" style={{ borderBottom:`1px solid ${T.roseLine}` }}>
+                    <td style={{ padding:"13px 20px", fontSize:"0.82rem", color:T.textSub }}>{row.no}</td>
+                    <td style={{ padding:"13px 20px", fontSize:"0.88rem", fontWeight:700, color:T.ink }}>{row.judul}</td>
+                    <td style={{ padding:"13px 20px", fontSize:"0.85rem", color:T.textSub }}>{row.kategori}</td>
+                    <td style={{ padding:"13px 20px" }}>
+                      <span style={{ padding:"4px 10px", borderRadius:99, fontSize:"0.75rem", fontWeight:700, ...((prioritasStyle[row.prioritas] ?? prioritasStyle.RENDAH) as any) }}>
                         {row.prioritas}
                       </span>
                     </td>
-                    <td className="px-6 py-4">{row.tanggal}</td>
-                    <td className="px-6 py-4">
-                      <span
-                        className="inline-block px-3 py-1.5 rounded-full text-xs font-semibold border border-white/70"
-                        style={{ backgroundColor: colors.pink_soft, color: colors.text_primary }}
-                      >
+                    <td style={{ padding:"13px 20px", fontSize:"0.85rem", color:T.textSub }}>{row.tanggal}</td>
+                    <td style={{ padding:"13px 20px" }}>
+                      <span style={{ padding:"4px 10px", borderRadius:99, fontSize:"0.75rem", fontWeight:700, backgroundColor:"rgba(255,255,255,0.1)", color:T.pinkVivid }}>
                         {row.status}
                       </span>
                     </td>
@@ -223,9 +162,9 @@ export default function Laporan() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="px-6 py-10 text-center">
-                    <AlertCircle size={36} className="mx-auto mb-2" style={{ color: colors.pink_primary }} />
-                    <span className="text-sm" style={{ color: colors.text_secondary }}>Belum ada laporan</span>
+                  <td colSpan={6} style={{ padding:"40px 20px", textAlign:"center" }}>
+                    <AlertCircle size={36} style={{ margin:"0 auto 8px", color:T.pinkVivid, opacity:0.3 }} />
+                    <span style={{ fontSize:"0.88rem", color:T.textSub }}>Belum ada laporan</span>
                   </td>
                 </tr>
               )}

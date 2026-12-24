@@ -8,78 +8,67 @@ interface RegisterProps {
   onRegistered: (user: AppUser) => void;
 }
 
-const colors = {
-  pink_primary: "#E88BA8",
-  pink_soft: "#F8C8D8",
-  pink_light: "#FFF1F5",
-  pink_accent: "#D96B91",
-  text_primary: "#29232A",
-  text_secondary: "#77717A",
+const T = {
+  ink:       "#ffffff",
+  paper:     "#FFFFFF",
+  blush:     "rgba(255,255,255,0.1)",
+  blushDeep: "rgba(255,255,255,0.1)",
+  roseLine:  "rgba(255,255,255,0.55)",
+  pinkVivid: "rgba(20,5,30,0.9)",
+  pinkDeep:  "rgba(20,5,30,0.9)",
+  textSub:   "rgba(60,10,40,0.65)",
+  fontUi:    '"Poppins", system-ui, sans-serif',
+  fontDisp:  '"Poppins", system-ui, sans-serif',
 };
 
 const css = `
-  .lg-glass {
-    background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.02) 55%, rgba(255,255,255,.12));
-    -webkit-backdrop-filter: blur(4px) saturate(180%);
-    backdrop-filter: blur(4px) saturate(180%);
-    border: 1px solid rgba(255,255,255,.7);
-    box-shadow: 0 10px 30px rgba(217,107,145,.18), inset 0 1px 1px rgba(255,255,255,.95);
-  }
-  .lg-field {
-    background: rgba(255,255,255,.25);
-    border: 1px solid rgba(255,255,255,.85);
-    border-radius: 16px;
-    box-shadow: 0 6px 20px rgba(217,107,145,.14), inset 0 1px 1px rgba(255,255,255,.95);
-  }
-  .lg-field:focus { outline: 2px solid #E88BA8; outline-offset: 1px; }
-  .lg-btn { background: #E88BA8; transition: background .2s; }
-  .lg-btn:hover:not(:disabled) { background: #D96B91; }
-  .lg-btn:disabled { background: #ccc; }
+  html, body, #root { background-color: #ff7eb6; }
+  .reg-panel { background:rgba(255,255,255,0.1); backdrop-filter:blur(28px) saturate(200%); -webkit-backdrop-filter:blur(28px) saturate(200%); border-right:1px solid rgba(255,255,255,0.35); }
+  .reg-form-wrap { background:rgba(255,255,255,0.55); backdrop-filter:blur(28px) saturate(200%); -webkit-backdrop-filter:blur(28px) saturate(200%); border-radius:28px; border:1px solid rgba(255,255,255,0.5); box-shadow:0 20px 60px rgba(180,60,100,0.18),inset 0 1px 0 rgba(60,10,40,0.5); }
+  .reg-input { width:100%; padding:10px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.5); background:rgba(255,255,255,0.55); backdrop-filter:blur(10px); font-size:.88rem; color:#ffffff; font-family:${T.fontUi}; box-shadow:inset 0 1px 2px rgba(255,255,255,0.4); transition:border-color 160ms, box-shadow 160ms; }
+  .reg-input:focus { outline:none; border-color:rgba(20,5,30,0.88); box-shadow:0 0 0 3px rgba(255,255,255,0.12),inset 0 1px 2px rgba(255,255,255,0.4); }
+  .reg-input::placeholder { color:rgba(255,255,255,0.5); }
+  .reg-err { padding:10px 14px; border-radius:11px; background:rgba(220,38,38,0.15); border:1px solid rgba(220,38,38,0.3); backdrop-filter:blur(8px); }
+  .reg-btn-blk { display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:11px;background:rgba(20,5,15,0.78);color:#fff;font-weight:700;font-size:.88rem;border:1px solid rgba(255,255,255,0.2);cursor:pointer;font-family:${T.fontUi};backdrop-filter:blur(12px);transition:background 160ms, transform 160ms; }
+  .reg-btn-blk:hover { background:rgba(40,10,25,0.9); transform:translateY(-1px); box-shadow:0 4px 14px rgba(0,0,0,0.25); }
+  .reg-btn-blk:disabled { opacity:.6;cursor:not-allowed;transform:none; }
 `;
 
 const fields = [
-  { name: "nama", label: "Nama Lengkap", type: "text", placeholder: "Nama sesuai identitas" },
-  { name: "email", label: "Email", type: "email", placeholder: "nama@email.com" },
-  { name: "password", label: "Password", type: "password", placeholder: "Minimal 6 karakter" },
-  { name: "confirm", label: "Ulangi Password", type: "password", placeholder: "Ulangi password" },
+  { name: "nama",    label: "Nama Lengkap", type: "text",     placeholder: "Nama sesuai identitas",   hasIcon: false },
+  { name: "email",   label: "Email",        type: "email",    placeholder: "nama@email.com",          hasIcon: true  },
+  { name: "password",label: "Password",     type: "password", placeholder: "Minimal 6 karakter",      hasIcon: false, hasToggle: true },
+  { name: "confirm", label: "Ulangi Password", type: "password", placeholder: "Ulangi password",      hasIcon: false },
 ] as const;
 
 export default function Register({ onRegistered }: RegisterProps) {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ nama: "", email: "", password: "", confirm: "" });
+  const [form, setForm]               = useState({ nama: "", email: "", password: "", confirm: "" });
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [loading, setLoading]         = useState(false);
+  const [error, setError]             = useState("");
 
   function update(field: string, value: string) {
-    setForm((current) => ({ ...current, [field]: value }));
+    setForm((c) => ({ ...c, [field]: value }));
     setError("");
   }
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!form.nama.trim()) return setError("Nama harus diisi");
-    if (!form.email.includes("@")) return setError("Email tidak valid");
-    if (form.password.length < 6) return setError("Password minimal 6 karakter");
-    if (form.password !== form.confirm) return setError("Password tidak cocok");
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!form.nama.trim())                return setError("Nama harus diisi");
+    if (!form.email.includes("@"))        return setError("Email tidak valid");
+    if (form.password.length < 6)         return setError("Password minimal 6 karakter");
+    if (form.password !== form.confirm)   return setError("Password tidak cocok");
 
     setLoading(true);
     setError("");
-
     try {
       const response = await authServices.register(form.nama, form.email, form.password);
-      const user = {
-        id: response.user.id,
-        email: response.user.email,
-        role: response.user.role,
-        nama: response.user.nama,
-      };
+      const user = { id: response.user.id, email: response.user.email, role: response.user.role, nama: response.user.nama };
       authServices.saveToken(response.token, user);
       onRegistered(user);
       navigate("/profil/edit", { replace: true });
     } catch (err: any) {
-      console.error("Registration error:", err);
       setError(err.response?.data?.message || "Registrasi gagal. Silakan coba lagi.");
     } finally {
       setLoading(false);
@@ -87,77 +76,91 @@ export default function Register({ onRegistered }: RegisterProps) {
   }
 
   return (
-    <div
-      className="relative isolate overflow-hidden min-h-screen flex items-center justify-center px-4 py-8"
-      style={{ backgroundColor: colors.pink_light }}
-    >
+    <div style={{ minHeight: "100vh", display: "flex", fontFamily: T.fontUi }}>
       <style>{css}</style>
-      <div aria-hidden="true" className="absolute inset-0 -z-10 pointer-events-none">
-        <div className="absolute w-96 h-96 -top-24 -right-24 rounded-full blur-2xl" style={{ backgroundColor: colors.pink_primary }} />
-        <div className="absolute w-96 h-96 -bottom-24 -left-24 rounded-full blur-2xl" style={{ backgroundColor: colors.pink_soft }} />
-        <div className="absolute w-56 h-56 top-1/2 left-1/4 rounded-full blur-2xl opacity-50" style={{ backgroundColor: colors.pink_accent }} />
+
+      {/* Panel kiri – liquid glass */}
+      <div
+        className="reg-panel hidden md:flex"
+        style={{ width: 400, flexShrink: 0, flexDirection: "column", justifyContent: "space-between", padding: "40px 44px" }}
+      >
+        <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.2rem", color: "#ffffff" }}>
+          Kosan<span style={{ color: "rgba(20,5,30,0.9)" }}> H. Dadang</span>
+        </span>
+        <div>
+          <blockquote style={{ fontFamily: T.fontDisp, fontStyle: "italic", fontSize: "1.5rem", color: "#ffffff", lineHeight: 1.4, marginBottom: 16 }}>
+            "Daftarkan diri Anda dan mulai kelola sewa kamar dengan mudah."
+          </blockquote>
+          <p style={{ fontSize: "0.8rem", color: "rgba(60,10,40,0.65)" }}>— Kosan H. Dadang</p>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ height: 4, width: 48, borderRadius: 99, backgroundColor: "rgba(255,255,255,0.25)" }} />
+          <div style={{ height: 4, width: 24, borderRadius: 99, backgroundColor: "rgba(255,255,255,0.55)" }} />
+          <div style={{ height: 4, width: 12, borderRadius: 99, backgroundColor: "rgba(255,255,255,0.15)" }} />
+        </div>
       </div>
 
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <div className="lg-glass inline-flex items-center justify-center w-16 h-16 rounded-full mb-4">
-            <span className="text-2xl font-bold" style={{ color: colors.pink_primary }}>KD</span>
-          </div>
-          <h1 className="text-3xl font-bold" style={{ color: colors.text_primary }}>Daftar Akun</h1>
-          <p className="mt-2 text-sm" style={{ color: colors.text_secondary }}>Mulai kelola sewa kamar Anda</p>
+      {/* Form */}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px 20px" }}>
+        <div className="md:hidden" style={{ marginBottom: 32, textAlign: "center" }}>
+          <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.5rem", color: "#ffffff" }}>
+            Kosan<span style={{ color: "rgba(20,5,30,0.9)" }}> H. Dadang</span>
+          </span>
         </div>
 
-        <form onSubmit={submit} className="lg-glass space-y-5 rounded-3xl p-6">
-          {fields.map(({ name, label, type, placeholder }) => (
-            <div key={name}>
-              <label htmlFor={name} className="block text-sm font-medium mb-2" style={{ color: colors.text_primary }}>
-                {label}
-              </label>
-              <div className="relative">
-                {name === "email" && (
-                  <Mail size={20} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" style={{ color: colors.text_secondary }} />
-                )}
-                <input
-                  id={name}
-                  type={type === "password" && showPassword ? "text" : type}
-                  value={form[name]}
-                  onChange={(e) => update(name, e.target.value)}
-                  placeholder={placeholder}
-                  className={`lg-field w-full py-2.5 ${name === "email" ? "pl-10" : "pl-4"} ${name === "password" ? "pr-11" : "pr-4"}`}
-                  style={{ color: colors.text_primary }}
-                />
-                {name === "password" && (
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2"
-                    style={{ color: colors.text_secondary }}
-                  >
-                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                )}
+        <div className="reg-form-wrap" style={{ width: "100%", maxWidth: 400, padding: "36px 32px" }}>
+          <h2 style={{ fontFamily: T.fontDisp, fontSize: "2rem", fontWeight: 600, color: "#ffffff", marginBottom: 6 }}>Buat Akun</h2>
+          <p style={{ fontSize: "0.88rem", color: "rgba(60,10,40,0.65)", marginBottom: 28 }}>Isi data di bawah untuk mendaftar.</p>
+
+          <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {fields.map(({ name, label, type, placeholder, hasIcon, hasToggle }) => (
+              <div key={name}>
+                <label style={{ fontSize: "0.82rem", fontWeight: 700, color: "#ffffff", display: "block", marginBottom: 6 }}>{label}</label>
+                <div style={{ position: "relative" }}>
+                  {hasIcon && (
+                    <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(255,255,255,0.6)", pointerEvents: "none" }}>
+                      <Mail size={16} />
+                    </span>
+                  )}
+                  <input
+                    id={name}
+                    type={type === "password" && showPassword ? "text" : type}
+                    value={form[name]}
+                    onChange={(e) => update(name, e.target.value)}
+                    placeholder={placeholder}
+                    className="reg-input"
+                    style={{ paddingLeft: hasIcon ? 38 : 14, paddingRight: hasToggle ? 42 : 14 }}
+                  />
+                  {hasToggle && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? "Sembunyikan" : "Tampilkan"}
+                      style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(255,255,255,0.6)", background: "none", border: "none", cursor: "pointer", display: "flex" }}
+                    >
+                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
 
-          {error && (
-            <div className="p-3 rounded-2xl" style={{ backgroundColor: colors.pink_soft }}>
-              <p className="text-sm" style={{ color: colors.text_primary }}>{error}</p>
-            </div>
-          )}
+            {error && (
+              <div className="reg-err">
+                <p style={{ fontSize: "0.82rem", fontWeight: 600, color: "#DC2626" }}>{error}</p>
+              </div>
+            )}
 
-          <button type="submit" disabled={loading} className="lg-btn w-full py-2.5 text-white font-semibold rounded-2xl">
-            {loading ? "Mendaftar..." : "Daftar Sekarang"}
-          </button>
-        </form>
+            <button type="submit" className="reg-btn-blk" disabled={loading} style={{ marginTop: 4 }}>
+              {loading ? "Mendaftar…" : "Daftar Sekarang"}
+            </button>
+          </form>
 
-        <p className="text-center mt-8 text-sm" style={{ color: colors.text_secondary }}>
-          Sudah punya akun?{" "}
-          <Link to="/login" className="font-semibold hover:underline" style={{ color: colors.pink_primary }}>
-            Masuk di sini
-          </Link>
-        </p>
+          <p style={{ textAlign: "center", marginTop: 24, fontSize: "0.82rem", color: T.textSub }}>
+            Sudah punya akun?{" "}
+            <Link to="/login" style={{ color: T.pinkVivid, fontWeight: 700 }}>Masuk di sini</Link>
+          </p>
+        </div>
       </div>
     </div>
   );

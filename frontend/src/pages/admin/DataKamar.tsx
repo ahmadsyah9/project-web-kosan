@@ -12,78 +12,33 @@ interface Kamar {
   status: string;
 }
 
-const colors = {
-  pink_primary: "#E88BA8",
-  pink_soft: "#F8C8D8",
-  pink_light: "#FFF1F5",
-  pink_accent: "#D96B91",
-  text_primary: "#29232A",
-  text_secondary: "#77717A",
-  border_soft: "#F2DCE5",
+const T = {
+  ink: "#ffffff", inkSoft: "rgba(20,5,30,0.88)",
+  blush: "#ff7eb6", blushDeep: "rgba(255,255,255,0.55)", roseLine: "rgba(255,255,255,0.35)",
+  pinkVivid: "rgba(20,5,30,0.9)", textSub: "rgba(60,10,40,0.65)",
+  fontUi: '"Poppins", system-ui, sans-serif',
+  fontDisp: '"Poppins", system-ui, sans-serif',
 };
 
-const glassStyles = `
-  .lg-glass {
-    border-radius: 24px;
-    background: linear-gradient(135deg, rgba(255,255,255,.0), rgba(255,255,255,.0) 55%, rgba(255,255,255,.0));
-    -webkit-backdrop-filter: blur(1px) saturate(180%);
-    backdrop-filter: blur(4px) saturate(180%);
-    border: 1px solid rgba(255,255,255,.7);
-    box-shadow:
-      0 10px 30px rgba(217,107,145,.18),
-      inset 0 1px 1px rgba(255,255,255,.95),
-      inset 0 -8px 20px rgba(255,255,255,.12);
-  }
-  .lg-input input, .lg-field {
-    background: rgba(255,255,255,.2) !important;
-    -webkit-backdrop-filter: blur(4px) saturate(180%);
-    backdrop-filter: blur(4px) saturate(180%);
-    border: 1px solid rgba(255,255,255,.8) !important;
-    border-radius: 16px !important;
-    box-shadow: 0 6px 20px rgba(217,107,145,.14), inset 0 1px 1px rgba(255,255,255,.95);
-  }
-  .lg-field:focus { outline: 2px solid #D96B91; outline-offset: 1px; }
-  .lg-row { transition: background-color .2s ease; }
-  .lg-row:hover { background-color: rgba(255,255,255,.3); }
+const css = `
+  .dk-card { background:rgba(255,255,255,0.55); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.5); border-radius:16px; box-shadow:0 4px 20px rgba(180,60,100,0.1),inset 0 1px 0 rgba(60,10,40,0.5); }
+  .dk-input input, .dk-field { background:rgba(255,255,255,0.55) !important; backdrop-filter:blur(10px) !important; border:1px solid rgba(255,255,255,0.5) !important; border-radius:12px !important; color:#ffffff !important; font-family:${T.fontUi} !important; }
+  .dk-field:focus { outline:none; border-color:rgba(20,5,30,0.88) !important; box-shadow:0 0 0 3px rgba(255,255,255,0.12) !important; }
+  .dk-row { transition: background-color .15s; }
+  .dk-row:hover { background-color:rgba(255,255,255,0.12) !important; }
+  .dk-modal { background:rgba(255,255,255,0.55); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.55); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.18),inset 0 1px 0 rgba(255,255,255,0.7); }
 `;
 
-// Bola warna di belakang kaca, supaya efek tembusnya terlihat
-function Background() {
-  const blobs = [
-    { color: colors.pink_primary, className: "w-96 h-96 -top-24 -left-20" },
-    { color: colors.pink_soft, className: "w-[30rem] h-[30rem] top-1/3 -right-32" },
-    { color: colors.pink_accent, className: "w-72 h-72 top-52 left-1/3 opacity-50" },
-    { color: colors.pink_soft, className: "w-96 h-96 -bottom-24 left-10" },
-  ];
-
-  return (
-    <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
-      {blobs.map((blob, i) => (
-        <div
-          key={i}
-          className={`absolute rounded-full blur-2xl ${blob.className}`}
-          style={{ backgroundColor: blob.color }}
-        />
-      ))}
-    </div>
-  );
-}
-
-// Latar halaman bersama untuk tampilan loading dan utama
 function Page({ children }: { children: React.ReactNode }) {
   return (
-    <main
-      className="relative isolate min-h-screen p-4 md:p-6 lg:p-8"
-      style={{ backgroundColor: colors.pink_light }}
-    >
-      <style>{glassStyles}</style>
-      <Background />
-      <div className="relative max-w-7xl mx-auto">{children}</div>
+    <main style={{ minHeight: "100vh", backgroundColor: T.blush, padding: "24px 20px", fontFamily: T.fontUi }}>
+      <style>{css}</style>
+      <div style={{ maxWidth: 1280, margin: "0 auto" }}>{children}</div>
     </main>
   );
 }
 
-const fieldClass = "lg-field w-full px-3 py-2 text-sm";
+const fieldClass = "dk-field w-full px-3 py-2 text-sm";
 const labelClass = "block text-sm font-semibold mb-1.5";
 
 export default function DataKamar() {
@@ -182,7 +137,7 @@ export default function DataKamar() {
   if (loading) {
     return (
       <Page>
-        <p className="text-center" style={{ color: colors.text_secondary }}>Memuat...</p>
+        <p style={{ textAlign: "center", fontSize: "0.88rem", color: T.textSub }}>Memuat…</p>
       </Page>
     );
   }
@@ -191,35 +146,35 @@ export default function DataKamar() {
   const terisiCount = kamars.filter(k => k.status === "TERISI").length;
 
   const stats = [
-    { label: "Total Kamar", value: kamars.length, note: "Semua kamar", icon: colors.pink_primary, text: colors.text_primary },
-    { label: "Kosong", value: kosongCount, note: "Tersedia untuk booking", icon: "#E88BA8", text: "#D96B91" },
-    { label: "Terisi", value: terisiCount, note: "Sudah ditempati", icon: colors.pink_accent, text: colors.pink_accent },
+    { label: "Total Kamar", value: kamars.length,  note: "Semua kamar",          dot: "#3B82F6" },
+    { label: "Kosong",       value: kosongCount,   note: "Tersedia untuk booking", dot: "#22C55E" },
+    { label: "Terisi",       value: terisiCount,   note: "Sudah ditempati",        dot: "#F43F5E" },
   ];
 
   return (
     <Page>
-      <PageHeader title="Data kamar" subtitle="Kelola kamar dan status ketersediaan.">
+      <PageHeader title="Data Kamar" subtitle="Kelola kamar dan status ketersediaan.">
         <Button variant="primary" size="sm" onClick={() => setShowModal(true)} className="self-start md:self-auto">
-          <Plus size={16} /> Tambah kamar
+          <Plus size={16} /> Tambah Kamar
         </Button>
       </PageHeader>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        {stats.map((stat) => (
-          <div key={stat.label} className="lg-glass p-5">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium" style={{ color: colors.text_secondary }}>{stat.label}</span>
-              <Home size={18} style={{ color: stat.icon }} />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 16, marginBottom: 24 }}>
+        {stats.map((s) => (
+          <div key={s.label} className="dk-card" style={{ padding: "18px 20px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+              <span style={{ fontSize: "0.82rem", fontWeight: 600, color: T.textSub }}>{s.label}</span>
+              <Home size={16} color={s.dot} />
             </div>
-            <p className="text-2xl font-semibold" style={{ color: stat.text }}>{stat.value}</p>
-            <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>{stat.note}</p>
+            <p style={{ fontFamily: T.fontDisp, fontSize: "2rem", fontWeight: 700, color: T.ink, lineHeight: 1 }}>{s.value}</p>
+            <p style={{ fontSize: "0.75rem", color: T.textSub, marginTop: 6 }}>{s.note}</p>
           </div>
         ))}
       </div>
 
       {/* Search */}
-      <div className="lg-input mb-5">
+      <div className="dk-input" style={{ marginBottom: 20 }}>
         <Input
           placeholder="Cari kamar..."
           icon={<Search size={16} />}
@@ -230,64 +185,35 @@ export default function DataKamar() {
       </div>
 
       {/* Table */}
-      <div className="lg-glass overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead
-              style={{
-                backgroundColor: "rgba(255,241,245,.35)",
-                borderBottom: `2px solid ${colors.border_soft}`,
-              }}
-            >
+      <div className="dk-card" style={{ overflow: "hidden", padding: 0 }}>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead style={{ backgroundColor: T.blushDeep, borderBottom: `1px solid ${T.roseLine}` }}>
               <tr>
-                {["No", "Nomor Kamar", "Harga", "Fasilitas", "Status"].map((head) => (
-                  <th
-                    key={head}
-                    className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider"
-                    style={{ color: colors.text_secondary }}
-                  >
-                    {head}
-                  </th>
+                {["No", "Nomor Kamar", "Harga", "Fasilitas", "Status"].map((h) => (
+                  <th key={h} style={{ padding: "12px 20px", textAlign: "left", fontSize: "0.75rem", fontWeight: 700, color: T.textSub, letterSpacing: "0.06em" }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {rows.length > 0 ? (
-                rows.map((row, idx) => (
-                  <tr
-                    key={row.id}
-                    className="lg-row"
-                    style={{
-                      borderBottom: idx < rows.length - 1 ? `1px solid ${colors.border_soft}` : undefined,
-                    }}
-                  >
-                    <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
-                      {row.no}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold" style={{ color: colors.text_primary }}>
-                      Kamar {row.nomor}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium" style={{ color: colors.text_primary }}>
-                      Rp {row.harga.toLocaleString("id-ID")}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
-                      {row.fasilitas}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                rows.map((row) => (
+                  <tr key={row.id} className="dk-row" style={{ borderBottom: `1px solid ${T.roseLine}` }}>
+                    <td style={{ padding: "14px 20px", fontSize: "0.82rem", color: T.textSub }}>{row.no}</td>
+                    <td style={{ padding: "14px 20px", fontSize: "0.88rem", fontWeight: 700, color: T.ink }}>Kamar {row.nomor}</td>
+                    <td style={{ padding: "14px 20px", fontSize: "0.88rem", fontWeight: 600, color: T.ink }}>Rp {row.harga.toLocaleString("id-ID")}</td>
+                    <td style={{ padding: "14px 20px", fontSize: "0.85rem", color: T.textSub }}>{row.fasilitas}</td>
+                    <td style={{ padding: "14px 20px" }}>
                       <select
                         value={row.statusValue}
-                        onChange={(e) =>
-                          handleStatusChange(
-                            row.id,
-                            e.target.value as "KOSONG" | "TERISI"
-                          )
-                        }
+                        onChange={(e) => handleStatusChange(row.id, e.target.value as "KOSONG" | "TERISI")}
                         disabled={updatingStatusId === row.id}
-                        className="px-3 py-1.5 rounded-full text-xs font-semibold border border-white/70 cursor-pointer disabled:cursor-wait"
                         style={{
-                          backgroundColor:
-                            row.statusValue === "KOSONG" ? "#F8C8D8" : colors.pink_soft,
-                          color: colors.text_primary,
+                          padding: "5px 12px", borderRadius: 99, fontSize: "0.78rem", fontWeight: 700, cursor: "pointer",
+                          backgroundColor: row.statusValue === "KOSONG" ? "#F0FDF4" : "#FFF1F2",
+                          color: row.statusValue === "KOSONG" ? "#15803D" : "#BE123C",
+                          border: `1.5px solid ${row.statusValue === "KOSONG" ? "#BBF7D0" : "#FECDD3"}`,
+                          fontFamily: T.fontUi,
                         }}
                         aria-label={`Ubah status Kamar ${row.nomor}`}
                       >
@@ -299,11 +225,9 @@ export default function DataKamar() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="px-6 py-10 text-center">
-                    <Home size={36} className="mx-auto mb-2" style={{ color: colors.pink_primary }} />
-                    <span className="text-sm" style={{ color: colors.text_secondary }}>
-                      Belum ada kamar
-                    </span>
+                  <td colSpan={5} style={{ padding: "40px 20px", textAlign: "center" }}>
+                    <Home size={36} style={{ margin: "0 auto 8px", color: T.pinkVivid, opacity: 0.3 }} />
+                    <span style={{ fontSize: "0.88rem", color: T.textSub }}>Belum ada kamar</span>
                   </td>
                 </tr>
               )}
@@ -315,91 +239,34 @@ export default function DataKamar() {
       {/* Modal Tambah Kamar */}
       {showModal && (
         <div
-          className="fixed inset-0 flex items-center justify-center p-4 z-50"
-          style={{ backgroundColor: "rgba(41, 35, 42, 0.3)" }}
+          style={{ position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50, backgroundColor: "rgba(17,17,17,0.5)" }}
           onClick={() => !submitting && setShowModal(false)}
         >
-          {/* Kaca modal lebih pekat supaya form tetap terbaca */}
-          <div
-            className="lg-glass w-full max-w-md p-6"
-            style={{ background: "rgba(255,255,255,.75)", backdropFilter: "blur(16px)" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-xl font-semibold mb-4" style={{ color: colors.text_primary }}>
-              Tambah Kamar Baru
-            </h2>
-            <form onSubmit={handleAddKamar} className="space-y-4">
+          <div className="dk-modal" style={{ width: "100%", maxWidth: 440, padding: 24 }} onClick={(e) => e.stopPropagation()}>
+            <h2 style={{ fontFamily: T.fontDisp, fontSize: "1.5rem", fontWeight: 600, color: T.ink, marginBottom: 20 }}>Tambah Kamar Baru</h2>
+            <form onSubmit={handleAddKamar} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
-                <label className={labelClass} style={{ color: colors.text_primary }}>
-                  Nomor Kamar <span style={{ color: "#ef4444" }}>*</span>
-                </label>
-                <input
-                  type="text"
-                  value={formData.nomor}
-                  onChange={(e) => setFormData({ ...formData, nomor: e.target.value })}
-                  placeholder="Contoh: 101, A1"
-                  className={fieldClass}
-                  style={{ color: colors.text_primary }}
-                />
+                <label className={labelClass} style={{ color: T.ink }}>Nomor Kamar <span style={{ color: "#ef4444" }}>*</span></label>
+                <input type="text" value={formData.nomor} onChange={(e) => setFormData({ ...formData, nomor: e.target.value })} placeholder="Contoh: 101, A1" className={fieldClass} />
               </div>
               <div>
-                <label className={labelClass} style={{ color: colors.text_primary }}>
-                  Harga (Rp/bulan) <span style={{ color: "#ef4444" }}>*</span>
-                </label>
-                <input
-                  type="number"
-                  value={formData.harga}
-                  onChange={(e) => setFormData({ ...formData, harga: e.target.value })}
-                  placeholder="Contoh: 500000"
-                  className={fieldClass}
-                  style={{ color: colors.text_primary }}
-                />
+                <label className={labelClass} style={{ color: T.ink }}>Harga (Rp/bulan) <span style={{ color: "#ef4444" }}>*</span></label>
+                <input type="number" value={formData.harga} onChange={(e) => setFormData({ ...formData, harga: e.target.value })} placeholder="Contoh: 500000" className={fieldClass} />
               </div>
               <div>
-                <label className={labelClass} style={{ color: colors.text_primary }}>
-                  Fasilitas <span style={{ color: colors.text_secondary }}>(Opsional)</span>
-                </label>
-                <input
-                  type="text"
-                  value={formData.fasilitas}
-                  onChange={(e) => setFormData({ ...formData, fasilitas: e.target.value })}
-                  placeholder="Contoh: AC, WiFi, Kasur"
-                  className={fieldClass}
-                  style={{ color: colors.text_primary }}
-                />
+                <label className={labelClass} style={{ color: T.ink }}>Fasilitas <span style={{ color: T.textSub }}>(Opsional)</span></label>
+                <input type="text" value={formData.fasilitas} onChange={(e) => setFormData({ ...formData, fasilitas: e.target.value })} placeholder="Contoh: AC, WiFi, Kasur" className={fieldClass} />
               </div>
               <div>
-                <label className={labelClass} style={{ color: colors.text_primary }}>
-                  Status
-                </label>
-                <select
-                  value={formData.status}
-                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                  className={fieldClass}
-                  style={{ color: colors.text_primary }}
-                >
+                <label className={labelClass} style={{ color: T.ink }}>Status</label>
+                <select value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value })} className={fieldClass}>
                   <option value="KOSONG">Kosong</option>
                   <option value="TERISI">Terisi</option>
                 </select>
               </div>
-              <div className="flex gap-3 pt-2">
-                <Button
-                  variant="secondary"
-                  fullWidth
-                  onClick={() => setShowModal(false)}
-                  disabled={submitting}
-                >
-                  Batal
-                </Button>
-                <Button
-                  variant="primary"
-                  fullWidth
-                  type="submit"
-                  disabled={submitting}
-                  loading={submitting}
-                >
-                  Simpan
-                </Button>
+              <div style={{ display: "flex", gap: 12, paddingTop: 8, borderTop: `1px solid ${T.roseLine}` }}>
+                <Button variant="secondary" fullWidth onClick={() => setShowModal(false)} disabled={submitting}>Batal</Button>
+                <Button variant="primary" fullWidth type="submit" disabled={submitting} loading={submitting}>Simpan</Button>
               </div>
             </form>
           </div>

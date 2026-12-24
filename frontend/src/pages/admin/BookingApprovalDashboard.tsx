@@ -72,7 +72,7 @@ export default function BookingApprovalDashboard() {
     return (
       <main style={{ minHeight: "100vh", backgroundColor: "#FFF1F5" }} className="p-4 md:p-6 lg:p-8">
         <div className="max-w-6xl mx-auto">
-          <h1 style={{ color: "#29232A" }} className="text-3xl font-semibold mb-6">Verifikasi Pesanan Kamar</h1>
+          <h1 style={{ color: "#ffffff" }} className="text-3xl font-semibold mb-6">Verifikasi Pesanan Kamar</h1>
           <div className="text-center py-12">
             <p style={{ color: "#77717A" }}>Memuat pesanan...</p>
           </div>
@@ -86,7 +86,7 @@ export default function BookingApprovalDashboard() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 style={{ color: "#29232A" }} className="text-3xl font-semibold">Verifikasi Pesanan Kamar</h1>
+          <h1 style={{ color: "#ffffff" }} className="text-3xl font-semibold">Verifikasi Pesanan Kamar</h1>
           <p style={{ color: "#77717A" }} className="mt-2">Kelola dan setujui pesanan dari calon penyewa</p>
         </div>
 
@@ -110,27 +110,27 @@ export default function BookingApprovalDashboard() {
         {bookings.length > 0 ? (
           <div className="space-y-4">
             {bookings.map((booking) => (
-              <div style={{ backgroundColor: "white", borderRadius: "0.5rem" }} key={booking.id} className="p-6">
+              <div style={{ backgroundColor: "rgba(255,255,255,0.55)", borderRadius: "0.5rem" }} key={booking.id} className="p-6">
                 {/* Booking Details Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
                   <div>
                     <p style={{ color: "#77717A" }} className="text-xs uppercase tracking-wide font-medium mb-2">Nomor Pesanan</p>
-                    <p style={{ color: "#29232A" }} className="text-lg font-semibold">#{booking.id}</p>
+                    <p style={{ color: "#ffffff" }} className="text-lg font-semibold">#{booking.id}</p>
                   </div>
                   <div>
                     <p style={{ color: "#77717A" }} className="text-xs uppercase tracking-wide font-medium mb-2">Kamar</p>
-                    <p style={{ color: "#29232A" }} className="text-lg font-semibold">Kamar {booking.kamarId}</p>
+                    <p style={{ color: "#ffffff" }} className="text-lg font-semibold">Kamar {booking.kamarId}</p>
                   </div>
                   <div>
                     <p style={{ color: "#77717A" }} className="text-xs uppercase tracking-wide font-medium mb-2">Tanggal Masuk</p>
-                    <p style={{ color: "#29232A" }} className="text-lg font-semibold flex items-center gap-2">
+                    <p style={{ color: "#ffffff" }} className="text-lg font-semibold flex items-center gap-2">
                       <Calendar size={16} />
                       {new Date(booking.tanggalMasuk).toLocaleDateString('id-ID')}
                     </p>
                   </div>
                   <div>
                     <p style={{ color: "#77717A" }} className="text-xs uppercase tracking-wide font-medium mb-2">Durasi</p>
-                    <p style={{ color: "#29232A" }} className="text-lg font-semibold">{booking.durasiButlan} Bulan</p>
+                    <p style={{ color: "#ffffff" }} className="text-lg font-semibold">{booking.durasiButlan} Bulan</p>
                   </div>
                 </div>
 
@@ -141,14 +141,14 @@ export default function BookingApprovalDashboard() {
                   </div>
                   <div>
                     <p style={{ color: "#77717A" }} className="text-xs mb-1">Penyewa (ID: {booking.userId})</p>
-                    <p style={{ color: "#29232A" }} className="font-medium">Lihat detail di halaman Data Penyewa</p>
+                    <p style={{ color: "#ffffff" }} className="font-medium">Lihat detail di halaman Data Penyewa</p>
                   </div>
                 </div>
 
                 {/* Confirmation Dialog */}
                 {confirmingId === booking.id && confirmAction ? (
                   <div style={{ backgroundColor: "#FFF1F5", borderColor: "#F2DCE5" }} className="border rounded-lg p-4 mb-4">
-                    <p style={{ color: "#29232A" }} className="font-medium mb-3">
+                    <p style={{ color: "#ffffff" }} className="font-medium mb-3">
                       {confirmAction === "approve" ? "Setujui pesanan ini?" : "Tolak pesanan ini?"}
                     </p>
                     <div className="flex gap-2">
@@ -212,7 +212,7 @@ export default function BookingApprovalDashboard() {
             ))}
           </div>
         ) : (
-          <div style={{ backgroundColor: "white", borderRadius: "0.5rem" }} className="text-center py-12 px-6">
+          <div style={{ backgroundColor: "rgba(255,255,255,0.55)", borderRadius: "0.5rem" }} className="text-center py-12 px-6">
             <AlertCircle style={{ color: "#F2DCE5" }} className="mx-auto mb-3" size={40} />
             <p style={{ color: "#77717A" }} className="mb-4">Tidak ada pesanan yang menunggu verifikasi</p>
             <Link to="/admin/dashboard">

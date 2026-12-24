@@ -1,41 +1,35 @@
 import { ArrowRight, Home, Shield, Clock, Zap, Users, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
 
-// ── Token ─────────────────────────────────────────────────
-const T = {
-  ink:       "#111111",
-  inkSoft:   "#3F3B42",
-  paper:     "#FFFFFF",
-  blush:     "#FFF6F9",
-  blushDeep: "#FBEDF3",
-  roseLine:  "#EFDAE6",
-  pinkVivid: "#E8215A",
-  pinkDeep:  "#C4174A",
-  textSub:   "#6E6672",
-  fontUi:    '"Manrope", system-ui, sans-serif',
-  fontDisp:  '"Playfair Display", Georgia, serif',
-};
-
-// scoped hover helpers (sedikit CSS untuk hover — tidak masuk global)
 const css = `
-  .ld-feat:hover  { box-shadow: 0 6px 24px rgba(0,0,0,0.09); }
-  .ld-btn-pink    { display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:10px;background:${T.pinkVivid};color:#fff;font-weight:700;font-size:.9rem;border:2px solid ${T.pinkVivid};cursor:pointer;font-family:${T.fontUi};text-decoration:none; }
-  .ld-btn-pink:hover { background:${T.pinkDeep};border-color:${T.pinkDeep};transform:translateY(-1px);box-shadow:0 4px 14px rgba(232,33,90,.32); }
-  .ld-btn-blk     { display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:10px;background:${T.ink};color:#fff;font-weight:700;font-size:.9rem;border:2px solid ${T.ink};cursor:pointer;font-family:${T.fontUi};text-decoration:none; }
-  .ld-btn-blk:hover { background:#2a2a2a;transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.22); }
-  .ld-btn-out     { display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:10px;background:transparent;color:${T.ink};font-weight:700;font-size:.9rem;border:1.5px solid ${T.roseLine};cursor:pointer;font-family:${T.fontUi};text-decoration:none; }
-  .ld-btn-out:hover { border-color:${T.pinkVivid};color:${T.pinkVivid}; }
-  .ld-btn-ghost   { display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:10px;background:transparent;color:#fff;font-weight:600;font-size:.9rem;border:1.5px solid rgba(255,255,255,.3);cursor:pointer;font-family:${T.fontUi};text-decoration:none; }
-  .ld-btn-ghost:hover { background:rgba(255,255,255,.1); }
-  .ld-benefit:hover { box-shadow:0 4px 16px rgba(0,0,0,.07); }
-  .ld-nav-login { display:inline-flex;align-items:center;padding:7px 18px;border-radius:9px;background:${T.ink};color:#fff;font-weight:700;font-size:.82rem;text-decoration:none;font-family:${T.fontUi}; }
-  .ld-nav-login:hover { background:#2a2a2a; }
+  html, body, #root { background-color: #ff7eb6; }
+  .ld-nav { position:sticky;top:0;z-index:50; background:rgba(255,255,255,0.1); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border-bottom:1px solid rgba(255,255,255,0.4); }
+  .ld-glass { background:rgba(255,255,255,0.55); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.45); border-radius:20px; box-shadow:0 4px 24px rgba(180,60,100,0.12),inset 0 1px 0 rgba(60,10,40,0.5); transition:box-shadow 200ms,transform 200ms; }
+  .ld-glass:hover { box-shadow:0 10px 36px rgba(180,60,100,0.2),inset 0 1px 0 rgba(255,255,255,0.8); transform:translateY(-2px); }
+  .ld-btn-pink { display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:10px;background:rgba(255,255,255,0.2);color:#fff;font-weight:700;font-size:.9rem;border:1px solid rgba(255,255,255,0.55);text-decoration:none;backdrop-filter:blur(12px); }
+  .ld-btn-pink:hover { background:rgba(255,255,255,0.55);transform:translateY(-1px);box-shadow:0 4px 14px rgba(255,255,255,0.25); }
+  .ld-btn-dark { display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:10px;background:rgba(20,5,15,0.78);color:#fff;font-weight:700;font-size:.9rem;border:1px solid rgba(255,255,255,0.2);text-decoration:none;backdrop-filter:blur(12px); }
+  .ld-btn-dark:hover { background:rgba(40,10,25,0.9);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,0.3); }
+  .ld-btn-out { display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:10px;background:rgba(255,255,255,0.15);color:#ffffff;font-weight:700;font-size:.9rem;border:1.5px solid rgba(255,255,255,0.5);text-decoration:none;backdrop-filter:blur(12px); }
+  .ld-btn-out:hover { background:rgba(255,255,255,0.55);border-color:rgba(255,255,255,0.8); }
+  .ld-btn-ghost { display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:10px;background:rgba(255,255,255,0.55);color:#fff;font-weight:600;font-size:.9rem;border:1.5px solid rgba(255,255,255,0.55);text-decoration:none;backdrop-filter:blur(10px); }
+  .ld-btn-ghost:hover { background:rgba(255,255,255,0.55); }
+  .ld-nav-login { display:inline-flex;align-items:center;padding:7px 18px;border-radius:9px;background:rgba(20,5,15,0.78);color:#fff;font-weight:700;font-size:.82rem;text-decoration:none;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.2); }
+  .ld-nav-login:hover { background:rgba(40,10,25,0.9); }
+  .ld-cta { background:rgba(20,5,15,0.78); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.2); border-radius:28px; }
+  .ld-footer { background:rgba(255,255,255,0.1); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-top:1px solid rgba(255,255,255,0.35); }
 `;
 
+const ink = "#ffffff";
+const sub = "rgba(60,10,40,0.65)";
+const fontDisp = '"Poppins", system-ui, sans-serif';
+const fontUi   = '"Poppins", system-ui, sans-serif';
+const wrap: React.CSSProperties = { maxWidth: 1152, margin: "0 auto", padding: "0 24px" };
+
 const features = [
-  { Icon: Home,      title: "Kelola Kamar",         text: "Lihat informasi kamar, fasilitas, dan status sewa Anda dengan detail lengkap." },
-  { Icon: TrendingUp, title: "Tagihan Transparan",   text: "Pantau tagihan sewa bulanan dan seluruh riwayat pembayaran Anda dengan mudah." },
-  { Icon: Zap,       title: "Lapor Masalah",         text: "Laporkan kerusakan atau masalah kamar langsung ke pemilik kos kapan saja." },
+  { Icon: Home,       title: "Kelola Kamar",       text: "Lihat informasi kamar, fasilitas, dan status sewa Anda dengan detail lengkap." },
+  { Icon: TrendingUp, title: "Tagihan Transparan",  text: "Pantau tagihan sewa bulanan dan seluruh riwayat pembayaran Anda dengan mudah." },
+  { Icon: Zap,        title: "Lapor Masalah",       text: "Laporkan kerusakan atau masalah kamar langsung ke pemilik kos kapan saja." },
 ];
 
 const benefits = [
@@ -45,119 +39,84 @@ const benefits = [
   { Icon: Clock,  title: "Dukungan Penuh",         text: "Tim kami siap membantu kapan saja jika ada pertanyaan atau masalah." },
 ];
 
-const wrap: React.CSSProperties = { maxWidth: 1152, margin: "0 auto", padding: "0 24px" };
-
 export default function LandingPage() {
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: T.blush, fontFamily: T.fontUi, color: T.ink }}>
+    <div style={{ minHeight: "100vh", fontFamily: fontUi, color: ink }}>
       <style>{css}</style>
 
-      {/* ── Navbar ── */}
-      <header style={{
-        position: "sticky", top: 0, zIndex: 50,
-        backgroundColor: "rgba(255,255,255,0.97)",
-        borderBottom: `1px solid ${T.roseLine}`,
-        backdropFilter: "blur(16px)",
-      }}>
+      {/* Navbar */}
+      <header className="ld-nav">
         <div style={{ ...wrap, height: 64, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.25rem" }}>
-            <span style={{ color: T.ink }}>Kosan</span>
-            <span style={{ color: T.pinkVivid }}> H. Dadang</span>
+          <span style={{ fontFamily: fontDisp, fontWeight: 700, fontSize: "1.25rem" }}>
+            <span style={{ color: ink }}>Kosan</span>
+            <span style={{ color: "rgba(20,5,30,0.9)" }}> H. Dadang</span>
           </span>
           <Link to="/login" className="ld-nav-login">Masuk</Link>
         </div>
       </header>
 
-      {/* ── Hero ── */}
+      {/* Hero */}
       <section style={{ ...wrap, paddingTop: 80, paddingBottom: 80 }}>
         <div style={{ maxWidth: 640 }}>
-          <p style={{ fontSize: "0.78rem", fontWeight: 700, color: T.pinkVivid, letterSpacing: "0.09em", marginBottom: 20 }}>
+          <p style={{ fontSize: "0.78rem", fontWeight: 700, color: "rgba(20,5,30,0.9)", letterSpacing: "0.09em", marginBottom: 20 }}>
             Platform manajemen kosan
           </p>
-          <h1 style={{
-            fontFamily: T.fontDisp,
-            fontSize: "clamp(2.8rem, 7vw, 4.5rem)",
-            fontWeight: 600,
-            lineHeight: 1.07,
-            letterSpacing: "-0.03em",
-            color: T.ink,
-            marginBottom: 24,
-          }}>
+          <h1 style={{ fontFamily: fontDisp, fontSize: "clamp(2.8rem,7vw,4.5rem)", fontWeight: 600, lineHeight: 1.07, letterSpacing: "-0.03em", color: ink, marginBottom: 24 }}>
             Tinggal nyaman,<br />
-            <em style={{ color: T.pinkVivid, fontStyle: "italic" }}>kelola mudah.</em>
+            <em style={{ color: "rgba(20,5,30,0.9)", fontStyle: "italic" }}>kelola mudah.</em>
           </h1>
-          <p style={{ fontSize: "1.05rem", color: T.textSub, lineHeight: 1.72, marginBottom: 36, maxWidth: 480 }}>
+          <p style={{ fontSize: "1.05rem", color: sub, lineHeight: 1.72, marginBottom: 36, maxWidth: 480 }}>
             Kosan H. Dadang — tempat tinggal nyaman dengan fasilitas lengkap. Pesan kamar, pantau tagihan, dan laporkan masalah langsung dari satu aplikasi.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            <Link to="/pesan-kamar" className="ld-btn-pink">
-              Pesan Kamar <ArrowRight size={17} />
-            </Link>
+            <Link to="/pesan-kamar" className="ld-btn-pink">Pesan Kamar <ArrowRight size={17} /></Link>
             <a href="#features" className="ld-btn-out">Pelajari Lebih Lanjut</a>
           </div>
-          <p style={{ marginTop: 20, fontSize: "0.85rem", color: T.textSub }}>
+          <p style={{ marginTop: 20, fontSize: "0.85rem", color: sub }}>
             Sudah punya akun?{" "}
-            <Link to="/login" style={{ color: T.pinkVivid, fontWeight: 700 }}>Masuk di sini</Link>
+            <Link to="/login" style={{ color: "rgba(20,5,30,0.9)", fontWeight: 700 }}>Masuk di sini</Link>
           </p>
         </div>
       </section>
 
-      {/* ── Divider ── */}
-      <div style={{ ...wrap }}><div style={{ borderTop: `1px solid ${T.roseLine}` }} /></div>
+      {/* Divider */}
+      <div style={wrap}><div style={{ borderTop: "1px solid rgba(255,255,255,0.4)" }} /></div>
 
-      {/* ── Fitur ── */}
+      {/* Fitur */}
       <section id="features" style={{ ...wrap, paddingTop: 72, paddingBottom: 72, scrollMarginTop: 64 }}>
         <div style={{ marginBottom: 44 }}>
-          <h2 style={{ fontFamily: T.fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: T.ink, marginBottom: 10 }}>
-            Semua yang Anda butuhkan
-          </h2>
-          <p style={{ color: T.textSub, fontSize: "0.95rem" }}>Fitur dirancang untuk membuat hidup di kos lebih menyenangkan.</p>
+          <h2 style={{ fontFamily: fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: ink, marginBottom: 10 }}>Semua yang Anda butuhkan</h2>
+          <p style={{ color: sub, fontSize: "0.95rem" }}>Fitur dirancang untuk membuat hidup di kos lebih menyenangkan.</p>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 20 }}>
           {features.map(({ Icon, title, text }) => (
-            <div key={title} className="ld-feat" style={{
-              backgroundColor: T.paper,
-              border: `1px solid ${T.roseLine}`,
-              borderRadius: 20,
-              padding: "28px 26px",
-              transition: "box-shadow 160ms ease",
-            }}>
-              <div style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: T.blushDeep, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-                <Icon size={22} color={T.pinkVivid} />
+            <div key={title} className="ld-glass" style={{ padding: "28px 26px" }}>
+              <div style={{ width: 48, height: 48, borderRadius: 12, background: "rgba(255,255,255,0.25)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
+                <Icon size={22} color="rgba(20,5,30,0.9)" />
               </div>
-              <h3 style={{ fontFamily: T.fontDisp, fontSize: "1.1rem", fontWeight: 600, color: T.ink, marginBottom: 8 }}>{title}</h3>
-              <p style={{ fontSize: "0.88rem", color: T.textSub, lineHeight: 1.72 }}>{text}</p>
+              <h3 style={{ fontFamily: fontDisp, fontSize: "1.1rem", fontWeight: 600, color: ink, marginBottom: 8 }}>{title}</h3>
+              <p style={{ fontSize: "0.88rem", color: sub, lineHeight: 1.72 }}>{text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ── Mengapa kami ── */}
-      <section style={{ backgroundColor: T.blushDeep, paddingTop: 72, paddingBottom: 72 }}>
+      {/* Mengapa kami */}
+      <section style={{ background: "rgba(255,255,255,0.55)", backdropFilter: "blur(12px)", borderTop: "1px solid rgba(255,255,255,0.55)", borderBottom: "1px solid rgba(255,255,255,0.55)", paddingTop: 72, paddingBottom: 72 }}>
         <div style={wrap}>
           <div style={{ marginBottom: 44 }}>
-            <h2 style={{ fontFamily: T.fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: T.ink, marginBottom: 10 }}>
-              Mengapa memilih kami?
-            </h2>
-            <p style={{ color: T.textSub, fontSize: "0.95rem" }}>Layanan yang kami bangun dengan kepercayaan dan kejujuran.</p>
+            <h2 style={{ fontFamily: fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: ink, marginBottom: 10 }}>Mengapa memilih kami?</h2>
+            <p style={{ color: sub, fontSize: "0.95rem" }}>Layanan yang kami bangun dengan kepercayaan dan kejujuran.</p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 16 }}>
             {benefits.map(({ Icon, title, text }) => (
-              <div key={title} className="ld-benefit" style={{
-                backgroundColor: T.paper,
-                border: `1px solid ${T.roseLine}`,
-                borderRadius: 18,
-                padding: "22px 24px",
-                display: "flex",
-                gap: 18,
-                transition: "box-shadow 160ms ease",
-              }}>
-                <div style={{ width: 44, height: 44, borderRadius: 11, backgroundColor: T.blushDeep, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <Icon size={20} color={T.pinkVivid} />
+              <div key={title} className="ld-glass" style={{ padding: "22px 24px", display: "flex", gap: 18 }}>
+                <div style={{ width: 44, height: 44, borderRadius: 11, background: "rgba(255,255,255,0.25)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <Icon size={20} color="rgba(20,5,30,0.9)" />
                 </div>
                 <div>
-                  <h3 style={{ fontFamily: T.fontDisp, fontSize: "1rem", fontWeight: 600, color: T.ink, marginBottom: 6 }}>{title}</h3>
-                  <p style={{ fontSize: "0.85rem", color: T.textSub, lineHeight: 1.72 }}>{text}</p>
+                  <h3 style={{ fontFamily: fontDisp, fontSize: "1rem", fontWeight: 600, color: ink, marginBottom: 6 }}>{title}</h3>
+                  <p style={{ fontSize: "0.85rem", color: sub, lineHeight: 1.72 }}>{text}</p>
                 </div>
               </div>
             ))}
@@ -165,55 +124,40 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── CTA ── */}
+      {/* CTA */}
       <section style={{ ...wrap, paddingTop: 72, paddingBottom: 72 }}>
-        <div style={{
-          backgroundColor: T.ink,
-          borderRadius: 28,
-          padding: "52px 56px",
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 32,
-        }}>
+        <div className="ld-cta" style={{ padding: "52px 56px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 32 }}>
           <div>
-            <h2 style={{ fontFamily: T.fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: "#fff", lineHeight: 1.1, marginBottom: 12 }}>
-              Siap untuk memulai?
-            </h2>
-            <p style={{ fontSize: "0.9rem", color: "rgba(255,255,255,0.55)", maxWidth: 340, lineHeight: 1.72 }}>
-              Pesan kamar Kosan H. Dadang sekarang dan mulai tinggal dengan nyaman bersama kami.
-            </p>
+            <h2 style={{ fontFamily: fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: "#fff", lineHeight: 1.1, marginBottom: 12 }}>Siap untuk memulai?</h2>
+            <p style={{ fontSize: "0.9rem", color: "rgba(255,255,255,0.55)", maxWidth: 340, lineHeight: 1.72 }}>Pesan kamar Kosan H. Dadang sekarang dan mulai tinggal dengan nyaman.</p>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            <Link to="/pesan-kamar" className="ld-btn-pink">
-              Pesan Kamar <ArrowRight size={17} />
-            </Link>
+            <Link to="/pesan-kamar" className="ld-btn-pink">Pesan Kamar <ArrowRight size={17} /></Link>
             <Link to="/login" className="ld-btn-ghost">Masuk ke Akun</Link>
           </div>
         </div>
       </section>
 
-      {/* ── Footer ── */}
-      <footer style={{ borderTop: `1px solid ${T.roseLine}`, backgroundColor: T.paper, paddingTop: 48, paddingBottom: 36 }}>
+      {/* Footer */}
+      <footer className="ld-footer" style={{ paddingTop: 48, paddingBottom: 36 }}>
         <div style={wrap}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 32, marginBottom: 36 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 32, marginBottom: 36 }}>
             <div>
-              <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.1rem", color: T.ink, display: "block", marginBottom: 10 }}>Kosan H. Dadang</span>
-              <p style={{ fontSize: "0.85rem", color: T.textSub, lineHeight: 1.72 }}>Platform manajemen kosan terpercaya untuk kemudahan hidup Anda.</p>
+              <span style={{ fontFamily: fontDisp, fontWeight: 700, fontSize: "1.1rem", color: ink, display: "block", marginBottom: 10 }}>Kosan H. Dadang</span>
+              <p style={{ fontSize: "0.85rem", color: sub, lineHeight: 1.72 }}>Platform manajemen kosan terpercaya untuk kemudahan hidup Anda.</p>
             </div>
             <div>
-              <h3 style={{ fontSize: "0.82rem", fontWeight: 700, color: T.ink, marginBottom: 10 }}>Hubungi Kami</h3>
-              <p style={{ fontSize: "0.85rem", color: T.textSub, marginBottom: 5 }}>085123456789</p>
-              <p style={{ fontSize: "0.85rem", color: T.textSub }}>info@kosanhdadang.com</p>
+              <h3 style={{ fontSize: "0.82rem", fontWeight: 700, color: ink, marginBottom: 10 }}>Hubungi Kami</h3>
+              <p style={{ fontSize: "0.85rem", color: sub, marginBottom: 5 }}>085123456789</p>
+              <p style={{ fontSize: "0.85rem", color: sub }}>info@kosanhdadang.com</p>
             </div>
             <div>
-              <h3 style={{ fontSize: "0.82rem", fontWeight: 700, color: T.ink, marginBottom: 10 }}>Ikuti Kami</h3>
-              <p style={{ fontSize: "0.85rem", color: T.textSub, marginBottom: 5 }}>Instagram: @kosanhdadang</p>
-              <p style={{ fontSize: "0.85rem", color: T.textSub }}>Facebook: Kosan H. Dadang</p>
+              <h3 style={{ fontSize: "0.82rem", fontWeight: 700, color: ink, marginBottom: 10 }}>Ikuti Kami</h3>
+              <p style={{ fontSize: "0.85rem", color: sub, marginBottom: 5 }}>Instagram: @kosanhdadang</p>
+              <p style={{ fontSize: "0.85rem", color: sub }}>Facebook: Kosan H. Dadang</p>
             </div>
           </div>
-          <div style={{ borderTop: `1px solid ${T.roseLine}`, paddingTop: 20, textAlign: "center", fontSize: "0.78rem", color: T.textSub }}>
+          <div style={{ borderTop: "1px solid rgba(255,255,255,0.35)", paddingTop: 20, textAlign: "center", fontSize: "0.78rem", color: sub }}>
             © 2026 Kosan H. Dadang. Semua hak dilindungi.
           </div>
         </div>

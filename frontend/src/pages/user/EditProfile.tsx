@@ -223,7 +223,7 @@ export default function EditProfile() {
                 className="w-full px-3 py-2 rounded-lg border-2 focus:outline-none resize-none text-sm"
                 style={{
                   borderColor: colors.border_soft,
-                  backgroundColor: "white",
+                  backgroundColor: "rgba(255,255,255,0.55)",
                   color: colors.text_primary,
                 }}
                 required
@@ -246,7 +246,7 @@ export default function EditProfile() {
                 to="/profil"
                 className="flex-1 px-4 py-2.5 text-center rounded-lg text-sm font-semibold transition"
                 style={{
-                  backgroundColor: "white",
+                  backgroundColor: "rgba(255,255,255,0.55)",
                   color: colors.text_primary,
                   border: `2px solid ${colors.border_soft}`,
                 }}

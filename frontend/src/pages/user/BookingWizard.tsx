@@ -169,7 +169,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
           <div style={{ backgroundColor: "#F8C8D8" }} className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4">
             <CheckCircle style={{ color: "#E88BA8" }} size={32} />
           </div>
-          <h2 style={{ color: "#29232A" }} className="text-xl font-bold mb-2">Pesanan Berhasil!</h2>
+          <h2 style={{ color: "#ffffff" }} className="text-xl font-bold mb-2">Pesanan Berhasil!</h2>
           <p style={{ color: "#77717A" }} className="text-sm mb-6">
             Admin akan memeriksa pesanan Anda segera. Cek halaman notifikasi untuk melihat status.
           </p>
@@ -191,7 +191,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
           <Link to="/" style={{ color: "#E88BA8" }} className="inline-flex items-center gap-2 hover:opacity-80 mb-4 font-medium text-sm transition">
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 style={{ color: "#29232A" }} className="text-2xl md:text-3xl font-bold">Pesan Kamar</h1>
+          <h1 style={{ color: "#ffffff" }} className="text-2xl md:text-3xl font-bold">Pesan Kamar</h1>
           <p style={{ color: "#77717A" }} className="mt-2">Step {currentStep} dari 3</p>
         </div>
 
@@ -237,12 +237,12 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
         {/* STEP 1: DATA DIRI */}
         {currentStep === 1 && (
-          <div style={{ backgroundColor: "white", borderRadius: "0.5rem" }} className="p-6 md:p-8 space-y-6">
-            <h2 style={{ color: "#29232A" }} className="text-xl font-semibold mb-6">Lengkapi Data Diri</h2>
+          <div style={{ backgroundColor: "rgba(255,255,255,0.55)", borderRadius: "0.5rem" }} className="p-6 md:p-8 space-y-6">
+            <h2 style={{ color: "#ffffff" }} className="text-xl font-semibold mb-6">Lengkapi Data Diri</h2>
 
             {/* Nama */}
             <div>
-              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+              <label style={{ color: "#ffffff" }} className="block text-sm font-semibold mb-2">
                 Nama <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <input
@@ -258,7 +258,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
             {/* Nomor HP */}
             <div>
-              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+              <label style={{ color: "#ffffff" }} className="block text-sm font-semibold mb-2">
                 Nomor HP <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <input
@@ -274,7 +274,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
             {/* Nomor KTP */}
             <div>
-              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+              <label style={{ color: "#ffffff" }} className="block text-sm font-semibold mb-2">
                 Nomor KTP <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <input
@@ -290,7 +290,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
             {/* Alamat */}
             <div>
-              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+              <label style={{ color: "#ffffff" }} className="block text-sm font-semibold mb-2">
                 Alamat <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <textarea
@@ -325,12 +325,12 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
         {/* STEP 2: PILIH KAMAR */}
         {currentStep === 2 && (
-          <div style={{ backgroundColor: "white", borderRadius: "0.5rem" }} className="p-6 md:p-8 space-y-6">
-            <h2 style={{ color: "#29232A" }} className="text-xl font-semibold mb-6">Pilih Kamar & Durasi</h2>
+          <div style={{ backgroundColor: "rgba(255,255,255,0.55)", borderRadius: "0.5rem" }} className="p-6 md:p-8 space-y-6">
+            <h2 style={{ color: "#ffffff" }} className="text-xl font-semibold mb-6">Pilih Kamar & Durasi</h2>
 
             {/* Pilih Kamar */}
             <div>
-              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-3">
+              <label style={{ color: "#ffffff" }} className="block text-sm font-semibold mb-3">
                 Pilih Kamar <span style={{ color: "#D96B91" }}>*</span>
               </label>
               {kamarList.length > 0 ? (
@@ -348,7 +348,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
                     >
                       <div className="flex items-start justify-between">
                         <div>
-                          <p style={{ color: "#29232A" }} className="font-semibold">Kamar {kamar.nomor}</p>
+                          <p style={{ color: "#ffffff" }} className="font-semibold">Kamar {kamar.nomor}</p>
                           <p style={{ color: "#77717A" }} className="text-xs mt-1">{kamar.fasilitas || "Standar"}</p>
                           <p style={{ color: "#E88BA8" }} className="text-sm font-medium mt-2">
                             Rp {kamar.harga.toLocaleString('id-ID')}
@@ -371,7 +371,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
             {/* Tanggal Masuk */}
             <div>
-              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+              <label style={{ color: "#ffffff" }} className="block text-sm font-semibold mb-2">
                 Tanggal Masuk <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <input
@@ -386,7 +386,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
             {/* Durasi */}
             <div>
-              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-2">
+              <label style={{ color: "#ffffff" }} className="block text-sm font-semibold mb-2">
                 Durasi Sewa <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <select
@@ -423,26 +423,26 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
         {/* STEP 3: PEMBAYARAN */}
         {currentStep === 3 && (
-          <div style={{ backgroundColor: "white", borderRadius: "0.5rem" }} className="p-6 md:p-8 space-y-6">
-            <h2 style={{ color: "#29232A" }} className="text-xl font-semibold mb-6">Konfirmasi Pembayaran</h2>
+          <div style={{ backgroundColor: "rgba(255,255,255,0.55)", borderRadius: "0.5rem" }} className="p-6 md:p-8 space-y-6">
+            <h2 style={{ color: "#ffffff" }} className="text-xl font-semibold mb-6">Konfirmasi Pembayaran</h2>
 
             {/* Summary */}
             <div style={{ backgroundColor: "#F8C8D8" }} className="rounded-lg p-4 space-y-3">
               <div className="flex justify-between text-sm">
                 <span style={{ color: "#77717A" }}>Kamar:</span>
-                <span style={{ color: "#29232A" }} className="font-semibold">
+                <span style={{ color: "#ffffff" }} className="font-semibold">
                   Kamar {kamarList.find(k => k.id === selectedRoomId)?.nomor}
                 </span>
               </div>
               <div className="flex justify-between text-sm">
                 <span style={{ color: "#77717A" }}>Harga:</span>
-                <span style={{ color: "#29232A" }} className="font-semibold">
+                <span style={{ color: "#ffffff" }} className="font-semibold">
                   Rp {(kamarList.find(k => k.id === selectedRoomId)?.harga || 0).toLocaleString('id-ID')} / bulan
                 </span>
               </div>
               <div className="flex justify-between text-sm">
                 <span style={{ color: "#77717A" }}>Durasi:</span>
-                <span style={{ color: "#29232A" }} className="font-semibold">{durasiButlan} Bulan</span>
+                <span style={{ color: "#ffffff" }} className="font-semibold">{durasiButlan} Bulan</span>
               </div>
               <div style={{ borderColor: "#F2DCE5" }} className="flex justify-between text-sm border-t pt-3">
                 <span style={{ color: "#77717A" }}>Total:</span>
@@ -454,7 +454,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
 
             {/* Metode Pembayaran */}
             <div>
-              <label style={{ color: "#29232A" }} className="block text-sm font-semibold mb-3">
+              <label style={{ color: "#ffffff" }} className="block text-sm font-semibold mb-3">
                 Metode Pembayaran <span style={{ color: "#D96B91" }}>*</span>
               </label>
               <div className="space-y-2">
@@ -481,7 +481,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
                       style={{ accentColor: "#E88BA8" }}
                       className="w-4 h-4"
                     />
-                    <span style={{ color: "#29232A" }} className="text-sm font-medium">{method.label}</span>
+                    <span style={{ color: "#ffffff" }} className="text-sm font-medium">{method.label}</span>
                   </label>
                 ))}
               </div>

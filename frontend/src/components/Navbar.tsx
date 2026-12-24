@@ -6,27 +6,27 @@ import type { AppUser } from "../types/auth";
 
 // ── Token ──────────────────────────────────────────────
 const T = {
-  ink:       "#111111",
-  inkSoft:   "#3F3B42",
+  ink:       "#ffffff",
+  inkSoft:   "rgba(20,5,30,0.88)",
   paper:     "#FFFFFF",
-  blush:     "#FFF6F9",
-  blushDeep: "#FBEDF3",
-  roseLine:  "#EFDAE6",
-  pinkVivid: "#E8215A",
+  blush:     "rgba(255,255,255,0.1)",
+  blushDeep: "rgba(255,255,255,0.1)",
+  roseLine:  "rgba(255,255,255,0.55)",
+  pinkVivid: "rgba(20,5,30,0.9)",
   pinkMid:   "#F19CBB",
-  textSub:   "#6E6672",
-  fontUi:    '"Manrope", system-ui, sans-serif',
-  fontDisp:  '"Playfair Display", Georgia, serif',
+  textSub:   "rgba(60,10,40,0.65)",
+  fontUi:    '"Poppins", system-ui, sans-serif',
+  fontDisp:  '"Poppins", system-ui, sans-serif',
 };
 
 const css = `
-  .nb-link        { padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: background 150ms, color 150ms; color: ${T.inkSoft}; }
-  .nb-link:hover  { background: ${T.blush}; color: ${T.pinkVivid}; }
-  .nb-link.active { background: ${T.blushDeep}; color: ${T.pinkVivid}; }
-  .nb-drop        { display: block; width: 100%; text-align: left; padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; color: ${T.inkSoft}; transition: background 150ms, color 150ms; }
-  .nb-drop:hover  { background: ${T.blush}; color: ${T.pinkVivid}; }
+  .nb-link        { padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: background 150ms, color 150ms; color: rgba(20,5,30,0.88); }
+  .nb-link:hover  { background: rgba(255,255,255,0.55); color: rgba(20,5,30,0.95); }
+  .nb-link.active { background: rgba(255,255,255,0.35); color: rgba(20,5,30,0.95); }
+  .nb-drop        { display: block; width: 100%; text-align: left; padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; color: rgba(20,5,30,0.88); transition: background 150ms, color 150ms; }
+  .nb-drop:hover  { background: rgba(255,255,255,0.25); color: rgba(20,5,30,0.95); }
   .nb-drop.red    { color: #DC2626; }
-  .nb-drop.red:hover { background: #FFF1F2; color: #B91C1C; }
+  .nb-drop.red:hover { background: rgba(220,38,38,0.12); color: #B91C1C; }
 `;
 
 const adminLinks  = [["Ringkasan","/admin"],["Data Penyewa","/admin/penyewa"],["Data Kamar","/admin/kamar"],["Pembayaran","/admin/pembayaran"],["Laporan","/admin/laporan"]];
@@ -56,9 +56,10 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
   return (
     <header style={{
       position: "sticky", top: 0, zIndex: 50,
-      backgroundColor: "rgba(255,255,255,0.97)",
-      borderBottom: `1px solid ${T.roseLine}`,
-      backdropFilter: "blur(16px)",
+      backgroundColor: "rgba(255,255,255,0.55)",
+      backdropFilter: "blur(40px) saturate(200%)",
+      WebkitBackdropFilter: "blur(40px) saturate(200%)",
+      borderBottom: "1px solid rgba(255,255,255,0.4)",
       fontFamily: T.fontUi,
     }}>
       <style>{css}</style>
@@ -66,8 +67,8 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
 
         {/* Logo */}
         <NavLink to={home} style={{ display: "flex", alignItems: "center", gap: 4, textDecoration: "none" }}>
-          <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.2rem", color: T.ink }}>Kosan</span>
-          <span style={{ fontFamily: T.fontDisp, fontWeight: 600, fontSize: "1.2rem", color: T.pinkVivid }}> H. Dadang</span>
+          <span style={{ fontFamily: T.fontDisp, fontWeight: 700, fontSize: "1.2rem", color: "#ffffff" }}>Kosan</span>
+          <span style={{ fontFamily: T.fontDisp, fontWeight: 600, fontSize: "1.2rem", color: "rgba(20,5,30,0.9)" }}> H. Dadang</span>
         </NavLink>
 
         {/* Nav desktop */}
@@ -84,13 +85,13 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
           {/* Bell */}
           <NavLink
             to={isAdmin ? "/admin/booking-approval" : "/notifikasi"}
-            style={{ position: "relative", padding: 8, borderRadius: 8, color: T.textSub, display: "flex" }}
+            style={{ position: "relative", padding: 8, borderRadius: 8, color: "rgba(40,10,25,0.6)", display: "flex" }}
           >
             <Bell size={20} strokeWidth={1.8} />
             {notificationCount > 0 && (
               <span style={{
                 position: "absolute", top: -2, right: -2,
-                backgroundColor: T.pinkVivid, color: "#fff",
+                backgroundColor: "rgba(20,5,30,0.9)", color: "#fff",
                 borderRadius: "99px", width: 18, height: 18,
                 display: "flex", alignItems: "center", justifyContent: "center",
                 fontSize: "0.68rem", fontWeight: 700,
@@ -105,18 +106,21 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
               style={{
                 display: "flex", alignItems: "center", gap: 8,
                 padding: "4px 12px 4px 4px",
-                borderRadius: 99, border: `1px solid ${T.roseLine}`,
-                backgroundColor: T.paper, cursor: "pointer",
+                borderRadius: 99,
+                border: "1px solid rgba(255,255,255,0.5)",
+                background: "rgba(255,255,255,0.55)",
+                backdropFilter: "blur(10px)",
+                cursor: "pointer",
               }}
             >
               <span style={{
                 width: 28, height: 28, borderRadius: "50%",
-                backgroundColor: T.pinkVivid,
+                backgroundColor: "rgba(255,255,255,0.2)",
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}>
                 <User size={14} color="#fff" strokeWidth={2.5} />
               </span>
-              <span style={{ fontSize: "0.82rem", fontWeight: 700, color: T.ink }}>
+              <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#ffffff" }}>
                 {getUserDisplayName(user, isAdmin ? "Admin" : "Penyewa")}
               </span>
             </button>
@@ -124,23 +128,26 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
             {dropOpen && (
               <div style={{
                 position: "absolute", right: 0, top: "calc(100% + 6px)", zIndex: 60,
-                width: 220, backgroundColor: T.paper,
-                border: `1px solid ${T.roseLine}`, borderRadius: 16,
-                boxShadow: "0 8px 24px rgba(0,0,0,0.10)", padding: 6,
-                fontFamily: T.fontUi,
+                width: 220,
+                background: "rgba(255,255,255,0.55)",
+                backdropFilter: "blur(28px) saturate(200%)",
+                WebkitBackdropFilter: "blur(28px) saturate(200%)",
+                border: "1px solid rgba(255,255,255,0.5)", borderRadius: 16,
+                boxShadow: "0 8px 32px rgba(180,60,100,0.18), inset 0 1px 0 rgba(60,10,40,0.5)",
+                padding: 6, fontFamily: T.fontUi,
               }}>
-                <div style={{ padding: "10px 16px 10px", borderBottom: `1px solid ${T.roseLine}`, marginBottom: 4 }}>
-                  <p style={{ fontSize: "0.85rem", fontWeight: 700, color: T.ink, margin: 0 }}>
+                <div style={{ padding: "10px 16px 10px", borderBottom: "1px solid rgba(255,255,255,0.55)", marginBottom: 4 }}>
+                  <p style={{ fontSize: "0.85rem", fontWeight: 700, color: "#ffffff", margin: 0 }}>
                     {getUserDisplayName(user, isAdmin ? "Admin" : "Penyewa")}
                   </p>
-                  <p style={{ fontSize: "0.75rem", color: T.textSub, margin: "2px 0 0" }}>{getUserEmail(user)}</p>
+                  <p style={{ fontSize: "0.75rem", color: "rgba(60,10,40,0.65)", margin: "2px 0 0" }}>{getUserEmail(user)}</p>
                 </div>
                 {profileLinks.map(([label, href]) => (
                   <NavLink key={href} to={href} className="nb-drop" onClick={() => setDropOpen(false)}>
                     {label}
                   </NavLink>
                 ))}
-                <div style={{ borderTop: `1px solid ${T.roseLine}`, marginTop: 4, paddingTop: 4 }}>
+                <div style={{ borderTop: "1px solid rgba(255,255,255,0.55)", marginTop: 4, paddingTop: 4 }}>
                   <button onClick={logout} className="nb-drop red" style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <DoorOpen size={15} strokeWidth={1.8} /> Keluar
                   </button>
@@ -153,7 +160,7 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
           <button
             className="md:hidden"
             onClick={() => setMenuOpen(!menuOpen)}
-            style={{ padding: 8, borderRadius: 8, color: T.inkSoft, cursor: "pointer", background: "none", border: "none" }}
+            style={{ padding: 8, borderRadius: 8, color: "rgba(20,5,30,0.88)", cursor: "pointer", background: "rgba(255,255,255,0.55)", border: "1px solid rgba(255,255,255,0.4)" }}
             aria-label="Buka menu"
           >
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -163,11 +170,11 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
 
       {/* Mobile menu */}
       {menuOpen && (
-        <nav style={{ borderTop: `1px solid ${T.roseLine}`, padding: "8px 20px 12px", fontFamily: T.fontUi }}>
+        <nav style={{ background: "rgba(255,255,255,0.55)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", borderTop: "1px solid rgba(255,255,255,0.35)", padding: "8px 20px 12px", fontFamily: T.fontUi }}>
           {mobileLinks.map(([label, href]) => (
             <NavLink key={href} to={href} className="nb-drop" onClick={() => setMenuOpen(false)}>{label}</NavLink>
           ))}
-          <div style={{ borderTop: `1px solid ${T.roseLine}`, marginTop: 4, paddingTop: 4 }}>
+          <div style={{ borderTop: "1px solid rgba(255,255,255,0.55)", marginTop: 4, paddingTop: 4 }}>
             <button onClick={logout} className="nb-drop red" style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <DoorOpen size={15} strokeWidth={1.8} /> Keluar
             </button>
