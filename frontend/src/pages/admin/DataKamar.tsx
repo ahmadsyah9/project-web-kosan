@@ -243,7 +243,7 @@ export default function DataKamar() {
           onClick={() => !submitting && setShowModal(false)}
         >
           <div className="dk-modal" style={{ width: "100%", maxWidth: 440, padding: 24 }} onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ fontFamily: T.fontDisp, fontSize: "1.5rem", fontWeight: 600, color: T.ink, marginBottom: 20 }}>Tambah Kamar Baru</h2>
+            <h2 style={{ textAlign:"left", fontFamily: T.fontDisp, fontSize: "1.5rem", fontWeight: 600, color: T.ink, marginBottom: 20 }}>Tambah Kamar Baru</h2>
             <form onSubmit={handleAddKamar} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
                 <label className={labelClass} style={{ color: T.ink }}>Nomor Kamar <span style={{ color: "#ef4444" }}>*</span></label>

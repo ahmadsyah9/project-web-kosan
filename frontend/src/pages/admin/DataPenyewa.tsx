@@ -227,7 +227,7 @@ export default function DataPenyewa() {
           onClick={() => deleting === null && setShowDeleteDialog(null)}
         >
           <div className="dp-modal" style={{ width:"100%", maxWidth:400, padding:24 }} onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ fontFamily:T.fontDisp, fontSize:"1.3rem", fontWeight:600, color:T.ink, marginBottom:8 }}>Hapus Penyewa?</h3>
+            <h3 style={{ textAlign:"left", fontFamily:T.fontDisp, fontSize:"1.3rem", fontWeight:600, color:T.ink, marginBottom:8 }}>Hapus Penyewa?</h3>
             <p style={{ fontSize:"0.88rem", color:T.textSub, marginBottom:24, lineHeight:1.65 }}>
               Penyewa dan semua data terkait (booking, sewa, tagihan) akan dihapus. Tindakan ini tidak bisa dibatalkan.
             </p>

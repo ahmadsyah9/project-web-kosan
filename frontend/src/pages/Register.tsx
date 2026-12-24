@@ -109,7 +109,7 @@ export default function Register({ onRegistered }: RegisterProps) {
         </div>
 
         <div className="reg-form-wrap" style={{ width: "100%", maxWidth: 400, padding: "36px 32px" }}>
-          <h2 style={{ fontFamily: T.fontDisp, fontSize: "2rem", fontWeight: 600, color: "rgba(20,5,30,0.9)", marginBottom: 6 }}>Buat Akun</h2>
+          <h2 style={{ textAlign:"left", fontFamily: T.fontDisp, fontSize: "2rem", fontWeight: 600, color: "rgba(20,5,30,0.9)", marginBottom: 6 }}>Buat Akun</h2>
           <p style={{ fontSize: "0.88rem", color: "rgba(60,10,40,0.65)", marginBottom: 28 }}>Isi data di bawah untuk mendaftar.</p>
 
           <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>

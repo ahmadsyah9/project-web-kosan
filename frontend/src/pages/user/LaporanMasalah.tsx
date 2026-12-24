@@ -1,6 +1,8 @@
 import { Card, GlassPage } from "../../components/GlassPage";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CheckCircle } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Button, Input } from "../../components/UI";
 
 // Isi nomor dengan format internasional, contoh: "628123456789"
 const WHATSAPP_NUMBER = "";
@@ -16,6 +18,32 @@ const colors = {
 };
 
 export default function LaporanMasalah() {
+  const [judul, setJudul] = useState("");
+  const [kategori, setKategori] = useState("Kamar");
+  const [prioritas, setPrioritas] = useState("SEDANG");
+  const [deskripsi, setDeskripsi] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  const submitReport = (event: React.FormEvent) => {
+    event.preventDefault();
+    const saved = localStorage.getItem("kosan-laporan");
+    const reports = saved ? JSON.parse(saved) : [];
+    const next = Array.isArray(reports) ? reports : [];
+    next.unshift({
+      id: Date.now(),
+      userId: 0,
+      kategori,
+      judul: judul.trim(),
+      deskripsi: deskripsi.trim(),
+      prioritas,
+      createdAt: new Date().toISOString(),
+    });
+    localStorage.setItem("kosan-laporan", JSON.stringify(next));
+    setJudul("");
+    setDeskripsi("");
+    setSuccess(true);
+  };
+
   const whatsappUrl = WHATSAPP_NUMBER
     ? `https://wa.me/${WHATSAPP_NUMBER}`
     : "https://wa.me/";
@@ -34,7 +62,7 @@ export default function LaporanMasalah() {
           >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary, textAlign:"left" }}>
             Hubungi Pemilik Kos
           </h1>
           <p className="text-sm" style={{ color: colors.text_secondary }}>
@@ -42,19 +70,58 @@ export default function LaporanMasalah() {
           </p>
         </div>
 
-        <Card variant="elevated" padding="lg" className="text-center">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center w-20 h-20 rounded-full transition hover:scale-105"
-            style={{ backgroundColor: "#25D366", color: "white" }}
-            aria-label="Buka WhatsApp"
-          >
-            <svg viewBox="0 0 32 32" width="44" height="44" fill="currentColor" aria-hidden="true">
-              <path d="M16.01 3.2A12.74 12.74 0 0 0 5.2 22.16L3.5 28.43l6.42-1.68A12.73 12.73 0 1 0 16.01 3.2Zm0 23.3a10.58 10.58 0 0 1-5.39-1.47l-.39-.23-3.81 1 1.02-3.72-.25-.38A10.58 10.58 0 1 1 16 26.5Zm5.8-7.92c-.32-.16-1.88-.93-2.17-1.04-.29-.1-.5-.16-.71.16-.21.32-.82 1.04-1 1.25-.18.21-.37.24-.69.08-.32-.16-1.34-.49-2.55-1.57-.94-.84-1.58-1.87-1.76-2.19-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.55.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.55-.08-.16-.71-1.71-.97-2.34-.26-.61-.52-.53-.71-.54h-.61c-.21 0-.55.08-.84.4-.29.32-1.1 1.08-1.1 2.63s1.13 3.05 1.29 3.26c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.51 1.79.66.75.24 1.44.21 1.98.13.6-.09 1.88-.77 2.14-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37Z" />
-            </svg>
-          </a>
+        {success && (
+          <Card variant="elevated" padding="md" className="mb-4 flex items-center gap-3">
+            <CheckCircle size={20} style={{ color: "#16A34A" }} />
+            <p className="text-sm font-semibold" style={{ color: colors.text_primary }}>
+              Laporan berhasil dikirim dan akan muncul di menu Laporan admin.
+            </p>
+          </Card>
+        )}
+
+        <Card variant="elevated" padding="lg">
+          <form onSubmit={submitReport} className="space-y-5">
+            <Input
+              label="Judul Masalah"
+              name="judul"
+              value={judul}
+              onChange={(event) => setJudul(event.target.value)}
+              placeholder="Contoh: Lampu kamar mati"
+              required
+              fullWidth
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-semibold mb-1.5" style={{ color: colors.text_primary }}>Kategori</label>
+                <select value={kategori} onChange={(event) => setKategori(event.target.value)} className="w-full px-3 py-2 rounded-lg border-2" style={{ borderColor: colors.border_soft, backgroundColor: "rgba(255,255,255,0.55)", color: colors.text_primary }}>
+                  <option>Kamar</option>
+                  <option>Fasilitas</option>
+                  <option>Pembayaran</option>
+                  <option>Lainnya</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-1.5" style={{ color: colors.text_primary }}>Prioritas</label>
+                <select value={prioritas} onChange={(event) => setPrioritas(event.target.value)} className="w-full px-3 py-2 rounded-lg border-2" style={{ borderColor: colors.border_soft, backgroundColor: "rgba(255,255,255,0.55)", color: colors.text_primary }}>
+                  <option value="TINGGI">Tinggi</option>
+                  <option value="SEDANG">Sedang</option>
+                  <option value="RENDAH">Rendah</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold mb-1.5" style={{ color: colors.text_primary }}>Deskripsi</label>
+              <textarea value={deskripsi} onChange={(event) => setDeskripsi(event.target.value)} rows={5} required placeholder="Jelaskan masalah secara singkat..." className="w-full px-3 py-2 rounded-lg border-2 resize-none" style={{ borderColor: colors.border_soft, backgroundColor: "rgba(255,255,255,0.55)", color: colors.text_primary }} />
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button type="submit" variant="primary">Kirim Laporan</Button>
+              {WHATSAPP_NUMBER && (
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="px-4 py-2.5 rounded-lg text-sm font-semibold" style={{ backgroundColor: "#25D366", color: "#fff" }}>
+                  Hubungi via WhatsApp
+                </a>
+              )}
+            </div>
+          </form>
         </Card>
       </div>
     </GlassPage>

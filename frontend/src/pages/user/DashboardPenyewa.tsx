@@ -130,7 +130,7 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
     <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto">
         <header className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-semibold" style={{ color: colors.text_primary }}>
+          <h1 className="text-3xl md:text-4xl font-semibold" style={{ color: colors.text_primary, textAlign:"left" }}>
             Halo, {tenantName?.trim() || "Penyewa"}
           </h1>
           <p className="text-sm mt-1" style={{ color: colors.text_secondary }}>
@@ -157,7 +157,7 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="text-sm mb-1" style={{ color: colors.text_secondary }}>Kamar Anda</p>
-                    <h3 className="text-2xl font-bold" style={{ color: colors.text_primary }}>
+                    <h3 className="text-2xl font-bold" style={{ color: colors.text_primary, textAlign:"left" }}>
                       Kamar {kamar.nomor}
                     </h3>
                   </div>
@@ -172,7 +172,7 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="text-sm mb-1" style={{ color: colors.text_secondary }}>Harga Sewa</p>
-                    <h3 className="text-2xl font-bold" style={{ color: colors.text_primary }}>
+                    <h3 className="text-2xl font-bold" style={{ color: colors.text_primary, textAlign:"left" }}>
                       Rp {kamar.harga?.toLocaleString("id-ID")}
                     </h3>
                     <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>per bulan</p>
@@ -188,7 +188,7 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="text-sm mb-1" style={{ color: colors.text_secondary }}>Status Sewa</p>
-                    <h3 className="text-2xl font-bold" style={{ color: colors.text_primary }}>
+                    <h3 className="text-2xl font-bold" style={{ color: colors.text_primary, textAlign:"left" }}>
                       {sewa.status === "AKTIF" ? "✓ Aktif" : sewa.status}
                     </h3>
                     <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>
@@ -236,7 +236,7 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
 
             {/* Tagihan Section */}
             <Card variant="elevated" padding="lg">
-              <h2 className="text-xl font-semibold mb-4" style={{ color: colors.text_primary }}>Tagihan Mendatang</h2>
+              <h2 className="text-xl font-semibold mb-4" style={{ color: colors.text_primary, textAlign:"left" }}>Tagihan Mendatang</h2>
               {tagihans.length > 0 ? (
                 <div className="space-y-3">
                   {tagihans.map((tagihan) => (
@@ -266,7 +266,7 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
         ) : (
           <Card variant="elevated" padding="lg" className="text-center">
             <Home size={48} className="mx-auto mb-4" style={{ color: colors.text_secondary }} />
-            <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary }}>
+            <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary, textAlign:"left" }}>
               Belum ada sewa aktif
             </h2>
             <p className="mb-6" style={{ color: colors.text_secondary }}>

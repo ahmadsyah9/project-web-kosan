@@ -259,7 +259,7 @@ export default function Tagihan() {
           >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary, textAlign:"left" }}>
             Tagihan Saya
           </h1>
           <p className="text-sm" style={{ color: colors.text_secondary }}>
@@ -408,7 +408,7 @@ export default function Tagihan() {
         <div className="mt-10">
           <div className="flex items-center gap-2 mb-4">
             <History size={22} style={{ color: colors.pink_primary }} />
-            <h2 className="text-2xl font-semibold" style={{ color: colors.text_primary }}>
+            <h2 className="text-2xl font-semibold" style={{ color: colors.text_primary, textAlign:"left" }}>
               Riwayat Pembayaran
             </h2>
           </div>
@@ -445,7 +445,7 @@ export default function Tagihan() {
                 return (
                   <div className="space-y-4">
                     <div>
-                      <h3 className="text-xl font-semibold" style={{ color: colors.text_primary }}>
+                      <h3 className="text-xl font-semibold" style={{ color: colors.text_primary, textAlign:"left" }}>
                         Pembayaran Tagihan
                       </h3>
                       <p className="text-sm mt-1" style={{ color: colors.text_secondary }}>

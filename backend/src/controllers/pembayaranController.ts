@@ -137,7 +137,7 @@ export class PembayaranController {
       }
 
       const { id } = req.params;
-      const { catatanAdmin } = req.body;
+      const catatanAdmin = req.body?.catatanAdmin;
 
       const pembayaran = await pembayaranService.approvePembayaran(Number(id), req.user.id, catatanAdmin);
       sendSuccess(res, 200, 'Pembayaran berhasil di-approve', pembayaran);

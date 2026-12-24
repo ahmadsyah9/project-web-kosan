@@ -145,7 +145,7 @@ export default function RiwayatPembayaran() {
           >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary, textAlign:"left" }}>
             Riwayat Pembayaran
           </h1>
           <p className="text-sm" style={{ color: colors.text_secondary }}>
@@ -307,7 +307,7 @@ export default function RiwayatPembayaran() {
                   <div className="space-y-6">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <h2 className="text-2xl font-semibold" style={{ color: colors.text_primary }}>
+                        <h2 className="text-2xl font-semibold" style={{ color: colors.text_primary, textAlign:"left" }}>
                           Detail Pembayaran
                         </h2>
                         <p className="text-sm mt-1" style={{ color: colors.text_secondary }}>

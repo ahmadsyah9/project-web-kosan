@@ -82,7 +82,7 @@ export default function DashboardAdmin() {
 
         {/* Header */}
         <header style={{ marginBottom: 32 }}>
-          <h1 style={{ fontFamily: T.fontDisp, fontSize: "clamp(1.8rem,4vw,2.5rem)", fontWeight: 600, color: T.ink, marginBottom: 6 }}>
+          <h1 style={{ textAlign:"left", fontFamily: T.fontDisp, fontSize: "clamp(1.8rem,4vw,2.5rem)", fontWeight: 600, color: T.ink, marginBottom: 6 }}>
             Dashboard Admin
           </h1>
           <p style={{ fontSize: "0.88rem", color: T.textSub }}>Kelola kamar, penyewa, dan pembayaran kosan.</p>

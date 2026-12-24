@@ -61,3 +61,17 @@ export function getUserEmail(
   if ("username" in user && user.username) return user.username;
   return String(user.id ?? "");
 }
+
+export function getUserAvatarKey(user: AppUser | null | undefined): string {
+  if (!user) return "guest";
+  return `profile-avatar-${getUserEmail(user) || String(user.id)}`;
+}
+
+export function getUserAvatar(user: AppUser | null | undefined): string | null {
+  if (!user) return null;
+  try {
+    return localStorage.getItem(getUserAvatarKey(user));
+  } catch {
+    return null;
+  }
+}

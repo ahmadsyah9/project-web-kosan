@@ -16,6 +16,7 @@ interface LaporanMasalah {
 const T = {
   ink: "rgba(20,5,30,0.9)", textSub: "rgba(60,10,40,0.65)",
   blush: "#ff7eb6", blushDeep: "rgba(255,255,255,0.55)",
+  roseLine: "rgba(255,255,255,0.55)",
   pinkVivid: "rgba(20,5,30,0.9)",
   fontUi: '"Poppins", system-ui, sans-serif',
   fontDisp: '"Poppins", system-ui, sans-serif',
@@ -55,12 +56,12 @@ export default function Laporan() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // TODO: Implement laporan endpoint di backend
-        // const response = await api.get("/laporan");
-        // setLaporan(response.data.data || []);
-        setLaporan([]);
+        const saved = localStorage.getItem("kosan-laporan");
+        const data = saved ? JSON.parse(saved) : [];
+        setLaporan(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error("Error fetching laporan:", err);
+        setLaporan([]);
       } finally {
         setLoading(false);
       }
@@ -87,7 +88,7 @@ export default function Laporan() {
   const count = (prioritas: string) => laporan.filter((l) => l.prioritas === prioritas).length;
 
   const stats = [
-    { label: "Total Laporan", value: laporan.length, note: "Semua laporan masalah", Icon: AlertCircle, icon: colors.pink_primary, text: colors.text_primary },
+    { label: "Total Laporan", value: laporan.length, note: "Semua laporan masalah", Icon: AlertCircle, icon: T.pinkVivid, text: T.ink },
     { label: "Prioritas Tinggi", value: count("TINGGI"), note: "Butuh segera ditangani", Icon: TrendingUp, icon: "#D96B91", text: "#29232A" },
     { label: "Prioritas Sedang", value: count("SEDANG"), note: "Dalam antrian penanganan", Icon: Zap, icon: "#E88BA8", text: "#29232A" },
     { label: "Prioritas Rendah", value: count("RENDAH"), note: "Dapat ditangani kemudian", Icon: TrendingDown, icon: "#F8C8D8", text: "#29232A" },
@@ -99,7 +100,7 @@ export default function Laporan() {
 
   return (
     <Page>
-      <PageHeader title="Laporan Masalah" subtitle="Kelola laporan masalah dari penyewa." />
+      <PageHeader title="Laporan Masalah" subtitle="Kelola laporan masalah dari penyewa." align="left" />
 
       {/* Stats */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))", gap:16, marginBottom:24 }}>

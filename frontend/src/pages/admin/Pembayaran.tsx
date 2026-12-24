@@ -241,7 +241,7 @@ export default function Pembayaran({ embedded = false }: { embedded?: boolean })
             {selected && (
               <div style={{ padding:"24px", backgroundColor:T.blushDeep, borderTop:`1px solid ${T.roseLine}` }}>
                 <div style={{ maxWidth:800 }}>
-                  <h3 style={{ fontFamily:T.fontDisp, fontSize:"1.3rem", fontWeight:600, color:T.ink, marginBottom:20 }}>
+                  <h3 style={{ textAlign:"left", fontFamily:T.fontDisp, fontSize:"1.3rem", fontWeight:600, color:T.ink, marginBottom:20 }}>
                     Detail Pembayaran #{selected.id}
                   </h3>
                   <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:12, marginBottom:20 }}>

@@ -61,7 +61,7 @@ export default function LandingPage() {
           <p style={{ fontSize: "0.78rem", fontWeight: 700, color: "rgba(20,5,30,0.9)", letterSpacing: "0.09em", marginBottom: 20 }}>
             Platform manajemen kosan
           </p>
-          <h1 style={{ fontFamily: fontDisp, fontSize: "clamp(2.8rem,7vw,4.5rem)", fontWeight: 600, lineHeight: 1.07, letterSpacing: "-0.03em", color: ink, marginBottom: 24 }}>
+          <h1 style={{ textAlign:"left", fontFamily: fontDisp, fontSize: "clamp(2.8rem,7vw,4.5rem)", fontWeight: 600, lineHeight: 1.07, letterSpacing: "-0.03em", color: ink, marginBottom: 24 }}>
             Tinggal nyaman,<br />
             <em style={{ color: "rgba(20,5,30,0.9)", fontStyle: "italic" }}>kelola mudah.</em>
           </h1>
@@ -85,7 +85,7 @@ export default function LandingPage() {
       {/* Fitur */}
       <section id="features" style={{ ...wrap, paddingTop: 72, paddingBottom: 72, scrollMarginTop: 64 }}>
         <div style={{ marginBottom: 44 }}>
-          <h2 style={{ fontFamily: fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: ink, marginBottom: 10 }}>Semua yang Anda butuhkan</h2>
+          <h2 style={{ textAlign:"left", fontFamily: fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: ink, marginBottom: 10 }}>Semua yang Anda butuhkan</h2>
           <p style={{ color: sub, fontSize: "0.95rem" }}>Fitur dirancang untuk membuat hidup di kos lebih menyenangkan.</p>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 20 }}>
@@ -94,7 +94,7 @@ export default function LandingPage() {
               <div style={{ width: 48, height: 48, borderRadius: 12, background: "rgba(255,255,255,0.25)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
                 <Icon size={22} color="rgba(20,5,30,0.9)" />
               </div>
-              <h3 style={{ fontFamily: fontDisp, fontSize: "1.1rem", fontWeight: 600, color: ink, marginBottom: 8 }}>{title}</h3>
+              <h3 style={{ textAlign:"left", fontFamily: fontDisp, fontSize: "1.1rem", fontWeight: 600, color: ink, marginBottom: 8 }}>{title}</h3>
               <p style={{ fontSize: "0.88rem", color: sub, lineHeight: 1.72 }}>{text}</p>
             </div>
           ))}
@@ -105,7 +105,7 @@ export default function LandingPage() {
       <section style={{ background: "rgba(255,255,255,0.55)", backdropFilter: "blur(12px)", borderTop: "1px solid rgba(255,255,255,0.55)", borderBottom: "1px solid rgba(255,255,255,0.55)", paddingTop: 72, paddingBottom: 72 }}>
         <div style={wrap}>
           <div style={{ marginBottom: 44 }}>
-            <h2 style={{ fontFamily: fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: ink, marginBottom: 10 }}>Mengapa memilih kami?</h2>
+            <h2 style={{ textAlign:"left", fontFamily: fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: ink, marginBottom: 10 }}>Mengapa memilih kami?</h2>
             <p style={{ color: sub, fontSize: "0.95rem" }}>Layanan yang kami bangun dengan kepercayaan dan kejujuran.</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 16 }}>
@@ -115,7 +115,7 @@ export default function LandingPage() {
                   <Icon size={20} color="rgba(20,5,30,0.9)" />
                 </div>
                 <div>
-                  <h3 style={{ fontFamily: fontDisp, fontSize: "1rem", fontWeight: 600, color: ink, marginBottom: 6 }}>{title}</h3>
+                  <h3 style={{ textAlign:"left", fontFamily: fontDisp, fontSize: "1rem", fontWeight: 600, color: ink, marginBottom: 6 }}>{title}</h3>
                   <p style={{ fontSize: "0.85rem", color: sub, lineHeight: 1.72 }}>{text}</p>
                 </div>
               </div>
@@ -128,7 +128,7 @@ export default function LandingPage() {
       <section style={{ ...wrap, paddingTop: 72, paddingBottom: 72 }}>
         <div className="ld-cta" style={{ padding: "52px 56px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 32 }}>
           <div>
-            <h2 style={{ fontFamily: fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: "#fff", lineHeight: 1.1, marginBottom: 12 }}>Siap untuk memulai?</h2>
+            <h2 style={{ textAlign:"left", fontFamily: fontDisp, fontSize: "clamp(1.7rem,4vw,2.4rem)", fontWeight: 600, color: "#fff", lineHeight: 1.1, marginBottom: 12 }}>Siap untuk memulai?</h2>
             <p style={{ fontSize: "0.9rem", color: "rgba(255,255,255,0.55)", maxWidth: 340, lineHeight: 1.72 }}>Pesan kamar Kosan H. Dadang sekarang dan mulai tinggal dengan nyaman.</p>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
@@ -147,12 +147,12 @@ export default function LandingPage() {
               <p style={{ fontSize: "0.85rem", color: sub, lineHeight: 1.72 }}>Platform manajemen kosan terpercaya untuk kemudahan hidup Anda.</p>
             </div>
             <div>
-              <h3 style={{ fontSize: "0.82rem", fontWeight: 700, color: ink, marginBottom: 10 }}>Hubungi Kami</h3>
+              <h3 style={{ textAlign:"left", fontSize: "0.82rem", fontWeight: 700, color: ink, marginBottom: 10 }}>Hubungi Kami</h3>
               <p style={{ fontSize: "0.85rem", color: sub, marginBottom: 5 }}>085123456789</p>
               <p style={{ fontSize: "0.85rem", color: sub }}>info@kosanhdadang.com</p>
             </div>
             <div>
-              <h3 style={{ fontSize: "0.82rem", fontWeight: 700, color: ink, marginBottom: 10 }}>Ikuti Kami</h3>
+              <h3 style={{ textAlign:"left", fontSize: "0.82rem", fontWeight: 700, color: ink, marginBottom: 10 }}>Ikuti Kami</h3>
               <p style={{ fontSize: "0.85rem", color: sub, marginBottom: 5 }}>Instagram: @kosanhdadang</p>
               <p style={{ fontSize: "0.85rem", color: sub }}>Facebook: Kosan H. Dadang</p>
             </div>

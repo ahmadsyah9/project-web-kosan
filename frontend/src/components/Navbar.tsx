@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
-import { DoorOpen, Menu, X, Bell, User } from "lucide-react";
+import { DoorOpen, Menu, X, Bell } from "lucide-react";
 import { useState } from "react";
-import { getUserDisplayName, getUserEmail } from "../types/auth";
+import { getUserAvatar, getUserAvatarKey, getUserDisplayName, getUserEmail } from "../types/auth";
 import type { AppUser } from "../types/auth";
 
 // ── Token ──────────────────────────────────────────────
@@ -43,6 +43,7 @@ interface NavbarProps {
 export default function Navbar({ mode = "tenant", onLogout, user, notificationCount = 0 }: NavbarProps) {
   const [menuOpen, setMenuOpen]       = useState(false);
   const [dropOpen, setDropOpen]       = useState(false);
+  const [avatarVersion, setAvatarVersion] = useState(0);
   const isAdmin   = mode === "admin";
   const links     = isAdmin ? adminLinks : tenantLinks;
   const home      = isAdmin ? "/admin" : "/dashboard";
@@ -50,8 +51,29 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
     ? [["Dashboard","/admin"],["Laporan","/admin/laporan"]]
     : [["Profil Saya","/profil"],["Laporan Masalah","/laporan-masalah"]];
   const mobileLinks = [...links, ...(isAdmin ? [["Verifikasi Pesanan","/admin/booking-approval"]] : profileLinks)];
+  const displayName = getUserDisplayName(user, isAdmin ? "Admin" : "Penyewa");
+  const avatar = avatarVersion >= 0 ? getUserAvatar(user) : null;
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("") || "U";
 
   const logout = () => { setMenuOpen(false); setDropOpen(false); onLogout?.(); };
+
+  const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !file.type.startsWith("image/") || file.size > 3 * 1024 * 1024) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        localStorage.setItem(getUserAvatarKey(user), reader.result);
+        setAvatarVersion((version) => version + 1);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   return (
     <header style={{
@@ -115,10 +137,16 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
             >
               <span style={{
                 width: 28, height: 28, borderRadius: "50%",
-                backgroundColor: "rgba(255,255,255,0.2)",
+                overflow: "hidden",
+                backgroundColor: "rgba(20,5,30,0.9)",
                 display: "flex", alignItems: "center", justifyContent: "center",
+                color: "#fff",
+                fontSize: "0.68rem",
+                fontWeight: 800,
               }}>
-                <User size={14} color="#fff" strokeWidth={2.5} />
+                {avatar ? (
+                  <img src={avatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                ) : initials}
               </span>
               <span style={{ fontSize: "0.82rem", fontWeight: 700, color: T.ink }}>
                 {getUserDisplayName(user, isAdmin ? "Admin" : "Penyewa")}
@@ -136,11 +164,20 @@ export default function Navbar({ mode = "tenant", onLogout, user, notificationCo
                 boxShadow: "0 8px 32px rgba(180,60,100,0.18), inset 0 1px 0 rgba(60,10,40,0.5)",
                 padding: 6, fontFamily: T.fontUi,
               }}>
-                <div style={{ padding: "10px 16px 10px", borderBottom: "1px solid rgba(255,255,255,0.55)", marginBottom: 4 }}>
-                  <p style={{ fontSize: "0.85rem", fontWeight: 700, color: T.ink, margin: 0 }}>
-                    {getUserDisplayName(user, isAdmin ? "Admin" : "Penyewa")}
-                  </p>
-                  <p style={{ fontSize: "0.75rem", color: "rgba(60,10,40,0.65)", margin: "2px 0 0" }}>{getUserEmail(user)}</p>
+                <div style={{ padding: "10px 16px", borderBottom: "1px solid rgba(255,255,255,0.55)", marginBottom: 4, display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ width: 44, height: 44, borderRadius: "50%", overflow: "hidden", backgroundColor: "rgba(20,5,30,0.9)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, flexShrink: 0 }}>
+                    {avatar ? <img src={avatar} alt="Foto profil" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : initials}
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <p style={{ fontSize: "0.85rem", fontWeight: 700, color: T.ink, margin: 0 }}>
+                      {displayName}
+                    </p>
+                    <p style={{ fontSize: "0.75rem", color: "rgba(60,10,40,0.65)", margin: "2px 0 0", overflow: "hidden", textOverflow: "ellipsis" }}>{getUserEmail(user)}</p>
+                    <label style={{ display: "inline-block", marginTop: 6, fontSize: "0.72rem", fontWeight: 700, color: T.ink, cursor: "pointer" }}>
+                      Ganti foto
+                      <input type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: "none" }} />
+                    </label>
+                  </div>
                 </div>
                 {profileLinks.map(([label, href]) => (
                   <NavLink key={href} to={href} className="nb-drop" onClick={() => setDropOpen(false)}>

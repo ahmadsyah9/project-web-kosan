@@ -1,7 +1,7 @@
 import { Card, GlassPage } from "../../components/GlassPage";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, CheckCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle, Camera } from "lucide-react";
 import api from "../../lib/api";
 import { Button, Input } from "../../components/UI";
 
@@ -32,6 +32,7 @@ export default function EditProfile() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [avatar, setAvatar] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     nama: "",
@@ -45,6 +46,8 @@ export default function EditProfile() {
       try {
         const response = await api.get("/user/profile");
         setProfile(response.data.data);
+        const avatarKey = `profile-avatar-${response.data.data.email}`;
+        setAvatar(localStorage.getItem(avatarKey));
         setFormData({
           nama: response.data.data.nama || "",
           noHp: response.data.data.noHp || "",
@@ -68,6 +71,22 @@ export default function EditProfile() {
     setError("");
   };
 
+  const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("File harus berupa gambar");
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      setError("Ukuran foto maksimal 3 MB");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setAvatar(typeof reader.result === "string" ? reader.result : null);
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -80,6 +99,14 @@ export default function EditProfile() {
         noKtp: formData.noKtp,
         alamat: formData.alamat,
       });
+
+      if (profile?.email) {
+        if (avatar) {
+          localStorage.setItem(`profile-avatar-${profile.email}`, avatar);
+        } else {
+          localStorage.removeItem(`profile-avatar-${profile.email}`);
+        }
+      }
 
       setSuccess(true);
       setTimeout(() => {
@@ -110,7 +137,7 @@ export default function EditProfile() {
           >
             <CheckCircle className="text-green-600" size={32} />
           </div>
-          <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary }}>
+          <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary, textAlign:"left" }}>
             Data diri berhasil disimpan!
           </h2>
           <p style={{ color: colors.text_secondary }} className="text-sm">
@@ -135,7 +162,7 @@ export default function EditProfile() {
           >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary, textAlign:"left" }}>
             Lengkapi Data Diri
           </h1>
           <p className="text-sm" style={{ color: colors.text_secondary }}>
@@ -174,6 +201,22 @@ export default function EditProfile() {
 
         {/* Form */}
         <Card variant="elevated" padding="lg">
+          <div className="flex items-center gap-4 pb-6 mb-6" style={{ borderBottom: `2px solid ${colors.border_soft}` }}>
+            <div style={{ width: 72, height: 72, borderRadius: "50%", overflow: "hidden", backgroundColor: colors.pink_soft, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              {avatar ? (
+                <img src={avatar} alt="Foto profil" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              ) : (
+                <Camera size={26} style={{ color: colors.pink_accent }} />
+              )}
+            </div>
+            <div>
+              <p className="text-sm font-semibold mb-1" style={{ color: colors.text_primary }}>Foto Profil</p>
+              <label className="inline-block px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer" style={{ backgroundColor: colors.pink_light, color: colors.pink_accent }}>
+                Pilih Foto
+                <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
+              </label>
+            </div>
+          </div>
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Nama */}
             <Input

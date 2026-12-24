@@ -21,7 +21,7 @@ export default function SummaryTable({
   return (
     <section className="bg-white border border-gray-200 rounded-lg overflow-hidden">
       <div className="border-b border-gray-200 px-5 py-4">
-        <h2 className="text-base font-medium text-gray-900">{title}</h2>
+        <h2 className="text-base font-medium text-gray-900" style={{ textAlign:"left" }}>{title}</h2>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">

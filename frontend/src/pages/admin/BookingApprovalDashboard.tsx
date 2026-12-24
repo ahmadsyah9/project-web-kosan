@@ -104,7 +104,7 @@ export default function BookingApprovalDashboard() {
           <p style={{ fontSize:".72rem", fontWeight:700, color:T.textSub, letterSpacing:".08em", marginBottom:6 }}>
             ADMIN PANEL
           </p>
-          <h1 style={{ fontFamily:T.fontDisp, fontSize:"clamp(1.7rem,4vw,2.3rem)", fontWeight:700, color:T.ink, margin:0, lineHeight:1.15 }}>
+          <h1 style={{ textAlign:"left", fontFamily:T.fontDisp, fontSize:"clamp(1.7rem,4vw,2.3rem)", fontWeight:700, color:T.ink, margin:0, lineHeight:1.15 }}>
             Verifikasi Pesanan
           </h1>
           <p style={{ fontSize:".85rem", color:T.textSub, marginTop:6 }}>Kelola dan setujui pesanan dari calon penyewa</p>

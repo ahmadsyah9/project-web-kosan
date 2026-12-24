@@ -88,7 +88,7 @@ export default function KamarSaya() {
           >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary, textAlign:"left" }}>
             Kamar Saya
           </h1>
           <p className="text-sm" style={{ color: colors.text_secondary }}>
@@ -105,7 +105,7 @@ export default function KamarSaya() {
                   <Home size={28} style={{ color: colors.pink_primary }} />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-semibold" style={{ color: colors.text_primary }}>
+                  <h2 className="text-2xl font-semibold" style={{ color: colors.text_primary, textAlign:"left" }}>
                     Kamar {kamar.nomor}
                   </h2>
                   <div className="mt-2">
@@ -205,7 +205,7 @@ export default function KamarSaya() {
         ) : (
           <Card variant="elevated" padding="lg" className="text-center">
             <Home size={48} className="mx-auto mb-4" style={{ color: colors.pink_primary, opacity: 0.3 }} />
-            <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary }}>
+            <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary, textAlign:"left" }}>
               Belum ada kamar
             </h2>
             <p style={{ color: colors.text_secondary }} className="text-sm">

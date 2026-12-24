@@ -77,7 +77,7 @@ export default function NotifikasiACC() {
           >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary, textAlign:"left" }}>
             Notifikasi Pesanan
           </h1>
           <p className="text-sm" style={{ color: colors.text_secondary }}>
@@ -112,7 +112,7 @@ export default function NotifikasiACC() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-                        <h3 className="text-lg font-semibold" style={{ color: colors.text_primary }}>
+                        <h3 className="text-lg font-semibold" style={{ color: colors.text_primary, textAlign:"left" }}>
                           Pesanan #{booking.id}
                         </h3>
                         {renderStatusBadge(booking.status)}

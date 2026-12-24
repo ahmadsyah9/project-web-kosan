@@ -99,7 +99,7 @@ export default function TambahKamar() {
           <div style={{ width:64, height:64, borderRadius:"50%", background:"rgba(21,128,61,0.15)", border:"1.5px solid rgba(21,128,61,0.4)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px" }}>
             <CheckCircle size={30} color="#15803D" />
           </div>
-          <h2 style={{ fontFamily:T.fontDisp, fontSize:"1.35rem", fontWeight:700, color:T.ink, margin:"0 0 8px" }}>
+          <h2 style={{ textAlign:"left", fontFamily:T.fontDisp, fontSize:"1.35rem", fontWeight:700, color:T.ink, margin:"0 0 8px" }}>
             Kamar berhasil ditambahkan!
           </h2>
           <p style={{ fontSize:".88rem", color:T.textSub, margin:0 }}>
@@ -120,7 +120,7 @@ export default function TambahKamar() {
         <p style={{ fontSize:".72rem", fontWeight:700, color:T.textSub, letterSpacing:".08em", marginBottom:6 }}>
           ADMIN PANEL
         </p>
-        <h1 style={{ fontFamily:T.fontDisp, fontSize:"clamp(1.7rem,4vw,2.3rem)", fontWeight:700, color:T.ink, margin:0, lineHeight:1.15 }}>
+        <h1 style={{ textAlign:"left", fontFamily:T.fontDisp, fontSize:"clamp(1.7rem,4vw,2.3rem)", fontWeight:700, color:T.ink, margin:0, lineHeight:1.15 }}>
           Tambah Kamar
         </h1>
         <p style={{ fontSize:".85rem", color:T.textSub, marginTop:6 }}>

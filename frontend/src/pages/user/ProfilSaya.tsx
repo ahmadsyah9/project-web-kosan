@@ -101,7 +101,7 @@ export default function ProfilSaya() {
           >
             <ArrowLeft size={16} /> Kembali
           </Link>
-          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary }}>
+          <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary, textAlign:"left" }}>
             Profil Saya
           </h1>
           <p className="text-sm" style={{ color: colors.text_secondary }}>Lihat dan kelola informasi akun Anda</p>
@@ -148,7 +148,7 @@ export default function ProfilSaya() {
         {/* Profile Data Section */}
         <Card variant="elevated" padding="lg" className="mb-8">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold" style={{ color: colors.text_primary }}>
+            <h2 className="text-lg font-semibold" style={{ color: colors.text_primary, textAlign:"left" }}>
               Data Diri
             </h2>
             <Link to="/profil/edit" className="text-xs font-semibold transition" style={{ color: colors.pink_accent }} onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")} onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}>
@@ -237,7 +237,7 @@ export default function ProfilSaya() {
         {/* Bookings Section */}
         {bookings.length > 0 && (
           <div>
-            <h2 className="text-lg font-semibold mb-4" style={{ color: colors.text_primary }}>
+            <h2 className="text-lg font-semibold mb-4" style={{ color: colors.text_primary, textAlign:"left" }}>
               Pesanan Kamar
             </h2>
             <div className="space-y-4">

@@ -78,7 +78,7 @@ export default function Login({ onLogin }: LoginProps) {
         </div>
 
         <div className="ln-form-wrap" style={{ width: "100%", maxWidth: 400, padding: "36px 32px" }}>
-          <h2 style={{ fontFamily: fontD, fontSize: "2rem", fontWeight: 600, color: ink, marginBottom: 6 }}>Selamat Datang</h2>
+          <h2 style={{ textAlign:"left", fontFamily: fontD, fontSize: "2rem", fontWeight: 600, color: ink, marginBottom: 6 }}>Selamat Datang</h2>
           <p style={{ fontSize: "0.88rem", color: inkSub, marginBottom: 28 }}>Masuk ke akun Anda untuk melanjutkan.</p>
 
           <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
