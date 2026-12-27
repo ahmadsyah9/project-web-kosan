@@ -132,6 +132,7 @@ export class BookingService {
         kamarId: booking.kamarId,
         tanggalMulai: tanggalMasuk.toISOString(),
         tanggalSelesai: tanggalSelesai.toISOString(),
+        durasiButlan: booking.durasiButlan,
       });
 
       // Return updated booking

@@ -4,6 +4,7 @@ interface Tagihan {
   id: number;
   sewaId: number;
   jenis: string;
+  kamarNomor?: string;
   jumlah: number;
   jatuhTempo: string;
   status: 'BELUM_LUNAS' | 'LUNAS';

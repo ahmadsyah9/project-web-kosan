@@ -67,6 +67,16 @@ export default function BookingApprovalDashboard() {
       setSuccess("Pesanan berhasil disetujui!");
       setBookings(bookings.filter(b => b.id !== bookingId));
       setConfirmingId(null); setConfirmAction(null);
+      if ("BroadcastChannel" in window) {
+        const channel = new BroadcastChannel("kosan-payment-status");
+        channel.postMessage({ type: "BOOKING_STATUS_CHANGED", bookingId, status: "REJECTED" });
+        channel.close();
+      }
+      if ("BroadcastChannel" in window) {
+        const channel = new BroadcastChannel("kosan-payment-status");
+        channel.postMessage({ type: "BOOKING_STATUS_CHANGED", bookingId, status: "APPROVED" });
+        channel.close();
+      }
       setTimeout(() => setSuccess(""), 3000);
     } catch (err: any) {
       setError(err.response?.data?.message || "Gagal approve pesanan");

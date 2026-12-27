@@ -1,5 +1,5 @@
 import { Card, GlassPage } from "../../components/GlassPage";
-import { ArrowUpRight, Home, AlertCircle } from "lucide-react";
+import { ArrowUpRight, Home, AlertCircle, User, ReceiptText, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import api from "../../lib/api";
@@ -30,6 +30,7 @@ interface Tagihan {
   id: number;
   sewaId: number;
   jenis: string;
+  kamarNomor?: string;
   jumlah: number;
   jatuhTempo: string;
   status: string;
@@ -45,7 +46,7 @@ const colors = {
   border_soft: '#F2DCE5',
 };
 
-export default function DashboardPenyewa({ accountId, tenantName }: DashboardPenyewaProps) {
+export default function DashboardPenyewa({ accountId: _accountId, tenantName }: DashboardPenyewaProps) {
   const [sewa, setSewa] = useState<Sewa | null>(null);
   const [kamar, setKamar] = useState<Kamar | null>(null);
   const [tagihans, setTagihans] = useState<Tagihan[]>([]);
@@ -53,25 +54,21 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchData = async (silent = false) => {
       try {
-        setLoading(true);
+        if (!silent) setLoading(true);
 
         // Fetch sewa penyewa
         try {
           const sewaResponse = await api.get("/sewa/my-sewa");
-          console.log("Sewa response:", sewaResponse.data);
           const sewaData = Array.isArray(sewaResponse.data.data) ? sewaResponse.data.data : (sewaResponse.data.data ? [sewaResponse.data.data] : []);
-          console.log("Sewa data array:", sewaData);
           const activeSewa = sewaData.find((s: Sewa) => s.status === "AKTIF");
-          console.log("Active sewa found:", activeSewa);
           setSewa(activeSewa || null);
 
           if (activeSewa) {
             // Fetch kamar
             try {
               const kamarResponse = await api.get(`/kamar/${activeSewa.kamarId}`);
-              console.log("Kamar response:", kamarResponse.data);
               setKamar(kamarResponse.data.data || null);
             } catch (kamarErr: any) {
               console.error("Kamar fetch error:", kamarErr);
@@ -80,7 +77,6 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
             // Fetch tagihan
             try {
               const tagihanResponse = await api.get("/tagihan/my-tagihan");
-              console.log("Tagihan response:", tagihanResponse.data);
               const tagihanData = Array.isArray(tagihanResponse.data.data) ? tagihanResponse.data.data : [];
               setTagihans(tagihanData);
             } catch (tagihanErr: any) {
@@ -104,7 +100,25 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
     };
 
     fetchData();
-  }, []);
+    const channel = "BroadcastChannel" in window
+      ? new BroadcastChannel("kosan-payment-status")
+      : null;
+    if (channel) channel.onmessage = (event) => {
+      if (
+        event.data?.type === "PAYMENT_STATUS_CHANGED"
+        || event.data?.type === "BOOKING_STATUS_CHANGED"
+      ) {
+        fetchData(true);
+      }
+    };
+    const handleNotificationChange = () => fetchData(true);
+    window.addEventListener("tenant-notifications-changed", handleNotificationChange);
+
+    return () => {
+      channel?.close();
+      window.removeEventListener("tenant-notifications-changed", handleNotificationChange);
+    };
+  }, [_accountId]);
 
   if (loading) {
     return (
@@ -125,6 +139,13 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
       </GlassPage>
     );
   }
+
+  const tagihanMendatang = tagihans
+    .filter((tagihan) => tagihan.status === "BELUM_LUNAS")
+    .sort((a, b) =>
+      new Date(a.jatuhTempo).getTime() - new Date(b.jatuhTempo).getTime()
+    )
+    .slice(0, 1);
 
   return (
     <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
@@ -189,7 +210,7 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
                   <div>
                     <p className="text-sm mb-1" style={{ color: colors.text_secondary }}>Status Sewa</p>
                     <h3 className="text-2xl font-bold" style={{ color: colors.text_primary, textAlign:"left" }}>
-                      {sewa.status === "AKTIF" ? "✓ Aktif" : sewa.status}
+                      {sewa.status === "AKTIF" ? "Aktif" : sewa.status}
                     </h3>
                     <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>
                       Masuk: {new Date(sewa.tanggalMulai).toLocaleDateString("id-ID")}
@@ -206,28 +227,32 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
               <Link to="/profil">
                 <Card variant="default" padding="md" className="text-center hover:shadow-md transition h-full">
-                  <p className="text-2xl mb-2">👤</p>
+                  <div className="mb-2 flex justify-center">
+                    <User size={26} strokeWidth={1.7} style={{ color: colors.text_primary }} />
+                  </div>
                   <p style={{ color: colors.text_primary }} className="font-semibold">Profil</p>
                 </Card>
               </Link>
               <Link to="/kamar-saya">
                 <Card variant="default" padding="md" className="text-center hover:shadow-md transition h-full">
-                  <p className="text-2xl mb-2">🏠</p>
+                  <div className="mb-2 flex justify-center">
+                    <Home size={26} strokeWidth={1.7} style={{ color: colors.text_primary }} />
+                  </div>
                   <p style={{ color: colors.text_primary }} className="font-semibold">Kamar Saya</p>
                 </Card>
               </Link>
               <Link to="/tagihan">
                 <Card variant="default" padding="md" className="text-center hover:shadow-md transition h-full">
-                  <p className="text-2xl mb-2">📝</p>
+                  <div className="mb-2 flex justify-center">
+                    <ReceiptText size={26} strokeWidth={1.7} style={{ color: colors.text_primary }} />
+                  </div>
                   <p style={{ color: colors.text_primary }} className="font-semibold">Tagihan</p>
                 </Card>
               </Link>
               <Link to="/laporan-masalah">
                 <Card variant="default" padding="md" className="text-center hover:shadow-md transition h-full">
-                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-full mb-2" style={{ backgroundColor: "#25D366", color: "white" }}>
-                    <svg viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true">
-                      <path d="M16.01 3.2A12.74 12.74 0 0 0 5.2 22.16L3.5 28.43l6.42-1.68A12.73 12.73 0 1 0 16.01 3.2Zm0 23.3a10.58 10.58 0 0 1-5.39-1.47l-.39-.23-3.81 1 1.02-3.72-.25-.38A10.58 10.58 0 1 1 16 26.5Zm5.8-7.92c-.32-.16-1.88-.93-2.17-1.04-.29-.1-.5-.16-.71.16-.21.32-.82 1.04-1 1.25-.18.21-.37.24-.69.08-.32-.16-1.34-.49-2.55-1.57-.94-.84-1.58-1.87-1.76-2.19-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.55.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.55-.08-.16-.71-1.71-.97-2.34-.26-.61-.52-.53-.71-.54h-.61c-.21 0-.55.08-.84.4-.29.32-1.1 1.08-1.1 2.63s1.13 3.05 1.29 3.26c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.51 1.79.66.75.24 1.44.21 1.98.13.6-.09 1.88-.77 2.14-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37Z" />
-                    </svg>
+                  <div className="mb-2 flex justify-center">
+                    <MessageCircle size={26} strokeWidth={1.7} style={{ color: colors.text_primary }} />
                   </div>
                   <p style={{ color: colors.text_primary }} className="font-semibold">Laporan Masalah</p>
                 </Card>
@@ -237,12 +262,16 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
             {/* Tagihan Section */}
             <Card variant="elevated" padding="lg">
               <h2 className="text-xl font-semibold mb-4" style={{ color: colors.text_primary, textAlign:"left" }}>Tagihan Mendatang</h2>
-              {tagihans.length > 0 ? (
+              {tagihanMendatang.length > 0 ? (
                 <div className="space-y-3">
-                  {tagihans.map((tagihan) => (
+                  {tagihanMendatang.map((tagihan) => (
                     <div key={tagihan.id} className="flex items-center justify-between p-4 rounded-lg" style={{ border: `2px solid ${colors.border_soft}`, backgroundColor: 'white' }}>
                       <div>
-                        <p className="font-medium" style={{ color: colors.text_primary }}>{tagihan.jenis}</p>
+                        <p className="font-medium" style={{ color: colors.text_primary }}>
+                          {tagihan.kamarNomor
+                            ? `Kamar ${tagihan.kamarNomor}`
+                            : "Kamar"}
+                        </p>
                         <p className="text-sm" style={{ color: colors.text_secondary }}>
                           Jatuh Tempo: {new Date(tagihan.jatuhTempo).toLocaleDateString("id-ID")}
                         </p>
@@ -266,7 +295,7 @@ export default function DashboardPenyewa({ accountId, tenantName }: DashboardPen
         ) : (
           <Card variant="elevated" padding="lg" className="text-center">
             <Home size={48} className="mx-auto mb-4" style={{ color: colors.text_secondary }} />
-            <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary, textAlign:"left" }}>
+            <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary, textAlign:"center" }}>
               Belum ada sewa aktif
             </h2>
             <p className="mb-6" style={{ color: colors.text_secondary }}>

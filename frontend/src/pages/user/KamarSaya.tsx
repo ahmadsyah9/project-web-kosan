@@ -1,7 +1,7 @@
 import { Card, GlassPage } from "../../components/GlassPage";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Home, Zap, Calendar, MapPin } from "lucide-react";
+import { Home, Zap, Calendar } from "lucide-react";
 import api from "../../lib/api";
 import { Badge } from "../../components/UI";
 
@@ -64,6 +64,16 @@ export default function KamarSaya() {
     };
 
     fetchData();
+    const interval = setInterval(fetchData, 5000);
+    const channel = "BroadcastChannel" in window
+      ? new BroadcastChannel("kosan-payment-status")
+      : null;
+    if (channel) channel.onmessage = () => fetchData();
+
+    return () => {
+      clearInterval(interval);
+      channel?.close();
+    };
   }, []);
 
   if (loading) {
@@ -79,15 +89,6 @@ export default function KamarSaya() {
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold mb-4 rounded-lg px-2 py-1 transition"
-            style={{ color: colors.pink_accent }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_soft)}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
-          >
-            <ArrowLeft size={16} /> Kembali
-          </Link>
           <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary, textAlign:"left" }}>
             Kamar Saya
           </h1>
@@ -157,7 +158,7 @@ export default function KamarSaya() {
                       Fasilitas
                     </p>
                     <p className="text-sm font-semibold mt-1" style={{ color: colors.text_primary }}>
-                      {kamar.fasilitas || "Standar"}
+                      {kamar.fasilitas || "Kosong"}
                     </p>
                   </div>
                 </div>
@@ -205,7 +206,7 @@ export default function KamarSaya() {
         ) : (
           <Card variant="elevated" padding="lg" className="text-center">
             <Home size={48} className="mx-auto mb-4" style={{ color: colors.pink_primary, opacity: 0.3 }} />
-            <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary, textAlign:"left" }}>
+            <h2 className="text-xl font-semibold mb-2" style={{ color: colors.text_primary, textAlign:"center" }}>
               Belum ada kamar
             </h2>
             <p style={{ color: colors.text_secondary }} className="text-sm">

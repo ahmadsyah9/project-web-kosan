@@ -29,8 +29,6 @@ export class UserService {
         email: data.email,
       }) as any).all();
 
-      console.log('Existing users:', existingUsers.length);
-
       if (existingUsers.length > 0) {
         throw new AppError(400, 'Email sudah terdaftar');
       }
@@ -64,7 +62,6 @@ export class UserService {
       }) as any).all();
 
       const user = userArray[0] || null;
-      console.log('User data:', user);
       return user;
     } catch (error) {
       console.error('Find user error:', error);
@@ -190,7 +187,6 @@ export class UserService {
       // Delete user (akan cascade ke Booking, Sewa, Tagihan, Pembayaran)
       await db.orm.public.User.where({ id: userId }).delete();
 
-      console.log(`User ${userId} berhasil dihapus`);
     } catch (error) {
       if (error instanceof AppError) throw error;
       console.error('Delete user error:', error);

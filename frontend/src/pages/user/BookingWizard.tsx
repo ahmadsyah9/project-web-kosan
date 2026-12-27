@@ -52,23 +52,21 @@ export default function BookingWizard({ user }: BookingWizardProps) {
   const [moveInDate, setMoveInDate]         = useState("");
   const [durasiButlan, setDurasiButlan]     = useState("1");
 
+  const selectedRoom = kamarList.find((kamar) => kamar.id === selectedRoomId);
+  const totalHargaSewa = selectedRoom
+    ? selectedRoom.harga * parseInt(durasiButlan)
+    : 0;
+
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        if (!profile) {
-          const profileData = await userService.getProfile();
-          setProfile(profileData);
-          setFormDataDiri({
-            nama: profileData.nama || "", noHp: profileData.noHp || "",
-            noKtp: profileData.noKtp || "", alamat: profileData.alamat || "",
-          });
-        } else {
-          setFormDataDiri({
-            nama: profile.nama || "", noHp: profile.noHp || "",
-            noKtp: profile.noKtp || "", alamat: profile.alamat || "",
-          });
-        }
+        const profileData = await userService.getProfile();
+        setProfile(profileData);
+        setFormDataDiri({
+          nama: profileData.nama || "", noHp: profileData.noHp || "",
+          noKtp: profileData.noKtp || "", alamat: profileData.alamat || "",
+        });
         const response = await api.get("/kamar");
         const kamarData = response.data.data || [];
         const availableKamar = kamarData.filter((k: KamarData) => k.status === "KOSONG");
@@ -139,9 +137,11 @@ export default function BookingWizard({ user }: BookingWizardProps) {
             Tagihan akan muncul di menu <strong>Pembayaran</strong> setelah disetujui.
           </p>
           <Link to="/notifikasi">
-            <Button style={{ backgroundColor: pink, color: "white" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginBottom: 16 }}>
+            <Button style={{ backgroundColor: pink, color: "white", textAlign: "center" }}>
               Lihat Notifikasi
             </Button>
+          </div>
           </Link>
         </div>
       </GlassPage>
@@ -161,28 +161,58 @@ export default function BookingWizard({ user }: BookingWizardProps) {
         </div>
 
         {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-3">
-            {[1, 2].map((step) => (
-              <div key={step} className="flex items-center flex-1">
+        <div className="mb-8" aria-label={`Langkah ${currentStep} dari 2`}>
+          <div className="relative h-11 mb-3">
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left: 22,
+                right: 22,
+                top: 21,
+                height: 4,
+                borderRadius: 99,
+                backgroundColor: "#F2DCE5",
+              }}
+            />
+            {currentStep > 1 && (
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: 22,
+                  top: 21,
+                  width: "calc(100% - 44px)",
+                  height: 4,
+                  borderRadius: 99,
+                  backgroundColor: pink,
+                }}
+              />
+            )}
+            <div className="relative z-10 flex justify-between">
+              {[1, 2].map((step) => (
                 <div
+                  key={step}
+                  aria-current={step === currentStep ? "step" : undefined}
                   style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: "50%",
                     backgroundColor: step <= currentStep ? pink : "#F2DCE5",
                     color: step <= currentStep ? "white" : inkSub,
+                    border: `3px solid ${step <= currentStep ? pink : "#F8EDF2"}`,
+                    boxShadow: step === currentStep ? "0 4px 12px rgba(232,139,168,0.28)" : "none",
                   }}
-                  className="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm flex-shrink-0"
+                  className="flex items-center justify-center font-bold text-sm flex-shrink-0"
                 >
                   {step}
                 </div>
-                {step < 2 && (
-                  <div style={{ backgroundColor: step < currentStep ? pink : "#F2DCE5" }} className="flex-1 h-1 mx-2" />
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-          <div style={{ color: inkSub }} className="flex justify-between text-xs">
-            <span>Data Diri</span>
-            <span>Pilih Kamar</span>
+          <div className="grid grid-cols-2 text-xs font-medium">
+            <span style={{ color: currentStep >= 1 ? ink : inkSub }}>Data Diri</span>
+            <span style={{ color: currentStep >= 2 ? ink : inkSub, textAlign: "right" }}>Pilih Kamar</span>
           </div>
         </div>
 
@@ -273,7 +303,7 @@ export default function BookingWizard({ user }: BookingWizardProps) {
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                         <div>
                           <p style={{ color: ink, fontWeight: 700, marginBottom: 4 }}>Kamar {kamar.nomor}</p>
-                          <p style={{ color: inkSub, fontSize: ".78rem", marginBottom: 6 }}>{kamar.fasilitas || "Fasilitas standar"}</p>
+                          <p style={{ color: inkSub, fontSize: ".78rem", marginBottom: 6 }}>{kamar.fasilitas || "Kosong"}</p>
                           <p style={{ color: pink, fontWeight: 600, fontSize: ".9rem" }}>Rp {kamar.harga.toLocaleString("id-ID")}<span style={{ color: inkSub, fontWeight: 400 }}>/bulan</span></p>
                         </div>
                         {selectedRoomId === kamar.id && <CheckCircle style={{ color: pink, flexShrink: 0 }} size={20} />}
@@ -319,6 +349,20 @@ export default function BookingWizard({ user }: BookingWizardProps) {
                 <option value="12">12 Bulan</option>
               </select>
             </div>
+
+            {selectedRoom && (
+              <div style={{ marginBottom:24, padding:"16px", borderRadius:12, backgroundColor:"#F8C8D8", border:"1px solid #F2DCE5" }}>
+                <p style={{ color: inkSub, fontSize:"0.78rem", marginBottom:4 }}>
+                  Total Pembayaran — {durasiButlan} Bulan
+                </p>
+                <p style={{ color: ink, fontSize:"1.25rem", fontWeight:800 }}>
+                  Rp {totalHargaSewa.toLocaleString("id-ID")}
+                </p>
+                <p style={{ color: inkSub, fontSize:"0.75rem", marginTop:4 }}>
+                  Rp {selectedRoom.harga.toLocaleString("id-ID")} × {durasiButlan} bulan
+                </p>
+              </div>
+            )}
 
             {/* Tombol */}
             <div style={{ borderColor: "#F2DCE5" }} className="flex gap-3 pt-4 border-t">

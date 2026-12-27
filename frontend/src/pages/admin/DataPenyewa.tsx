@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Search, Trash2, Users } from "lucide-react";
+import { Search, Trash2, Users } from "lucide-react";
 import api from "../../lib/api";
 import PageHeader from "./components/PageHeader";
 import Status from "./components/Status";
@@ -27,16 +27,6 @@ interface Kamar {
   nomor: string;
 }
 
-const colors = {
-  pink_primary: "#E88BA8",
-  pink_soft: "#F8C8D8",
-  pink_light: "#FFF1F5",
-  pink_accent: "#D96B91",
-  text_primary: "#29232A",
-  text_secondary: "#77717A",
-  border_soft: "#F2DCE5",
-};
-
 const T = {
   ink: "rgba(20,5,30,0.9)", inkSoft: "rgba(20,5,30,0.88)",
   blush: "#ff7eb6", blushDeep: "rgba(255,255,255,0.55)", roseLine: "rgba(255,255,255,0.35)",
@@ -47,7 +37,8 @@ const T = {
 
 const css = `
   .dp-card { background:rgba(255,255,255,0.55); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.5); border-radius:16px; box-shadow:0 4px 20px rgba(180,60,100,0.1),inset 0 1px 0 rgba(60,10,40,0.5); }
-  .dp-input input { background:rgba(255,255,255,0.55) !important; backdrop-filter:blur(10px) !important; border:1px solid rgba(255,255,255,0.5) !important; border-radius:12px !important; color:#ffffff !important; font-family:${T.fontUi} !important; }
+  .dp-input input { background:rgba(255,255,255,0.55) !important; backdrop-filter:blur(10px) !important; border:1px solid rgba(255,255,255,0.5) !important; border-radius:12px !important; color:rgba(35,18,28,0.82) !important; font-family:${T.fontUi} !important; }
+  .dp-input input::placeholder { color:rgba(55,45,50,0.58) !important; }
   .dp-row { transition:background-color .15s; }
   .dp-row:hover { background-color:rgba(255,255,255,0.12) !important; }
   .dp-modal { background:rgba(255,255,255,0.55); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.55); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.18),inset 0 1px 0 rgba(255,255,255,0.7); }
@@ -140,13 +131,13 @@ export default function DataPenyewa() {
   const rows = users
     .filter((user) => user.role === "PENYEWA")
     .filter((user) => user.nama.toLowerCase().includes(query.toLowerCase()))
-    .map((user) => {
+    .map((user, index) => {
       const userSewa = sewas.find((s) => s.userId === user.id && s.status === "AKTIF");
       const kamar = userSewa ? kamars.find((k) => k.id === userSewa.kamarId) : null;
 
       return {
         id: user.id,
-        no: String(user.id).padStart(2, "0"),
+        no: String(index + 1).padStart(2, "0"),
         name: user.nama,
         phone: user.noHp || "-",
         ktp: user.noKtp || "-",
@@ -165,11 +156,11 @@ export default function DataPenyewa() {
 
   return (
     <Page>
+      <div className="dic" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
       <PageHeader title="Data Penyewa" subtitle="Kelola identitas dan kamar yang ditempati.">
-        <Button variant="primary" size="sm" className="self-start md:self-auto">
-          <Plus size={16} /> Tambah Penyewa
-        </Button>
+        {/* <Button variant="primary" size="sm" className="self-start md:self-auto"></Button> */}
       </PageHeader>
+      </div>
 
       <div className="dp-input" style={{ marginBottom:20 }}>
         <Input placeholder="Cari penyewa..." icon={<Search size={16} />} value={query} onChange={(e) => setQuery(e.target.value)} fullWidth />

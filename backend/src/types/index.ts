@@ -39,6 +39,7 @@ export interface Tagihan {
   id: number;
   sewaId: number;
   jenis: string;
+  kamarNomor?: string;
   jumlah: number;
   jatuhTempo: Date;
   status: 'BELUM_LUNAS' | 'LUNAS';
@@ -49,6 +50,8 @@ export interface Tagihan {
 export interface Pembayaran {
   id: number;
   tagihanId: number;
+  namaPenyewa?: string;
+  kamarNomor?: string;
   jumlah: number;
   metode: 'TRANSFER_BANK' | 'E_WALLET' | 'QRIS' | 'TUNAI';
   status: 'PENDING' | 'MENUNGGU_VERIFIKASI' | 'SUKSES' | 'GAGAL';

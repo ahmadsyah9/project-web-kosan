@@ -2,7 +2,6 @@ import { Card, GlassPage } from "../../components/GlassPage";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, AlertCircle, CheckCircle, Clock, User, Mail, Phone, MapPin } from "lucide-react";
-import api from "../../lib/api";
 import userService from "../../services/userService";
 import bookingService from "../../services/bookingService";
 import { Button, Badge } from "../../components/UI";

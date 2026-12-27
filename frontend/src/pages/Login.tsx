@@ -8,9 +8,23 @@ const css = `
   html, body, #root { background-color: #ff7eb6; }
   .ln-panel { background:rgba(255,255,255,0.1); backdrop-filter:blur(28px) saturate(200%); -webkit-backdrop-filter:blur(28px) saturate(200%); border-right:1px solid rgba(255,255,255,0.35); }
   .ln-form-wrap { background:rgba(255,255,255,0.55); backdrop-filter:blur(28px) saturate(200%); -webkit-backdrop-filter:blur(28px) saturate(200%); border-radius:28px; border:1px solid rgba(255,255,255,0.5); box-shadow:0 20px 60px rgba(180,60,100,0.18),inset 0 1px 0 rgba(60,10,40,0.5); }
-  .ln-input { width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.5);background:rgba(255,255,255,0.55);backdrop-filter:blur(10px);font-size:.88rem;color:#ffffff;font-family:"Manrope",system-ui,sans-serif;transition:border-color 160ms,box-shadow 160ms;box-shadow:inset 0 1px 2px rgba(255,255,255,0.4); }
+  .ln-input { width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.5);background:rgba(255,255,255,0.55);backdrop-filter:blur(10px);font-size:.88rem;color:rgba(35,18,28,0.82);font-family:"Manrope",system-ui,sans-serif;transition:border-color 160ms,box-shadow 160ms;box-shadow:inset 0 1px 2px rgba(255,255,255,0.4); }
   .ln-input:focus { outline:none;border-color:rgba(20,5,30,0.88);box-shadow:0 0 0 3px rgba(255,255,255,0.12),inset 0 1px 2px rgba(255,255,255,0.4); }
-  .ln-input::placeholder { color:rgba(255,255,255,0.5); }
+  .ln-input::placeholder { color:rgba(55,45,50,0.58); }
+  .ln-input:-webkit-autofill,
+  .ln-input:-webkit-autofill:hover,
+  .ln-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: rgba(35,18,28,0.82);
+    caret-color: rgba(35,18,28,0.82);
+    -webkit-box-shadow: 0 0 0 1000px rgba(255,255,255,0.55) inset;
+  }
+  .ln-input::-webkit-credentials-auto-fill-button,
+  .ln-input::-webkit-strong-password-auto-fill-button,
+  .ln-input::-ms-reveal {
+    visibility: hidden;
+  }
+  .ln-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); z-index:2; color:rgba(20,5,30,0.82); pointer-events:none; display:flex; align-items:center; }
+  .ln-eye { z-index:2; color:rgba(20,5,30,0.82) !important; }
   .ln-btn { display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:11px;background:rgba(20,5,15,0.78);color:#fff;font-weight:700;font-size:.88rem;border:1px solid rgba(255,255,255,0.2);cursor:pointer;font-family:"Manrope",system-ui,sans-serif;backdrop-filter:blur(12px);transition:background 160ms,transform 160ms; }
   .ln-btn:hover { background:rgba(40,10,25,0.9);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,0.25); }
   .ln-btn:disabled { opacity:.6;cursor:not-allowed;transform:none; }
@@ -85,17 +99,18 @@ export default function Login({ onLogin }: LoginProps) {
             <div>
               <label style={{ fontSize: "0.82rem", fontWeight: 700, color: ink, display: "block", marginBottom: 6 }}>Email</label>
               <div style={{ position: "relative" }}>
-                <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: inkSub, pointerEvents: "none" }}><Mail size={16} /></span>
-                <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} placeholder="nama@email.com" className="ln-input" style={{ paddingLeft: 38 }} />
+                <span className="ln-icon"><Mail size={16} strokeWidth={1.9} /></span>
+                <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} placeholder="nama@email.com" className="ln-input" style={{ paddingLeft: 38, color: ink,}} />
               </div>
             </div>
             <div>
               <label style={{ fontSize: "0.82rem", fontWeight: 700, color: ink, display: "block", marginBottom: 6 }}>Password</label>
               <div style={{ position: "relative" }}>
-                <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: inkSub, pointerEvents: "none" }}><Lock size={16} /></span>
+                <span className="ln-icon"><Lock size={16} strokeWidth={1.9} /></span>
                 <input type={showPwd ? "text" : "password"} value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }} placeholder="Kata sandi Anda" className="ln-input" style={{ paddingLeft: 38, paddingRight: 42 }} />
                 <button type="button" onClick={() => setShowPwd(!showPwd)} aria-label={showPwd ? "Sembunyikan" : "Tampilkan"}
-                  style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: inkSub, background: "none", border: "none", cursor: "pointer", display: "flex" }}>
+                  className="ln-eye"
+                  style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", display: "flex" }}>
                   {showPwd ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>

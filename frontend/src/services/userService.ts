@@ -1,5 +1,5 @@
 import api from '../lib/api';
-import type { User, Booking } from '../types/auth';
+import type { User } from '../types/auth';
 
 export const userService = {
   async getProfile(): Promise<User> {

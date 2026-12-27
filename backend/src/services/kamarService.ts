@@ -7,7 +7,12 @@ export class KamarService {
   async getAllKamar(): Promise<Kamar[]> {
     try {
       const kamar = await db.orm.public.Kamar.all();
-      return kamar;
+      return kamar.sort((a, b) =>
+        String(a.nomor).localeCompare(String(b.nomor), 'id', {
+          numeric: true,
+          sensitivity: 'base',
+        })
+      );
     } catch (error) {
       throw new AppError(500, 'Gagal mengambil data kamar');
     }
@@ -37,15 +42,11 @@ export class KamarService {
     status?: 'KOSONG' |'TERISI';
   }): Promise<Kamar> {
     try {
-      console.log('Creating kamar with nomor:', data.nomor);
-
       // Cek apakah nomor sudah ada - perlu execute query dengan all()
       const existingKamar = await (db.orm.public.Kamar.where({
         nomor: data.nomor,
       }) as any).all();
       
-      console.log('Existing kamar:', existingKamar);
-
       if (existingKamar && existingKamar.length > 0) {
         throw new AppError(400, 'Nomor kamar sudah terdaftar');
       }
@@ -53,11 +54,10 @@ export class KamarService {
       const kamar = await db.orm.public.Kamar.create({
         nomor: data.nomor,
         harga: data.harga,
-        fasilitas: data.fasilitas || null,
+        fasilitas: data.fasilitas?.trim() || null,
         status: data.status || 'KOSONG',
       });
 
-      console.log('Kamar created:', kamar.id);
       return kamar;
     } catch (error) {
       if (error instanceof AppError) throw error;
@@ -95,7 +95,13 @@ export class KamarService {
         }
       }
 
-      await db.orm.public.Kamar.where({ id }).update(data);
+      const updateData = {
+        ...data,
+        ...(data.fasilitas !== undefined
+          ? { fasilitas: data.fasilitas.trim() || null }
+          : {}),
+      };
+      await db.orm.public.Kamar.where({ id }).update(updateData);
       
       // Ambil data terbaru setelah update
       const updatedResult = await (db.orm.public.Kamar.where({ id }) as any).all();

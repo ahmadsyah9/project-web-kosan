@@ -7,6 +7,11 @@ import StatCard from "./components/StatCard";
 interface Kamar  { id: number; nomor: string; status: string; }
 interface User   { id: number; nama: string; role: string; }
 interface Sewa   { id: number; userId: number; kamarId: number; status: string; }
+interface Pembayaran {
+  id: number;
+  tanggalBayar?: string;
+  createdAt: string;
+}
 
 const T = {
   ink:      "rgba(20,5,30,0.9)",
@@ -24,17 +29,23 @@ export default function DashboardAdmin() {
   const [kamars,  setKamars]  = useState<Kamar[]>([]);
   const [users,   setUsers]   = useState<User[]>([]);
   const [sewas,   setSewas]   = useState<Sewa[]>([]);
+  const [pembayarans, setPembayarans] = useState<Pembayaran[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [kamarsRes, usersRes, sewasRes] = await Promise.all([
-          api.get("/kamar"), api.get("/user"), api.get("/sewa"),
+        const [kamarsRes, usersRes, sewasRes, pembayaransRes] = await Promise.all([
+          api.get("/kamar"), api.get("/user"), api.get("/sewa"), api.get("/pembayaran"),
         ]);
         setKamars(kamarsRes.data.data || []);
         setUsers(usersRes.data.data  || []);
         setSewas(sewasRes.data.data  || []);
+        setPembayarans(
+          Array.isArray(pembayaransRes.data.data)
+            ? pembayaransRes.data.data
+            : []
+        );
       } catch (err) {
         console.error("Error fetching data:", err);
       } finally {
@@ -59,20 +70,26 @@ export default function DashboardAdmin() {
   const kamarTerisi  = kamars.filter((k) => k.status === "TERISI").length;
   const totalPenyewa = users.filter((u) => u.role === "PENYEWA").length;
   const sewasAktif   = sewas.filter((s) => s.status === "AKTIF").length;
+  const now = new Date();
+  const pembayaranBulanIni = pembayarans.filter((item) => {
+    const date = new Date(item.tanggalBayar || item.createdAt);
+    return date.getFullYear() === now.getFullYear()
+      && date.getMonth() === now.getMonth();
+  }).length;
 
   const stats = [
-    { title: "Total Kamar",   value: totalKamar,   note: "Semua kamar",          icon: BedDouble,       color: "blue"   },
-    { title: "Kamar Kosong",  value: kamarKosong,  note: "Belum ditempati",      icon: BedDouble,       color: "green"  },
-    { title: "Kamar Terisi",  value: kamarTerisi,  note: "Sedang ditempati",     icon: BedDouble,       color: "red"    },
-    { title: "Total Penyewa", value: totalPenyewa, note: "Penyewa terdaftar",    icon: UsersRound,      color: "purple" },
-    { title: "Sewa Aktif",    value: sewasAktif,   note: "Sewa sedang berjalan", icon: Clock3,          color: "orange" },
+    { title: "Total Kamar",   value: totalKamar,   note: "Semua kamar",          icon: BedDouble,       color: "black"   },
+    { title: "Kamar Kosong",  value: kamarKosong,  note: "Belum ditempati",      icon: BedDouble,       color: "black"  },
+    { title: "Kamar Terisi",  value: kamarTerisi,  note: "Sedang ditempati",     icon: BedDouble,       color: "black"    },
+    { title: "Total Penyewa", value: totalPenyewa, note: "Penyewa terdaftar",    icon: UsersRound,      color: "black" },
+    { title: "Sewa Aktif",    value: sewasAktif,   note: "Sewa sedang berjalan", icon: Clock3,          color: "black" },
   ];
 
   const quickLinks = [
     { to: "/admin/kamar",      label: "Kelola Kamar",  value: totalKamar,   icon: BedDouble        },
     { to: "/admin/penyewa",    label: "Data Penyewa",  value: totalPenyewa, icon: UsersRound       },
-    { to: "/admin/pembayaran", label: "Pembayaran",    value: "—",          icon: CircleDollarSign },
-    { to: "/admin/laporan",    label: "Laporan",       value: "—",          icon: ArrowUpRight     },
+    { to: "/admin/pembayaran", label: "Pembayaran",    value: pembayarans.length,     icon: CircleDollarSign },
+    { to: "/admin/laporan",    label: "Laporan",       value: pembayaranBulanIni,      icon: ArrowUpRight     },
   ];
 
   return (

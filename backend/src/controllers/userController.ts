@@ -72,11 +72,7 @@ export class UserController {
       // Validate input
       const data = loginSchema.parse(req.body);
 
-      console.log('Login attempt:', data.email);
-
       const user = await userService.findByEmail(data.email);
-      console.log('User found:', user ? user.id : 'not found');
-
       if (!user) {
         sendError(res, 401, 'Email atau password salah');
         return;
@@ -87,8 +83,6 @@ export class UserController {
         data.password,
         user.password
       );
-
-      console.log('Password valid:', isPasswordValid);
 
       if (!isPasswordValid) {
         sendError(res, 401, 'Email atau password salah');
@@ -102,7 +96,6 @@ export class UserController {
         role: user.role,
       });
 
-      console.log('Token generated for user:', user.id);
 
       sendSuccess(res, 200, 'Login berhasil', {
         user: {

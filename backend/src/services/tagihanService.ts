@@ -51,10 +51,34 @@ export class TagihanService {
       for (const sewa of sewas) {
         const tagihanArray = await (db.orm.public.Tagihan.where({ sewaId: sewa.id }) as any).all();
         const tagihan = Array.isArray(tagihanArray) ? tagihanArray : [tagihanArray];
-        allTagihan.push(...tagihan);
+        const kamarArray = await (db.orm.public.Kamar.where({ id: sewa.kamarId }) as any).all();
+        const kamar = Array.isArray(kamarArray) ? kamarArray[0] : kamarArray;
+        const validTagihan = tagihan.filter((item) => item);
+
+        allTagihan.push(...validTagihan.map((item) => ({
+          ...item,
+          kamarNomor: kamar?.nomor || undefined,
+        })));
       }
 
-      return allTagihan;
+      const uniqueByMonth = new Map<string, Tagihan>();
+      for (const item of allTagihan) {
+        const due = new Date(item.jatuhTempo);
+        const monthKey = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${item.jumlah}`;
+        const existing = uniqueByMonth.get(monthKey);
+        if (!existing) {
+          uniqueByMonth.set(monthKey, item);
+          continue;
+        }
+
+        if (item.status === 'LUNAS' && existing.status !== 'LUNAS') {
+          uniqueByMonth.set(monthKey, item);
+        }
+      }
+
+      return Array.from(uniqueByMonth.values()).sort((a, b) =>
+        new Date(a.jatuhTempo).getTime() - new Date(b.jatuhTempo).getTime()
+      );
     } catch (error) {
       throw new AppError(500, 'Gagal mengambil data tagihan');
     }

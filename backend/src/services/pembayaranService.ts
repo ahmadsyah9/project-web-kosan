@@ -1,13 +1,129 @@
 import { db } from '../prisma/db.js';
 import { Pembayaran, Tagihan } from '../types/index.js';
 import { AppError } from '../middlewares/errorHandler.js';
+import { tagihanService } from './tagihanService.js';
 
 export class PembayaranService {
+  private addMonth(date: Date): Date {
+    const source = new Date(date);
+    const year = source.getFullYear();
+    const month = source.getMonth() + 1;
+    const day = source.getDate();
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    return new Date(year, month, Math.min(day, lastDay), source.getHours(), source.getMinutes(), source.getSeconds(), source.getMilliseconds());
+  }
+
+  private async extendLeaseAfterPayment(tagihanId: number, jumlahPembayaran: number): Promise<void> {
+    const tagihanResult = await (db.orm.public.Tagihan.where({ id: tagihanId }) as any).all();
+    const tagihan: Tagihan | null = Array.isArray(tagihanResult) ? tagihanResult[0] : tagihanResult;
+    if (!tagihan) throw new AppError(404, 'Tagihan tidak ditemukan');
+
+    const sewaResult = await (db.orm.public.Sewa.where({ id: tagihan.sewaId }) as any).all();
+    const sewa = Array.isArray(sewaResult) ? sewaResult[0] : sewaResult;
+    if (!sewa) throw new AppError(404, 'Sewa tidak ditemukan');
+
+    const kamarResult = await (db.orm.public.Kamar.where({ id: sewa.kamarId }) as any).all();
+    const kamar = Array.isArray(kamarResult) ? kamarResult[0] : kamarResult;
+    if (!kamar) throw new AppError(404, 'Kamar tidak ditemukan');
+
+    const currentDue = new Date(tagihan.jatuhTempo);
+    const paidMonths = Math.max(
+      1,
+      Math.floor(jumlahPembayaran / kamar.harga)
+    );
+
+    let newTanggalSelesai = new Date(sewa.tanggalSelesai);
+    for (let month = 0; month < paidMonths; month++) {
+      newTanggalSelesai = this.addMonth(newTanggalSelesai);
+    }
+    await db.orm.public.Sewa.where({ id: sewa.id }).update({
+      tanggalSelesai: newTanggalSelesai,
+      status: 'AKTIF',
+    });
+
+    const existingTagihanResult = await (
+      db.orm.public.Tagihan.where({ sewaId: sewa.id }) as any
+    ).all();
+    const existingTagihans = Array.isArray(existingTagihanResult)
+      ? existingTagihanResult
+      : existingTagihanResult ? [existingTagihanResult] : [];
+
+    let nextDue = new Date(currentDue);
+    for (let month = 0; month < paidMonths; month++) {
+      nextDue = this.addMonth(nextDue);
+    }
+
+    const unpaidTagihans = existingTagihans
+      .filter((item: Tagihan) => item.status === 'BELUM_LUNAS')
+      .sort((a: Tagihan, b: Tagihan) =>
+        new Date(a.jatuhTempo).getTime() - new Date(b.jatuhTempo).getTime()
+      );
+    const nextTagihan = unpaidTagihans[0] || null;
+
+    if (nextTagihan) {
+      await db.orm.public.Tagihan.where({ id: nextTagihan.id }).update({
+        jenis: 'SEWA_KAMAR',
+        jumlah: kamar.harga * paidMonths,
+        jatuhTempo: nextDue,
+        status: 'BELUM_LUNAS',
+      });
+
+      for (const item of existingTagihans as Tagihan[]) {
+        if (item.status === 'BELUM_LUNAS' && item.id !== nextTagihan.id) {
+          await db.orm.public.Tagihan.where({ id: item.id }).delete();
+        }
+      }
+    } else {
+      await tagihanService.createTagihan({
+        sewaId: sewa.id,
+        jenis: 'SEWA_KAMAR',
+        jumlah: kamar.harga * paidMonths,
+        jatuhTempo: nextDue,
+      });
+    }
+  }
   // GET all pembayaran
   async getAllPembayaran(): Promise<Pembayaran[]> {
     try {
       const pembayaran = await db.orm.public.Pembayaran.all();
-      return pembayaran;
+      const enriched = [];
+
+      for (const item of pembayaran) {
+        let namaPenyewa = "-";
+        let kamarNomor = "-";
+
+        const tagihanResult = await (
+          db.orm.public.Tagihan.where({ id: item.tagihanId }) as any
+        ).all();
+        const tagihan = Array.isArray(tagihanResult) ? tagihanResult[0] : tagihanResult;
+
+        if (tagihan?.sewaId) {
+          const sewaResult = await (
+            db.orm.public.Sewa.where({ id: tagihan.sewaId }) as any
+          ).all();
+          const sewa = Array.isArray(sewaResult) ? sewaResult[0] : sewaResult;
+
+          if (sewa?.userId) {
+            const userResult = await (
+              db.orm.public.User.where({ id: sewa.userId }) as any
+            ).all();
+            const user = Array.isArray(userResult) ? userResult[0] : userResult;
+            namaPenyewa = user?.nama || "-";
+
+            if (sewa.kamarId) {
+              const kamarResult = await (
+                db.orm.public.Kamar.where({ id: sewa.kamarId }) as any
+              ).all();
+              const kamar = Array.isArray(kamarResult) ? kamarResult[0] : kamarResult;
+              kamarNomor = kamar?.nomor ? `Kamar ${kamar.nomor}` : "-";
+            }
+          }
+        }
+
+        enriched.push({ ...item, namaPenyewa, kamarNomor });
+      }
+
+      return enriched as Pembayaran[];
     } catch (error) {
       throw new AppError(500, 'Gagal mengambil data pembayaran');
     }
@@ -22,6 +138,7 @@ export class PembayaranService {
       if (!pembayaran) {
         throw new AppError(404, 'Pembayaran tidak ditemukan');
       }
+
       return pembayaran;
     } catch (error) {
       if (error instanceof AppError) throw error;
@@ -62,6 +179,45 @@ export class PembayaranService {
         throw new AppError(400, `Jumlah pembayaran minimal harus Rp ${tagihan.jumlah.toLocaleString('id-ID')}`);
       }
 
+      const existingResult = await (
+        db.orm.public.Pembayaran.where({ tagihanId: data.tagihanId }) as any
+      ).all();
+      const existingPayments = Array.isArray(existingResult)
+        ? existingResult
+        : existingResult ? [existingResult] : [];
+
+      const rejectedPayment = existingPayments.find(
+        (payment: Pembayaran) => payment.status === 'GAGAL'
+      );
+
+      if (rejectedPayment) {
+        await db.orm.public.Pembayaran.where({ id: rejectedPayment.id }).update({
+          jumlah: data.jumlah,
+          metode: data.metode,
+          status: 'PENDING',
+          tanggalBayar: null,
+          buktiTransfer: null,
+          catatanAdmin: null,
+          approvedBy: null,
+          approvedAt: null,
+          updatedAt: new Date(),
+        });
+
+        const retriedResult = await (
+          db.orm.public.Pembayaran.where({ id: rejectedPayment.id }) as any
+        ).all();
+        return Array.isArray(retriedResult) ? retriedResult[0] : retriedResult;
+      }
+
+      const activePayment = existingPayments.find(
+        (payment: Pembayaran) =>
+          payment.status === 'PENDING' ||
+          payment.status === 'MENUNGGU_VERIFIKASI'
+      );
+      if (activePayment) {
+        return activePayment;
+      }
+
       // Create pembayaran dengan status PENDING
       const pembayaran = await db.orm.public.Pembayaran.create({
         tagihanId: data.tagihanId,
@@ -98,6 +254,8 @@ export class PembayaranService {
         await db.orm.public.Tagihan.where({ id: pembayaran.tagihanId }).update({
           status: 'LUNAS',
         });
+
+        await this.extendLeaseAfterPayment(pembayaran.tagihanId, pembayaran.jumlah);
       }
 
       return (await this.getPembayaranById(id))!;
@@ -174,6 +332,10 @@ export class PembayaranService {
         throw new AppError(404, 'Pembayaran tidak ditemukan');
       }
 
+      if (pembayaran.status === 'SUKSES') {
+        return pembayaran;
+      }
+
       // Update status to SUKSES with admin approval
       await db.orm.public.Pembayaran.where({ id }).update({
         status: 'SUKSES',
@@ -188,6 +350,8 @@ export class PembayaranService {
       await db.orm.public.Tagihan.where({ id: pembayaran.tagihanId }).update({
         status: 'LUNAS',
       });
+
+      await this.extendLeaseAfterPayment(pembayaran.tagihanId, pembayaran.jumlah);
 
       const updatedArray = await (db.orm.public.Pembayaran.where({ id }) as any).all();
       return Array.isArray(updatedArray) ? updatedArray[0] : updatedArray;
@@ -219,6 +383,10 @@ export class PembayaranService {
         approvedAt: new Date(),
         catatanAdmin,
         updatedAt: new Date(),
+      });
+
+      await db.orm.public.Tagihan.where({ id: pembayaran.tagihanId }).update({
+        status: 'BELUM_LUNAS',
       });
 
       const updatedArray = await (db.orm.public.Pembayaran.where({ id }) as any).all();

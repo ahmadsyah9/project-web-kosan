@@ -46,6 +46,7 @@ export class SewaService {
     kamarId: number;
     tanggalMulai: string;
     tanggalSelesai: string;
+    durasiButlan?: number;
   }): Promise<Sewa> {
     try {
       // Cek kamar ada
@@ -73,15 +74,15 @@ export class SewaService {
         status: 'TERISI',
       });
 
-      // Auto-create Tagihan for next month
+      // Buat satu tagihan awal sesuai durasi sewa yang dipilih
       const jatuhTempo = new Date(data.tanggalMulai);
-      jatuhTempo.setMonth(jatuhTempo.getMonth() + 1);
-      jatuhTempo.setDate(1); // Jatuh tempo di awal bulan berikutnya
+      const durasiAwal = data.durasiButlan || 1;
+      jatuhTempo.setMonth(jatuhTempo.getMonth() + durasiAwal);
 
       await tagihanService.createTagihan({
         sewaId: sewa.id,
         jenis: 'SEWA_KAMAR',
-        jumlah: kamar.harga,
+        jumlah: kamar.harga * durasiAwal,
         jatuhTempo,
       });
 

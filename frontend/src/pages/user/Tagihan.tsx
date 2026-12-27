@@ -1,8 +1,7 @@
 import { Card, GlassPage } from "../../components/GlassPage";
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft,
   AlertCircle,
   Upload,
   CheckCircle,
@@ -14,11 +13,13 @@ import {
 import { tagihanService, pembayaranService } from "../../services/tagihanService";
 import PaymentHistory from "../../components/PaymentHistory";
 import { Button, Badge, Input } from "../../components/UI";
+import api from "../../lib/api";
 
 interface Tagihan {
   id: number;
   sewaId: number;
   jenis: string;
+  kamarNomor?: string;
   jumlah: number;
   jatuhTempo: string;
   status: string;
@@ -30,8 +31,8 @@ interface Pembayaran {
   jumlah: number;
   metode: string;
   status: string;
-  buktiTransfer?: string;
-  catatanAdmin?: string;
+  buktiTransfer?: string | null;
+  catatanAdmin?: string | null;
   tanggalBayar?: string;
   createdAt: string;
 }
@@ -52,7 +53,57 @@ const colors = {
   border_soft: "#F2DCE5",
 };
 
+function formatJenisTagihan(tagihan: Tagihan) {
+  if (tagihan.jenis === "SEWA_KAMAR") {
+    return tagihan.kamarNomor ? `Kamar ${tagihan.kamarNomor}` : "Kamar";
+  }
+  return tagihan.jenis;
+}
+
+function formatTanggalJatuhTempo(value: string) {
+  return new Date(value).toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
+function compressProofImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Gagal membaca file"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("File bukan gambar yang valid"));
+      img.onload = () => {
+        const maxDimension = 1280;
+        let width = img.width;
+        let height = img.height;
+        if (width > maxDimension || height > maxDimension) {
+          const scale = maxDimension / Math.max(width, height);
+          width = Math.round(width * scale);
+          height = Math.round(height * scale);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        if (!context) {
+          reject(new Error("Browser tidak mendukung pemrosesan gambar"));
+          return;
+        }
+        context.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.75));
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function Tagihan() {
+  const [searchParams] = useSearchParams();
+  const appliedPayParam = useRef(false);
   const [tagihans, setTagihans] = useState<Tagihan[]>([]);
   const [pembayaranMap, setPembayaranMap] = useState<{ [tagihanId: number]: Pembayaran }>({});
   const [loading, setLoading] = useState(true);
@@ -60,6 +111,8 @@ export default function Tagihan() {
   const [selectedTagihan, setSelectedTagihan] = useState<number | null>(null);
   const [jumlahBayar, setJumlahBayar] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [proofTagihanId, setProofTagihanId] = useState<number | null>(null);
+  const [uploadingProof, setUploadingProof] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -67,6 +120,7 @@ export default function Tagihan() {
         setError("");
         const tagihan = await tagihanService.getMyTagihan();
         setTagihans(tagihan);
+
 
         // Fetch pembayaran separately so errors don't affect tagihan display
         try {
@@ -97,9 +151,49 @@ export default function Tagihan() {
 
     fetchData();
 
-    // Setup polling untuk auto-update setiap 15 detik
-    const interval = setInterval(fetchData, 15000);
+    // Cadangan sinkronisasi jika BroadcastChannel tidak tersedia
+    const interval = setInterval(fetchData, 10000);
     return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (loading || appliedPayParam.current) return;
+    const bayarTagihanId = Number(searchParams.get("bayar"));
+    if (bayarTagihanId > 0 && tagihans.some((item) => item.id === bayarTagihanId)) {
+      appliedPayParam.current = true;
+      setSelectedTagihan(bayarTagihanId);
+    }
+  }, [loading, searchParams, tagihans]);
+
+  useEffect(() => {
+    if (selectedTagihan === null) return;
+    const tagihan = tagihans.find((item) => item.id === selectedTagihan);
+    if (!tagihan) return;
+    setJumlahBayar(String(tagihan.jumlah));
+  }, [selectedTagihan, tagihans]);
+
+  useEffect(() => {
+    if (!("BroadcastChannel" in window)) return;
+
+    const channel = new BroadcastChannel("kosan-payment-status");
+    channel.onmessage = (event) => {
+      if (event.data?.type !== "PAYMENT_STATUS_CHANGED") return;
+
+      Promise.all([
+        tagihanService.getMyTagihan(),
+        pembayaranService.getMyPembayaran(),
+      ]).then(([tagihans, payments]) => {
+        setTagihans(tagihans);
+        const map: { [tagihanId: number]: Pembayaran } = {};
+        (payments || []).forEach((payment) => {
+          if (!map[payment.tagihanId]) map[payment.tagihanId] = payment;
+        });
+        setPembayaranMap(map);
+        window.dispatchEvent(new Event("tenant-notifications-read"));
+      });
+    };
+
+    return () => channel.close();
   }, []);
 
   const getTagihanStatus = (tagihan: Tagihan): "LUNAS" | "MENUNGGU_VERIFIKASI" | "BELUM_BAYAR" | "DITOLAK" => {
@@ -117,9 +211,9 @@ export default function Tagihan() {
   };
 
   const handlePayment = async (tagihan: Tagihan) => {
-    if (!jumlahBayar || Number(jumlahBayar) < tagihan.jumlah) {
+    if (!jumlahBayar || Number(jumlahBayar) !== tagihan.jumlah) {
       alert(
-        `Jumlah pembayaran minimal harus Rp ${tagihan.jumlah.toLocaleString(
+        `Jumlah pembayaran harus sesuai tagihan, yaitu Rp ${tagihan.jumlah.toLocaleString(
           "id-ID"
         )}`
       );
@@ -137,7 +231,7 @@ export default function Tagihan() {
       // Open Midtrans Snap payment UI if available
       if (response.data?.snapToken && window.snap) {
         window.snap.pay(response.data.snapToken, {
-          onSuccess: function (result: any) {
+          onSuccess: function (_result: any) {
             alert("Pembayaran berhasil! Terima kasih.");
             setSelectedTagihan(null);
             setJumlahBayar("");
@@ -152,10 +246,10 @@ export default function Tagihan() {
               setPembayaranMap(map);
             });
           },
-          onPending: function (result: any) {
+          onPending: function (_result: any) {
             alert("Pembayaran sedang diproses. Silahkan selesaikan pembayaran Anda.");
           },
-          onError: function (result: any) {
+          onError: function (_result: any) {
             alert("Pembayaran gagal. Silahkan coba lagi.");
           },
           onClose: function () {
@@ -185,12 +279,60 @@ export default function Tagihan() {
   };
 
   const handleUploadProof = (tagihanId: number) => {
-    const pembayaran = pembayaranMap[tagihanId];
-    if (!pembayaran) return;
-    // Arahkan ke form upload bukti di bagian Riwayat Pembayaran
-    const el = document.getElementById(`pembayaran-${pembayaran.id}`);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    setProofTagihanId(tagihanId);
+    document.getElementById("proof-upload-input")?.click();
+  };
+
+  const handleProofFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || proofTagihanId === null) return;
+    if (!file.type.startsWith("image/")) {
+      alert("File bukti harus berupa gambar.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      alert("Ukuran bukti maksimal 10 MB.");
+      return;
+    }
+
+    const tagihan = tagihans.find((item) => item.id === proofTagihanId);
+    if (!tagihan) return;
+
+    setUploadingProof(true);
+    try {
+      let pembayaran = pembayaranMap[tagihan.id];
+
+      if (!pembayaran) {
+        const createResponse = await pembayaranService.createPembayaran({
+          tagihanId: tagihan.id,
+          jumlah: tagihan.jumlah,
+          metode: "TRANSFER_BANK",
+        });
+        pembayaran = createResponse?.data?.pembayaran
+          || createResponse?.pembayaran
+          || createResponse?.data?.data?.pembayaran;
+      }
+
+      if (!pembayaran?.id) {
+        throw new Error("Data pembayaran tidak ditemukan");
+      }
+
+      const buktiTransfer = await compressProofImage(file);
+      await api.put(`/pembayaran/${pembayaran.id}/bukti`, { buktiTransfer });
+
+      const pembayaranData = await pembayaranService.getMyPembayaran();
+      const map: { [tagihanId: number]: Pembayaran } = {};
+      (pembayaranData || []).forEach((item) => {
+        if (!map[item.tagihanId]) map[item.tagihanId] = item;
+      });
+      setPembayaranMap(map);
+      alert("Bukti transfer berhasil dikirim. Menunggu verifikasi admin.");
+    } catch (error: any) {
+      alert(error.response?.data?.message || error.message || "Gagal mengunggah bukti transfer");
+    } finally {
+      setUploadingProof(false);
+      setProofTagihanId(null);
     }
   };
 
@@ -247,18 +389,17 @@ export default function Tagihan() {
 
   return (
     <GlassPage className="min-h-screen p-4 md:p-6 lg:p-8">
+      <input
+        id="proof-upload-input"
+        type="file"
+        accept="image/*"
+        onChange={handleProofFileChange}
+        disabled={uploadingProof}
+        style={{ display: "none" }}
+      />
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold mb-4 rounded-lg px-2 py-1 transition"
-            style={{ color: colors.pink_accent }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.pink_soft)}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
-          >
-            <ArrowLeft size={16} /> Kembali
-          </Link>
           <h1 className="text-3xl md:text-4xl font-semibold mb-1" style={{ color: colors.text_primary, textAlign:"left" }}>
             Tagihan Saya
           </h1>
@@ -285,7 +426,7 @@ export default function Tagihan() {
                 <span className="text-sm font-medium" style={{ color: colors.text_secondary }}>Total Tagihan</span>
                 <ReceiptText size={18} style={{ color: colors.pink_primary }} />
               </div>
-              <p className="text-2xl font-semibold" style={{ color: colors.text_primary }}>
+              <p className="text-2xl font-semibold" style={{ color: colors.pink_accent }}>
                 Rp {totalTagihan.toLocaleString("id-ID")}
               </p>
               <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>
@@ -295,9 +436,9 @@ export default function Tagihan() {
             <Card variant="elevated" padding="md">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium" style={{ color: colors.text_secondary }}>Sudah Lunas</span>
-                <CheckCircle size={18} style={{ color: "#10b981" }} />
+                <CheckCircle size={18} style={{ color: colors.pink_accent }} />
               </div>
-              <p className="text-2xl font-semibold" style={{ color: "#059669" }}>
+              <p className="text-2xl font-semibold" style={{ color: colors.pink_accent }}>
                 Rp {totalLunas.toLocaleString("id-ID")}
               </p>
               <p className="text-xs mt-1" style={{ color: colors.text_secondary }}>
@@ -354,37 +495,37 @@ export default function Tagihan() {
                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                       >
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium" style={{ color: colors.text_primary }}>
-                          {tagihan.jenis}
+                          {formatJenisTagihan(tagihan)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold" style={{ color: colors.text_primary }}>
                           Rp {tagihan.jumlah.toLocaleString("id-ID")}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm" style={{ color: colors.text_secondary }}>
-                          {new Date(tagihan.jatuhTempo).toLocaleDateString("id-ID")}
+                          {formatTanggalJatuhTempo(tagihan.jatuhTempo)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                           {renderStatus(tagihan)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                           {status === "BELUM_BAYAR" && hasPendingPayment ? (
-                            <Button variant="secondary" size="sm" onClick={() => handleUploadProof(tagihan.id)}>
-                              <Upload size={14} /> Upload Bukti
+                            <Button variant="secondary" size="sm" disabled={uploadingProof} onClick={() => handleUploadProof(tagihan.id)}>
+                              <Upload size={14} /> {uploadingProof && proofTagihanId === tagihan.id ? "Mengunggah..." : "Upload Bukti"}
                             </Button>
                           ) : status === "BELUM_BAYAR" ? (
                             <Button variant="primary" size="sm" onClick={() => setSelectedTagihan(tagihan.id)}>
                               Bayar
                             </Button>
                           ) : status === "MENUNGGU_VERIFIKASI" && pembayaran && !pembayaran.buktiTransfer ? (
-                            <Button variant="secondary" size="sm" onClick={() => handleUploadProof(tagihan.id)}>
-                              <Upload size={14} /> Upload Bukti
+                            <Button variant="secondary" size="sm" disabled={uploadingProof} onClick={() => handleUploadProof(tagihan.id)}>
+                              <Upload size={14} /> {uploadingProof && proofTagihanId === tagihan.id ? "Mengunggah..." : "Upload Bukti"}
                             </Button>
                           ) : status === "LUNAS" ? (
                             <span className="inline-flex items-center gap-1 font-medium" style={{ color: "#059669" }}>
                               <CheckCircle size={14} /> Lunas
                             </span>
                           ) : status === "DITOLAK" ? (
-                            <Button variant="outline" size="sm" onClick={() => setSelectedTagihan(tagihan.id)}>
-                              Bayar Ulang
+                            <Button variant="secondary" size="sm" disabled={uploadingProof} onClick={() => handleUploadProof(tagihan.id)}>
+                              <Upload size={14} /> {uploadingProof && proofTagihanId === tagihan.id ? "Mengunggah..." : "Upload Bukti"}
                             </Button>
                           ) : (
                             <span style={{ color: colors.text_secondary }}>-</span>
@@ -449,7 +590,7 @@ export default function Tagihan() {
                         Pembayaran Tagihan
                       </h3>
                       <p className="text-sm mt-1" style={{ color: colors.text_secondary }}>
-                        {tagihan.jenis}
+                        {formatJenisTagihan(tagihan)}
                       </p>
                     </div>
 
@@ -466,7 +607,7 @@ export default function Tagihan() {
                       type="number"
                       label="Jumlah Pembayaran (Rp)"
                       value={jumlahBayar}
-                      onChange={(e) => setJumlahBayar(e.target.value)}
+                      readOnly
                       placeholder={String(tagihan.jumlah)}
                       min={tagihan.jumlah}
                       fullWidth

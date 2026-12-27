@@ -19,8 +19,8 @@ export class BookingController {
         return;
       }
 
-      if (![1, 3].includes(durasiButlan)) {
-        sendError(res, 400, 'durasiButlan hanya 1 atau 3 bulan');
+      if (![1, 2, 3, 6, 12].includes(durasiButlan)) {
+        sendError(res, 400, 'Durasi sewa tidak valid');
         return;
       }
 

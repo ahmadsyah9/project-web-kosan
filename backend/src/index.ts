@@ -4,6 +4,7 @@ import cors from "cors";
 import { db } from "./prisma/db.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import v1Routes from "./routes/v1/index.ts";
+import { automaticTagihanService } from "./services/automaticTagihanService.ts";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -69,4 +70,18 @@ app.use((_req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Server jalan di http://localhost:${PORT}`);
+
+  const runAutomaticTagihan = async () => {
+    try {
+      const created = await automaticTagihanService.processMonthlyTagihan();
+      if (created > 0) {
+        console.log(`Scheduler tagihan: ${created} tagihan otomatis dibuat`);
+      }
+    } catch (error) {
+      console.error("Scheduler tagihan gagal:", error);
+    }
+  };
+
+  runAutomaticTagihan();
+  setInterval(runAutomaticTagihan, 24 * 60 * 60 * 1000);
 });

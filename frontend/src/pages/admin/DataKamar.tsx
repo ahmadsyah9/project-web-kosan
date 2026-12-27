@@ -22,7 +22,8 @@ const T = {
 
 const css = `
   .dk-card { background:rgba(255,255,255,0.55); backdrop-filter:blur(40px) saturate(200%); -webkit-backdrop-filter:blur(40px) saturate(200%); border:1px solid rgba(255,255,255,0.5); border-radius:16px; box-shadow:0 4px 20px rgba(180,60,100,0.1),inset 0 1px 0 rgba(60,10,40,0.5); }
-  .dk-input input, .dk-field { background:rgba(255,255,255,0.55) !important; backdrop-filter:blur(10px) !important; border:1px solid rgba(255,255,255,0.5) !important; border-radius:12px !important; color:#ffffff !important; font-family:${T.fontUi} !important; }
+  .dk-input input, .dk-field { background:rgba(255,255,255,0.55) !important; backdrop-filter:blur(10px) !important; border:1px solid rgba(255,255,255,0.5) !important; border-radius:12px !important; color:rgba(35,18,28,0.82) !important; font-family:${T.fontUi} !important; }
+  .dk-input input::placeholder, .dk-field::placeholder { color:rgba(55,45,50,0.58) !important; }
   .dk-field:focus { outline:none; border-color:rgba(20,5,30,0.88) !important; box-shadow:0 0 0 3px rgba(255,255,255,0.12) !important; }
   .dk-row { transition: background-color .15s; }
   .dk-row:hover { background-color:rgba(255,255,255,0.12) !important; }
@@ -87,7 +88,7 @@ export default function DataKamar() {
       await api.post("/kamar", {
         nomor: formData.nomor,
         harga: parseInt(formData.harga),
-        fasilitas: formData.fasilitas || "",
+        fasilitas: formData.fasilitas.trim(),
         status: formData.status,
       });
       setShowModal(false);
@@ -124,12 +125,13 @@ export default function DataKamar() {
 
   const rows = kamars
     .filter((kamar) => kamar.nomor.toLowerCase().includes(query.toLowerCase()))
-    .map((kamar, index) => ({
-      no: String(index + 1).padStart(2, "0"),
+    .sort((a, b) => a.nomor.localeCompare(b.nomor, "id", { numeric: true, sensitivity: "base" }))
+    .map((kamar) => ({
+      no: kamar.nomor,
       id: kamar.id,
       nomor: kamar.nomor,
       harga: kamar.harga,
-      fasilitas: kamar.fasilitas || "Standar",
+      fasilitas: kamar.fasilitas || "Kosong",
       statusValue: kamar.status,
       status: kamar.status === "KOSONG" ? "Kosong" : "Terisi",
     }));
@@ -146,18 +148,35 @@ export default function DataKamar() {
   const terisiCount = kamars.filter(k => k.status === "TERISI").length;
 
   const stats = [
-    { label: "Total Kamar", value: kamars.length,  note: "Semua kamar",          dot: "#3B82F6" },
-    { label: "Kosong",       value: kosongCount,   note: "Tersedia untuk booking", dot: "#22C55E" },
-    { label: "Terisi",       value: terisiCount,   note: "Sudah ditempati",        dot: "#F43F5E" },
+    { label: "Total Kamar", value: kamars.length,  note: "Semua kamar",          dot: "black" },
+    { label: "Kosong",       value: kosongCount,   note: "Tersedia untuk booking", dot: "black" },
+    { label: "Terisi",       value: terisiCount,   note: "Sudah ditempati",        dot: "black" },
   ];
 
   return (
     <Page>
-      <PageHeader title="Data Kamar" subtitle="Kelola kamar dan status ketersediaan.">
-        <Button variant="primary" size="sm" onClick={() => setShowModal(true)} className="self-start md:self-auto">
-          <Plus size={16} /> Tambah Kamar
-        </Button>
-      </PageHeader>
+     <div
+  style={{
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
+    width: "100%",
+  }}
+>
+  <PageHeader
+    title="Data Kamar"
+    subtitle="Kelola kamar dan status ketersediaan."
+  />
+
+  <Button
+    variant="primary"
+    size="sm"
+    onClick={() => setShowModal(true)}
+  >
+    <Plus size={16} /> Tambah Kamar
+  </Button>
+</div>
 
       {/* Stats */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 16, marginBottom: 24 }}>

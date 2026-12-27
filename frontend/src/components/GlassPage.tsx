@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
-export const T = {
+const T = {
   ink:      "rgba(20, 5, 15, 0.9)",
   inkSoft:  "rgba(40, 10, 25, 0.7)",
   white:    "#FFFFFF",
@@ -54,7 +54,7 @@ const css = `
     border-color: rgba(20,5,30,0.88) !important;
     box-shadow: 0 0 0 3px rgba(255,255,255,0.25), inset 0 1px 2px rgba(255,255,255,0.4) !important;
   }
-  .gp-root input::placeholder, .gp-root textarea::placeholder { color: rgba(255,255,255,0.55); }
+  .gp-root input::placeholder, .gp-root textarea::placeholder { color: rgba(55,45,50,0.58); }
   /* table */
   .gp-root thead { background: rgba(255,255,255,0.2) !important; border-bottom: 1px solid rgba(255,255,255,0.35) !important; }
   .gp-root tbody tr { border-bottom: 1px solid rgba(255,255,255,0.12); transition: background 150ms; }

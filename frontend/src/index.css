@@ -47,7 +47,7 @@ button, a { transition: all 160ms ease; }
   transform: translateY(-2px);
 }
 
-/* ── Input glass (teks putih) ─────────────────────────── */
+/* ── Input glass (teks gelap lembut) ──────────────────── */
 input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
 textarea,
 select {
@@ -56,7 +56,7 @@ select {
   -webkit-backdrop-filter: blur(16px) !important;
   border: 1px solid rgba(255, 255, 255, 0.35) !important;
   border-radius: 14px !important;
-  color: #ffffff !important;
+  color: rgba(35, 18, 28, 0.82) !important;
   font-family: "Poppins", system-ui, sans-serif !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
   transition: border-color 160ms, background 160ms !important;
@@ -69,7 +69,7 @@ input:focus, textarea:focus, select:focus {
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15) !important;
 }
 
-input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, 0.65); }
+input::placeholder, textarea::placeholder { color: rgba(55, 45, 50, 0.58); }
 select option { color: #1a0a12; background: #ffffff; }
 
 /* ── Tabel glass ──────────────────────────────────────── */

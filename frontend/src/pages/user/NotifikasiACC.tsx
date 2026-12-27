@@ -1,8 +1,12 @@
 import { Card, GlassPage } from "../../components/GlassPage";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Clock, CheckCircle, XCircle, Bell } from "lucide-react";
 import bookingService from "../../services/bookingService";
+import { tagihanService } from "../../services/tagihanService";
+import { pembayaranService } from "../../services/tagihanService";
+import { getDueReminderStage, getDueReminderText } from "../../lib/dueReminder";
+import { getDueReminderStatusKey } from "../../lib/dueReminder";
 import { Badge } from "../../components/UI";
 import type { Booking } from "../../types/auth";
 
@@ -16,28 +20,124 @@ const colors = {
   border_soft: "#F2DCE5",
 };
 
-export default function NotifikasiACC() {
+interface NotifikasiACCProps {
+  accountId: number;
+}
+
+export default function NotifikasiACC({ accountId }: NotifikasiACCProps) {
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [paymentNotifications, setPaymentNotifications] = useState<Array<{
+    id: number;
+    status: "SUKSES" | "GAGAL";
+    jumlah: number;
+    catatanAdmin?: string | null;
+  }>>([]);
+  const [dueTagihans, setDueTagihans] = useState<Array<{
+    id: number;
+    kamarNomor?: string;
+    jumlah: number;
+    jatuhTempo: string;
+    stage: "H-7" | "H-1" | "H+1" | "H+7";
+  }>>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetchBookings();
-  }, []);
-
-  async function fetchBookings() {
+  const fetchBookings = useCallback(async () => {
     try {
-      setLoading(true);
       setError("");
-      const data = await bookingService.getUserBookings();
+      const [data, tagihans, payments] = await Promise.all([
+        bookingService.getUserBookings(),
+        tagihanService.getMyTagihan(),
+        pembayaranService.getMyPembayaran(),
+      ]);
       setBookings(data);
+
+      const resolvedPayments = (payments || [])
+        .filter((payment) => payment.status === "SUKSES" || payment.status === "GAGAL")
+        .map((payment) => ({
+          id: payment.id,
+          status: payment.status as "SUKSES" | "GAGAL",
+          jumlah: payment.jumlah,
+          catatanAdmin: payment.catatanAdmin,
+        }));
+      setPaymentNotifications(resolvedPayments);
+
+      if (resolvedPayments.length > 0) {
+        const paymentReadKey = `tenant-payment-read-${accountId}`;
+        const existingIds = JSON.parse(localStorage.getItem(paymentReadKey) || "[]") as number[];
+        const nextIds = Array.from(new Set([...existingIds, ...resolvedPayments.map((payment) => payment.id)]));
+        localStorage.setItem(paymentReadKey, JSON.stringify(nextIds));
+        window.dispatchEvent(new Event("tenant-notifications-read"));
+      }
+
+      const dueList = (tagihans || []).filter((tagihan) => {
+        return tagihan.status === "BELUM_LUNAS"
+          && getDueReminderStage(tagihan.jatuhTempo) !== null;
+      }).map((tagihan) => ({
+        id: tagihan.id,
+        kamarNomor: tagihan.kamarNomor,
+        jumlah: tagihan.jumlah,
+        jatuhTempo: tagihan.jatuhTempo,
+        stage: getDueReminderStage(tagihan.jatuhTempo)!,
+      }));
+      setDueTagihans(dueList);
+
+      if (dueList.length > 0) {
+        const dueReadKey = `tenant-due-read-${accountId}`;
+        const existingIds = JSON.parse(localStorage.getItem(dueReadKey) || "[]") as number[];
+        const nextIds = Array.from(new Set([
+          ...existingIds,
+          ...dueList.map((tagihan) =>
+            getDueReminderStatusKey(tagihan.id, tagihan.stage)
+          ),
+        ]));
+        localStorage.setItem(dueReadKey, JSON.stringify(nextIds));
+        window.dispatchEvent(new Event("tenant-notifications-read"));
+      }
+
+      const resolvedIds = (data || [])
+        .filter((booking) =>
+          ["APPROVED", "REJECTED", "CANCELLED"].includes(
+            String(booking.status || "").toUpperCase()
+          )
+        )
+        .map((booking) => Number(booking.id));
+
+      if (resolvedIds.length > 0) {
+        const readKey = `tenant-notification-read-${accountId}`;
+        const existingIds = JSON.parse(localStorage.getItem(readKey) || "[]") as number[];
+        const nextIds = Array.from(new Set([...existingIds, ...resolvedIds]));
+        localStorage.setItem(readKey, JSON.stringify(nextIds));
+        window.dispatchEvent(new Event("tenant-notifications-read"));
+      }
     } catch (err: any) {
       console.error("Error fetching bookings:", err);
       setError(err.response?.data?.message || "Gagal memuat notifikasi");
     } finally {
       setLoading(false);
     }
-  }
+  }, [accountId]);
+
+  useEffect(() => {
+    fetchBookings();
+    const interval = setInterval(fetchBookings, 10000);
+    const channel = "BroadcastChannel" in window
+      ? new BroadcastChannel("kosan-payment-status")
+      : null;
+    if (channel) channel.onmessage = (event) => {
+      if (
+        event.data?.type === "PAYMENT_STATUS_CHANGED"
+        || event.data?.type === "BOOKING_STATUS_CHANGED"
+      ) {
+        fetchBookings();
+      }
+    };
+
+    return () => {
+      clearInterval(interval);
+      channel?.close();
+    };
+  }, [fetchBookings]);
 
   const renderStatusBadge = (status: string) => {
     if (status.toUpperCase() === "PENDING_APPROVAL") {
@@ -93,6 +193,67 @@ export default function NotifikasiACC() {
         )}
 
         {/* Notifications List */}
+        {paymentNotifications.length > 0 && (
+          <div className="space-y-4 mb-6">
+            {paymentNotifications.map((payment) => (
+              <Card key={`payment-${payment.id}`} variant="elevated" padding="lg">
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-lg flex-shrink-0" style={{ backgroundColor: colors.pink_light }}>
+                    {payment.status === "SUKSES"
+                      ? <CheckCircle size={20} style={{ color: "#10b981" }} />
+                      : <XCircle size={20} style={{ color: "#ef4444" }} />}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-lg font-semibold" style={{ color: colors.text_primary, textAlign: "left" }}>
+                      Pembayaran #{payment.id}
+                    </h3>
+                    <p className="text-sm mt-1" style={{ color: colors.text_secondary }}>
+                      Pembayaran Rp {payment.jumlah.toLocaleString("id-ID")} telah{" "}
+                      <strong>{payment.status === "SUKSES" ? "diverifikasi dan lunas" : "ditolak"}</strong>.
+                    </p>
+                    {payment.status === "GAGAL" && payment.catatanAdmin && (
+                      <p className="text-sm mt-2" style={{ color: "#B91C1C" }}>
+                        Catatan admin: {payment.catatanAdmin}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {dueTagihans.length > 0 && (
+          <div className="space-y-4 mb-6">
+            {dueTagihans.map((tagihan) => (
+              <Card key={`tagihan-${tagihan.id}`} variant="elevated" padding="lg">
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-lg flex-shrink-0" style={{ backgroundColor: colors.pink_light }}>
+                    <Clock size={20} style={{ color: "#d97706" }} />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-lg font-semibold" style={{ color: colors.text_primary, textAlign: "left" }}>
+                      {getDueReminderText(tagihan.stage)}
+                    </h3>
+                    <p className="text-sm mt-1" style={{ color: colors.text_secondary }}>
+                      Tagihan {tagihan.kamarNomor ? `Kamar ${tagihan.kamarNomor}` : "sewa"} sebesar Rp {tagihan.jumlah.toLocaleString("id-ID")} jatuh tempo pada {new Date(tagihan.jatuhTempo).toLocaleDateString("id-ID")}.
+                    </p>
+                    <Link
+                      to={`/tagihan?bayar=${tagihan.id}`}
+                      className="inline-flex items-center justify-center mt-4 px-4 py-2.5 rounded-lg text-sm font-bold"
+                      style={{ backgroundColor: colors.pink_primary, color: "#FFFFFF" }}
+                    >
+                      {tagihan.stage === "H-7" || tagihan.stage === "H-1"
+                        ? "Bayar Sekarang"
+                        : "Lihat Tagihan"}
+                    </Link>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+
         {bookings.length > 0 ? (
           <div className="space-y-4">
             {bookings.map((booking) => {
@@ -179,7 +340,7 @@ export default function NotifikasiACC() {
               );
             })}
           </div>
-        ) : (
+        ) : dueTagihans.length === 0 ? (
           <Card variant="elevated" padding="lg" className="text-center">
             <Bell size={40} className="mx-auto mb-3" style={{ color: colors.pink_primary, opacity: 0.3 }} />
             <p style={{ color: colors.text_secondary }} className="text-sm">
@@ -195,7 +356,7 @@ export default function NotifikasiACC() {
               Pesan kamar sekarang
             </Link>
           </Card>
-        )}
+        ) : null}
       </div>
     </GlassPage>
   );

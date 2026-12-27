@@ -25,9 +25,21 @@ const css = `
   html, body, #root { background-color: #ff7eb6; }
   .reg-panel { background:rgba(255,255,255,0.1); backdrop-filter:blur(28px) saturate(200%); -webkit-backdrop-filter:blur(28px) saturate(200%); border-right:1px solid rgba(255,255,255,0.35); }
   .reg-form-wrap { background:rgba(255,255,255,0.55); backdrop-filter:blur(28px) saturate(200%); -webkit-backdrop-filter:blur(28px) saturate(200%); border-radius:28px; border:1px solid rgba(255,255,255,0.5); box-shadow:0 20px 60px rgba(180,60,100,0.18),inset 0 1px 0 rgba(60,10,40,0.5); }
-  .reg-input { width:100%; padding:10px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.5); background:rgba(255,255,255,0.55); backdrop-filter:blur(10px); font-size:.88rem; color:#ffffff; font-family:${T.fontUi}; box-shadow:inset 0 1px 2px rgba(255,255,255,0.4); transition:border-color 160ms, box-shadow 160ms; }
+  .reg-input { width:100%; padding:10px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.5); background:rgba(255,255,255,0.55); backdrop-filter:blur(10px); font-size:.88rem; color:rgba(35,18,28,0.82); font-family:${T.fontUi}; box-shadow:inset 0 1px 2px rgba(255,255,255,0.4); transition:border-color 160ms, box-shadow 160ms; }
   .reg-input:focus { outline:none; border-color:rgba(20,5,30,0.88); box-shadow:0 0 0 3px rgba(255,255,255,0.12),inset 0 1px 2px rgba(255,255,255,0.4); }
-  .reg-input::placeholder { color:rgba(255,255,255,0.5); }
+  .reg-input::placeholder { color:rgba(55,45,50,0.58); }
+  .reg-input:-webkit-autofill,
+  .reg-input:-webkit-autofill:hover,
+  .reg-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: rgba(35,18,28,0.82);
+    caret-color: rgba(35,18,28,0.82);
+    -webkit-box-shadow: 0 0 0 1000px rgba(255,255,255,0.55) inset;
+  }
+  .reg-input::-webkit-credentials-auto-fill-button,
+  .reg-input::-webkit-strong-password-auto-fill-button,
+  .reg-input::-ms-reveal {
+    visibility: hidden;
+  }
   .reg-err { padding:10px 14px; border-radius:11px; background:rgba(220,38,38,0.15); border:1px solid rgba(220,38,38,0.3); backdrop-filter:blur(8px); }
   .reg-btn-blk { display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:11px;background:rgba(20,5,15,0.78);color:#fff;font-weight:700;font-size:.88rem;border:1px solid rgba(255,255,255,0.2);cursor:pointer;font-family:${T.fontUi};backdrop-filter:blur(12px);transition:background 160ms, transform 160ms; }
   .reg-btn-blk:hover { background:rgba(40,10,25,0.9); transform:translateY(-1px); box-shadow:0 4px 14px rgba(0,0,0,0.25); }
@@ -118,7 +130,7 @@ export default function Register({ onRegistered }: RegisterProps) {
                 <label style={{ fontSize: "0.82rem", fontWeight: 700, color: "rgba(20,5,30,0.9)", display: "block", marginBottom: 6 }}>{label}</label>
                 <div style={{ position: "relative" }}>
                   {hasIcon && (
-                    <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(255,255,255,0.6)", pointerEvents: "none" }}>
+                    <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(35,18,28,0.82)", pointerEvents: "none" }}>
                       <Mail size={16} />
                     </span>
                   )}
@@ -136,7 +148,7 @@ export default function Register({ onRegistered }: RegisterProps) {
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={showPassword ? "Sembunyikan" : "Tampilkan"}
-                      style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(255,255,255,0.6)", background: "none", border: "none", cursor: "pointer", display: "flex" }}
+                      style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", color: "rgba(35,18,28,0.82)", background: "none", border: "none", cursor: "pointer", display: "flex" }}
                     >
                       {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                     </button>

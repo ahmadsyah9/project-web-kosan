@@ -83,7 +83,7 @@ export default function TambahKamar() {
       await api.post("/kamar", {
         nomor: formData.nomor,
         harga: Number(formData.harga),
-        fasilitas: formData.fasilitas || null,
+        fasilitas: formData.fasilitas.trim(),
       });
       setSuccess(true);
     } catch (err: any) {

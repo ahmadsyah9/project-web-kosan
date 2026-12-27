@@ -1,5 +1,3 @@
-import type { Account } from "../lib/kosanStore";
-
 /**
  * Pengguna yang sedang login
  */
@@ -14,7 +12,7 @@ export interface User {
   status?: 'PENDING_DATA' | 'PROFILE_COMPLETE' | 'ACTIVE_TENANT' | 'INACTIVE';
 }
 
-export type AppUser = User | Account;
+export type AppUser = User;
 
 export interface Booking {
   id: number;
@@ -37,7 +35,7 @@ export function isAdminUser(user: AppUser | null): boolean {
 }
 
 /**
- * Ambil nama tampilan dari AppUser (mendukung User.nama maupun Account.name)
+ * Ambil nama tampilan dari AppUser.
  */
 export function getUserDisplayName(
   user: AppUser | null | undefined,
@@ -51,7 +49,7 @@ export function getUserDisplayName(
 }
 
 /**
- * Ambil email dari AppUser (Account tidak punya email, jadi pakai username/id)
+ * Ambil email dari AppUser.
  */
 export function getUserEmail(
   user: AppUser | null | undefined,
