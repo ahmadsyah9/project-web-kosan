@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+/* ── Base ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Latar: pink terang solid (bukan gradasi) */
+html, body, #root {
+  min-height: 100%;
+  background-color: #ff7eb6;
+  color: rgba(20, 5, 30, 0.9);
+  font-family: "Poppins", system-ui, sans-serif;
+}
+
+h1 { font-weight: 700 !important; color: rgba(20,5,30,0.9); font-family: "Poppins", system-ui, sans-serif; }
+h2, h3, h4, h5, h6 { font-weight: 600; color: rgba(20,5,30,0.9); font-family: "Poppins", system-ui, sans-serif; }
+
+p, li, span, label, td, th, strong, em, small { color: inherit; }
+
+a { color: inherit; text-decoration: none; }
+button, a { transition: all 160ms ease; }
+
+/* ── Liquid glass: panel sangat transparan ────────────── */
+.glass,
+.glass-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 22px;
+  box-shadow:
+    0 8px 32px rgba(140, 10, 60, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: background 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.glass-card:hover,
+.glass:hover {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 12px 40px rgba(140, 10, 60, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transform: translateY(-2px);
+}
+
+/* ── Input glass (teks gelap lembut) ──────────────────── */
+input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  background: rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 14px !important;
+  color: rgba(35, 18, 28, 0.82) !important;
+  font-family: "Poppins", system-ui, sans-serif !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: border-color 160ms, background 160ms !important;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15) !important;
+}
+
+input::placeholder, textarea::placeholder { color: rgba(55, 45, 50, 0.58); }
+select option { color: #1a0a12; background: #ffffff; }
+
+/* ── Tabel glass ──────────────────────────────────────── */
+thead {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background-color 150ms;
+}
+
+tbody tr:hover { background: rgba(255, 255, 255, 0.1) !important; }
+
+/* ── Scrollbar ────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.55); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.45); }
+
+/* ── Reduced motion ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

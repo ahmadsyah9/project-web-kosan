@@ -22,6 +22,7 @@ enum StatusTagihan {
 
 enum StatusPembayaran {
   PENDING
+  MENUNGGU_VERIFIKASI
   SUKSES
   GAGAL
 }
@@ -33,19 +34,37 @@ enum MetodePembayaran {
   TUNAI
 }
 
+enum StatusUser {
+  PENDING_DATA
+  PROFILE_COMPLETE
+  ACTIVE_TENANT
+  INACTIVE
+}
+
+enum StatusBooking {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
 model User {
-  id        Int      @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   nama      String
-  email     String   @unique
+  email     String    @unique
   password  String
   noHp      String?
   noKtp     String?
   alamat    String?
   pekerjaan String?
-  role      Role     @default(PENYEWA)
-  createdAt DateTime @default(now())
+  role      Role      @default(PENYEWA)
+  status    StatusUser @default(PENDING_DATA)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @onCreate(now()) @onUpdate(now())
 
   sewa      Sewa[]
+  booking   Booking[] @relation("tenant")
+  approvalsGiven Booking[] @relation("approver")
 }
 
 model Kamar {
@@ -55,8 +74,10 @@ model Kamar {
   fasilitas  String?
   status     StatusKamar @default(KOSONG)
   createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @onCreate(now()) @onUpdate(now())
 
   sewa       Sewa[]
+  booking    Booking[]
 }
 
 model Sewa {
@@ -87,13 +108,37 @@ model Tagihan {
 }
 
 model Pembayaran {
-  id           Int              @id @default(autoincrement())
-  tagihanId    Int
-  jumlah       Int
-  metode       MetodePembayaran
-  status       StatusPembayaran @default(PENDING)
-  tanggalBayar DateTime?
-  createdAt    DateTime         @default(now())
+  id              Int              @id @default(autoincrement())
+  tagihanId       Int
+  jumlah          Int
+  metode          MetodePembayaran
+  status          StatusPembayaran @default(PENDING)
+  tanggalBayar    DateTime?
+  buktiTransfer   String?          // URL to uploaded proof image
+  catatanAdmin    String?          // Admin notes for approval/rejection
+  approvedBy      Int?             // Admin user ID who approved
+  approvedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @onCreate(now()) @onUpdate(now())
 
-  tagihan      Tagihan          @relation(fields: [tagihanId], references: [id])
+  tagihan         Tagihan          @relation(fields: [tagihanId], references: [id])
+}
+
+model Booking {
+  id              Int             @id @default(autoincrement())
+  userId          Int
+  kamarId         Int
+  tanggalMasuk    DateTime
+  durasiButlan    Int             @default(1)
+  status          StatusBooking   @default(PENDING_APPROVAL)
+  buktiPembayaran String?
+  catatan         String?
+  approvedBy      Int?
+  approvedAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @onCreate(now()) @onUpdate(now())
+
+  user            User            @relation("tenant", fields: [userId], references: [id])
+  kamar           Kamar           @relation(fields: [kamarId], references: [id])
+  approver        User?           @relation("approver", fields: [approvedBy], references: [id])
 }
